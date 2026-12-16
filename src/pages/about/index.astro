@@ -23,10 +23,6 @@ const tags = new Set(posts.flatMap((p) => p.tags));
 
   <section class="container about-body">
     <div class="dossier-card">
-      <div class="dossier-banner">
-        <img src="/img/bg.png" alt="Senjougahara Hitagi" class="dossier-bg" />
-      </div>
-
       <div class="dossier-content">
         <div class="dossier-profile">
           <img src="/img/avatar.jpg" alt={SITE.author} class="dossier-avatar" />
@@ -61,13 +57,7 @@ const tags = new Set(posts.flatMap((p) => p.tags));
         <div class="dossier-note manuscript-bg">
           <div class="note-vquote vertical-text">戰場原，蕩漾。</div>
           <div class="note-main">
-            <p class="mystery-line"><strong>博主很神秘，什麼都沒有留下...........</strong></p>
-            <p>
-              這裡記錄著從 Java / Spring 微服務，一路走到 Linux 內核、網絡協議（Netfilter、NAT、DNS、NPTv6、流量控制）與容器沙箱（K8S、gVisor）的技術腳印，偶爾也夾雜幾篇隨筆與追番感想。
-            </p>
-            <p>
-              新版站點以西尾維新官網 <code>ni.siois.in</code> 的原稿用紙與《物語系列》演出美學為靈感重構——純靜態構建，把零散的技術筆記編織成一篇持續生長的「斷片物語」。
-            </p>
+            <p class="mystery-line"><strong>博主很神秘，什么都没有留下...........</strong></p>
           </div>
         </div>
 
@@ -103,28 +93,14 @@ const tags = new Set(posts.flatMap((p) => p.tags));
     overflow: hidden;
   }
 
-  .dossier-banner {
-    height: 220px;
-    overflow: hidden;
-    background: #2c1c36;
-    border-bottom: 1.5px solid var(--border-strong);
-  }
-
-  .dossier-bg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
   .dossier-content {
-    padding: 0 2rem 2.2rem;
+    padding: 2rem 2rem 2.2rem;
   }
 
   .dossier-profile {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 1.2rem;
-    margin-top: -42px;
     margin-bottom: 1.8rem;
   }
 
@@ -252,7 +228,7 @@ const tags = new Set(posts.flatMap((p) => p.tags));
   }
 
   @media (max-width: 640px) {
-    .dossier-content { padding: 0 1.2rem 1.6rem; }
+    .dossier-content { padding: 1.4rem 1.2rem 1.6rem; }
     .dossier-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dossier-note { flex-direction: column; }
     .note-vquote {

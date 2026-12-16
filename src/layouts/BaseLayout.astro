@@ -47,7 +47,7 @@ const archiveActive =
 
     <ClientRouter />
 
-    <!-- Prevent theme flash before paint -->
+    <!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint -->
     <script is:inline>
       (function () {
         const applyTheme = () => {
@@ -57,6 +57,17 @@ const archiveActive =
           document.documentElement.setAttribute('data-theme', theme);
         };
         applyTheme();
+
+        const motionAllowed =
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          localStorage.getItem('hitagi-motion') !== 'off';
+        if (motionAllowed) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
         document.addEventListener('astro:after-swap', applyTheme);
       })();
     </script>
@@ -64,11 +75,11 @@ const archiveActive =
 
   <body data-scene-kanji={sceneKanji} data-scene-tone={sceneTone}>
     <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) -->
-    <div id="shaft-curtain" transition:persist aria-hidden="true" data-scene="kuro">
+    <div id="shaft-curtain" transition:persist aria-hidden="true" data-scene={sceneTone}>
       <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span>
       <div class="curtain-frame">
-        <div class="curtain-kanji" id="curtain-kanji">物語</div>
-        <div class="curtain-meta" id="curtain-meta">你所不知道的物語；</div>
+        <div class="curtain-kanji" id="curtain-kanji">{sceneKanji}</div>
+        <div class="curtain-meta" id="curtain-meta">{SITE.title}</div>
       </div>
       <span class="curtain-corner br">HITAGI.ICU</span>
     </div>
@@ -226,13 +237,13 @@ const archiveActive =
             type="search"
             id="search-input"
             class="search-input"
-            placeholder="檢索標題、分類、標籤或正文關鍵詞……"
+            placeholder="檢索物語……"
             autocomplete="off"
           />
           <button type="button" class="tool-btn" id="btn-search-close">ESC</button>
         </div>
         <div class="search-results" id="search-results">
-          <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索。</div>
+          <div class="search-empty">……</div>
         </div>
       </div>
     </div>
@@ -278,7 +289,7 @@ const archiveActive =
         return localStorage.getItem('hitagi-motion') !== 'off';
       }
 
-      function flashCurtain(kanji: string, meta: string, tone = 'kuro', duration = 260) {
+      function flashCurtain(kanji: string, meta: string, tone = 'kuro', duration = 380) {
         if (!isMotionEnabled()) return;
         const curtain = document.getElementById('shaft-curtain');
         const kEl = document.getElementById('curtain-kanji');
@@ -288,11 +299,17 @@ const archiveActive =
         curtain.setAttribute('data-scene', tone);
         kEl.textContent = kanji;
         mEl.textContent = meta;
+        // Force animation replay every time
+        kEl.style.animation = 'none';
+        void kEl.offsetWidth;
+        kEl.style.animation = '';
+
         curtain.classList.add('active');
 
         window.clearTimeout((curtain as any).__timer);
         (curtain as any).__timer = window.setTimeout(() => {
           curtain.classList.remove('active');
+          document.documentElement.removeAttribute('data-intro-loading');
         }, duration);
       }
 
@@ -313,11 +330,13 @@ const archiveActive =
       }
 
       function updateRuntime() {
-        const el = document.getElementById('site-runtime');
-        if (!el) return;
         const start = new Date('2022-07-15T00:00:00+08:00').getTime();
-        const days = Math.max(1, Math.floor((Date.now() - start) / 86400000));
-        el.textContent = String(days);
+        const days = String(Math.max(1, Math.floor((Date.now() - start) / 86400000)));
+        const el = document.getElementById('site-runtime');
+        if (el) el.textContent = days;
+        document.querySelectorAll<HTMLElement>('[data-runtime-days]').forEach((node) => {
+          node.textContent = days;
+        });
       }
 
       function shouldSkipOpenCC(el: Element | null): boolean {
@@ -422,7 +441,7 @@ const archiveActive =
         if (!box) return;
         const q = query.trim().toLowerCase();
         if (!q) {
-          box.innerHTML = '<div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中全文檢索。</div>';
+          box.innerHTML = '<div class="search-empty">……</div>';
           return;
         }
         const docs = searchDocs ?? [];
@@ -646,13 +665,18 @@ const archiveActive =
           if (!isMotionEnabled()) return;
           const toPath = ev?.to?.pathname || '/';
           const scene = ROUTE_SCENES.find((s) => s.match.test(toPath)) || ROUTE_SCENES[0];
-          flashCurtain(scene.kanji, scene.meta, scene.tone, 340);
+          flashCurtain(scene.kanji, scene.meta, scene.tone, 420);
         });
 
-        // First-visit brief opening intertitle
-        if (!sessionStorage.getItem('hitagi-intro-played') && isMotionEnabled()) {
-          sessionStorage.setItem('hitagi-intro-played', '1');
-          flashCurtain('蕩', '萌之上，即爲蕩漾。', 'purple', 460);
+        // Direct visit / refresh loading animation (every full page load & refresh)
+        if (isMotionEnabled()) {
+          const scene =
+            ROUTE_SCENES.find((s) => s.match.test(window.location.pathname)) || ROUTE_SCENES[0];
+          const kanji = document.body.dataset.sceneKanji || scene.kanji;
+          const tone = document.body.dataset.sceneTone || scene.tone;
+          flashCurtain(kanji, scene.meta, tone, 620);
+        } else {
+          document.documentElement.removeAttribute('data-intro-loading');
         }
       }
 

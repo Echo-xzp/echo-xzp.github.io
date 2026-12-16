@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogSidebar from '../../components/BlogSidebar.astro';
 import { getAllPosts, formatDate, type EnrichedPost } from '../../utils/posts';
 import { getVolumeMeta } from '../../data/site';
 
@@ -34,13 +35,13 @@ const meta = getVolumeMeta(category);
       <div>
         <div class="page-kicker">VOLUME // {meta.subtitle}</div>
         <h1 class="page-title">{category}</h1>
-        <p class="page-subtitle">本卷共收錄 {items.length} 篇原稿。</p>
+        <p class="page-subtitle">共 {items.length} 篇</p>
       </div>
-      <a href="/categories/" class="back-btn">← 返回全部卷目</a>
+      <a href="/categories/" class="back-btn">← 返回物語書架</a>
     </div>
   </header>
 
-  <section class="container list-section">
+  <section class="container cat-layout">
     <div class="cat-grid">
       {
         items.map((post) => (
@@ -62,6 +63,8 @@ const meta = getVolumeMeta(category);
         ))
       }
     </div>
+
+    <BlogSidebar />
   </section>
 </BaseLayout>
 
@@ -74,13 +77,17 @@ const meta = getVolumeMeta(category);
     font-size: 0.86rem;
   }
 
-  .list-section {
+  .cat-layout {
     padding-top: 2.4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 2rem;
+    align-items: start;
   }
 
   .cat-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.3rem;
   }
 
@@ -151,8 +158,8 @@ const meta = getVolumeMeta(category);
     line-height: 1.6;
   }
 
-  @media (max-width: 960px) {
-    .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 1024px) {
+    .cat-layout { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .cat-grid { grid-template-columns: 1fr; }

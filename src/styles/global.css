@@ -503,6 +503,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 9999;
+  view-transition-name: shaft-curtain;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -511,10 +512,21 @@ button {
   visibility: hidden;
   background: #0b080f;
   color: #f6f2ea;
-  transition: opacity 0.18s ease, visibility 0.18s ease;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
 }
 
-#shaft-curtain.active {
+::view-transition-group(shaft-curtain) {
+  z-index: 99999;
+  animation: none;
+}
+
+::view-transition-old(shaft-curtain),
+::view-transition-new(shaft-curtain) {
+  animation: none;
+}
+
+#shaft-curtain.active,
+:root[data-intro-loading='1'] #shaft-curtain {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;

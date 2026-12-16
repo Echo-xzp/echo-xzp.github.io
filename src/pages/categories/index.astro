@@ -1,181 +1,652 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAllPosts } from '../../utils/posts';
+import { getAllPosts, type EnrichedPost } from '../../utils/posts';
 import { getVolumeMeta } from '../../data/site';
 
 const posts = await getAllPosts();
-const catMap = new Map<string, typeof posts>();
+const catMap = new Map<string, EnrichedPost[]>();
 for (const p of posts) {
-  for (const c of p.categories) {
-    if (!catMap.has(c)) catMap.set(c, []);
-    catMap.get(c)!.push(p);
-  }
+  const c = p.primaryCategory;
+  if (!catMap.has(c)) catMap.set(c, []);
+  catMap.get(c)!.push(p);
 }
 
-const categories = [...catMap.entries()].sort((a, b) => b[1].length - a[1].length);
+const preferredOrder = ['Java', 'Linux', '计算机网络', '前端', '杂项'];
+const categories = [
+  ...preferredOrder.filter((c) => catMap.has(c)).map((c) => [c, catMap.get(c)!] as const),
+  ...[...catMap.entries()].filter(([c]) => !preferredOrder.includes(c)),
+];
+
+const VOLUME_DESCS: Record<string, { catchphrase: string; desc: string; color: string; art: string }> = {
+  Java: {
+    catchphrase: '以代碼構築秩序的拾遺物語',
+    desc: '收錄 Spring 生態、微服務治理、MySQL 與消息隊列等工程實踐與面試復盤，記錄從入門走向體系化的每一段腳印。',
+    color: '#9b2fc2',
+    art: '/img/index-background-monogatari.png',
+  },
+  Linux: {
+    catchphrase: '向內核深處探尋真相的系統物語',
+    desc: '從內核看門狗、Netfilter 鉤子到 DPDK 光模塊與容器沙箱，深入操作系統底層脈絡的排錯與思考。',
+    color: '#e6223a',
+    art: '/img/cover2.png',
+  },
+  计算机网络: {
+    catchphrase: '穿越路由與封包迷宮的經緯物語',
+    desc: '涵蓋 DNS 解析、ARP 代理、NAT 轉譯與 NPTv6 實現，梳理數據包在網絡世界裡流轉的底層規則。',
+    color: '#00a8c6',
+    art: '/img/cover4.png',
+  },
+  前端: {
+    catchphrase: '在瀏覽器鏡面間編織交互的鏡像物語',
+    desc: '圍繞 JavaScript 異步模型、Nuxt 狀態管理、文件流下載與博客主題搭建的前端實驗與踩坑記錄。',
+    color: '#ff0078',
+    art: '/img/cover3.png',
+  },
+  杂项: {
+    catchphrase: '技術之外亦不可或缺的斷片物語',
+    desc: '校園青春隨筆、實習秋招回顧、課程複習筆記與偶爾停筆擺爛時的真實心境。',
+    color: '#f7931e',
+    art: '/img/cover5.png',
+  },
+};
+
+const PREVIEW_LIMIT = 5;
 ---
 
-<BaseLayout title="分類・物語諸卷" sceneKanji="卷目" sceneTone="purple" activeNav="/categories">
-  <header class="page-header-banner manuscript-bg">
-    <span class="page-kanji-bg" aria-hidden="true">卷目</span>
-    <div class="container page-header-inner">
-      <div>
-        <div class="page-kicker">CATEGORIES // {categories.length} VOLUMES</div>
-        <h1 class="page-title">分類・物語諸卷</h1>
-        <p class="page-subtitle">將散落的技術筆記與隨筆，裝訂為各自的物語卷冊。</p>
+<BaseLayout title="分類・物語文庫" sceneKanji="卷目" sceneTone="purple" activeNav="/categories">
+  <section class="works-stage manuscript-bg" aria-label="分類物語書架">
+    <div class="works-viewport">
+      <!-- Authentic ni.siois.in Right-to-Left Horizontal Book-Spine Shelf -->
+      <div class="works-shelf" id="works-shelf">
+        {
+          categories.map(([cat, list]) => {
+            const meta = getVolumeMeta(cat);
+            const info = VOLUME_DESCS[cat] ?? {
+              catchphrase: meta.subtitle,
+              desc: `本卷共收錄 ${list.length} 篇物語原稿。`,
+              color: meta.accent,
+              art: meta.cover,
+            };
+            const previewItems = list.slice(0, PREVIEW_LIMIT);
+            const isCutout = info.art.includes('index-background-monogatari');
+
+            return (
+              <div
+                class="works-series"
+                id={`vol-${cat}`}
+                data-vol={cat}
+                style={`--vol-accent:${info.color};`}
+              >
+                <!-- 1. Pitch-Black Book Spine with Vivid Colored Border (ni.siois.in exact look) -->
+                <button
+                  type="button"
+                  class="works-series-title"
+                  aria-expanded="false"
+                >
+                  <span class="spine-name vertical-text">{cat}</span>
+                  <span class="spine-series vertical-text">物語卷</span>
+                </button>
+
+                <!-- 2. Stage 1 Opened Panel: Catchphrase + Vertical Description + Artwork + 「篇目詳細 ＋」 -->
+                <div class="works-series-summary">
+                  <button type="button" class="summary-close" aria-label="折疊此卷">×</button>
+
+                  <div class="summary-catch vertical-text">{info.catchphrase}</div>
+
+                  <p class="summary-desc vertical-text">{info.desc}</p>
+
+                  <div class:list={['summary-visual', { 'is-cutout': isCutout }]}>
+                    <img src={info.art} alt={cat} loading="lazy" />
+                  </div>
+
+                  <!-- Vertical Colored Toggle Bar: 篇目詳細 ＋ / × -->
+                  <button
+                    type="button"
+                    class="works-series-more-btn"
+                    aria-expanded="false"
+                  >
+                    <span class="more-label vertical-text">篇目詳細</span>
+                    <span class="more-icon" aria-hidden="true">＋</span>
+                  </button>
+                </div>
+
+                <!-- 3. Stage 2 Expanded Framed Box (Screenshot 3 exact look): Finite Articles + 查看全部 -->
+                <div class="works-series-details">
+                  <div class="details-track">
+                    {previewItems.map((post) => (
+                      <article class="works-book">
+                        <h3 class="works-book-title vertical-text">「{post.title}」</h3>
+                        <p class="works-book-desc vertical-text">{post.fragment}</p>
+                        <div class="works-book-cover-col">
+                          <a href={post.url} class="works-book-cover-link">
+                            <img src={post.cover} alt={post.title} loading="lazy" class="works-book-cover" />
+                          </a>
+                          <a href={post.url} class="works-book-site-btn">
+                            閱讀全文
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+
+                    <!-- Final Entry: 查看全部 -->
+                    <a href={`/categories/${encodeURIComponent(cat)}/`} class="works-book-all">
+                      <span class="all-vtitle vertical-text">查看全部</span>
+                      <span class="all-count">共 {list.length} 篇</span>
+                      <span class="all-btn">全部卷頁 →</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
       </div>
     </div>
-  </header>
-
-  <section class="container volumes-grid">
-    {
-      categories.map(([cat, list]) => {
-        const meta = getVolumeMeta(cat);
-        return (
-          <a href={`/categories/${encodeURIComponent(cat)}/`} class="volume-card" style={`--vol-accent:${meta.accent};`}>
-            <div class="vol-cover-wrap">
-              <img src={meta.cover} alt={cat} class="vol-cover" loading="lazy" />
-              <span class="vol-seal vertical-text">{meta.kanji}之卷</span>
-              <span class="vol-badge">{list.length} 篇</span>
-            </div>
-            <div class="vol-body">
-              <h2 class="vol-name">{cat}</h2>
-              <p class="vol-sub">{meta.subtitle}</p>
-              <ul class="vol-preview-list">
-                {list.slice(0, 3).map((p) => (
-                  <li>· {p.title}</li>
-                ))}
-              </ul>
-              <span class="vol-enter">翻閱此卷 →</span>
-            </div>
-          </a>
-        );
-      })
-    }
   </section>
+
+  <script>
+    function initNiWorksShelf() {
+      const shelf = document.getElementById('works-shelf');
+      const items = Array.from(document.querySelectorAll<HTMLElement>('#works-shelf .works-series'));
+      if (!shelf || items.length === 0) return;
+
+      function collapseItem(el: HTMLElement) {
+        el.classList.remove('is-open', 'is-detail');
+        el.querySelector('.works-series-title')?.setAttribute('aria-expanded', 'false');
+        const moreBtn = el.querySelector('.works-series-more-btn');
+        moreBtn?.setAttribute('aria-expanded', 'false');
+        const icon = moreBtn?.querySelector('.more-icon');
+        if (icon) icon.textContent = '＋';
+      }
+
+      function toggleSpine(el: HTMLElement) {
+        const wasOpen = el.classList.contains('is-open');
+        items.forEach((other) => {
+          if (other !== el) collapseItem(other);
+        });
+        if (wasOpen) {
+          collapseItem(el);
+          history.replaceState(null, '', '/categories/');
+        } else {
+          el.classList.add('is-open');
+          el.querySelector('.works-series-title')?.setAttribute('aria-expanded', 'true');
+          const name = el.dataset.vol;
+          if (name) history.replaceState(null, '', `#vol-${encodeURIComponent(name)}`);
+          window.setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }, 120);
+        }
+      }
+
+      function toggleDetail(el: HTMLElement) {
+        const isDetail = el.classList.toggle('is-detail');
+        const moreBtn = el.querySelector('.works-series-more-btn');
+        moreBtn?.setAttribute('aria-expanded', String(isDetail));
+        const icon = moreBtn?.querySelector('.more-icon');
+        if (icon) icon.textContent = isDetail ? '×' : '＋';
+        if (isDetail) {
+          window.setTimeout(() => {
+            el.querySelector('.works-series-details')?.scrollIntoView({
+              behavior: 'smooth',
+              inline: 'center',
+              block: 'nearest',
+            });
+          }, 160);
+        }
+      }
+
+      items.forEach((el) => {
+        el.querySelector('.works-series-title')?.addEventListener('click', () => toggleSpine(el));
+        el.querySelector('.summary-close')?.addEventListener('click', () => collapseItem(el));
+        el.querySelector('.works-series-more-btn')?.addEventListener('click', () => toggleDetail(el));
+      });
+
+      // Allow mouse-wheel horizontal scrolling inside each opened detail box (right -> left)
+      document.querySelectorAll<HTMLElement>('.details-track').forEach((track) => {
+        track.addEventListener(
+          'wheel',
+          (e) => {
+            if (window.innerWidth <= 900) return;
+            const max = track.scrollWidth - track.clientWidth;
+            if (max > 8 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              e.preventDefault();
+              e.stopPropagation();
+              track.scrollLeft -= e.deltaY * 1.15;
+            }
+          },
+          { passive: false }
+        );
+      });
+
+      // Horizontal mouse-wheel scroll on desktop when shelf overflows
+      shelf.addEventListener(
+        'wheel',
+        (e) => {
+          if (window.innerWidth <= 900) return;
+          const max = shelf.scrollWidth - shelf.clientWidth;
+          if (max > 12 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            shelf.scrollLeft -= e.deltaY * 1.1;
+          }
+        },
+        { passive: false }
+      );
+
+      // Deep link support (/categories/#vol-Linux) — opens Stage 1 cleanly
+      if (window.location.hash.startsWith('#vol-')) {
+        const target = decodeURIComponent(window.location.hash.slice(5));
+        const match = items.find((el) => el.dataset.vol === target);
+        if (match) toggleSpine(match);
+      }
+    }
+
+    document.addEventListener('astro:page-load', initNiWorksShelf);
+  </script>
 </BaseLayout>
 
 <style>
-  .volumes-grid {
-    padding-top: 2.6rem;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+  .works-stage {
+    min-height: calc(100vh - var(--nav-height) - 96px);
+    display: flex;
+    align-items: center;
+    padding: 2.5rem 0;
+    overflow: hidden;
   }
 
-  .volume-card {
+  .works-viewport {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Right-to-left horizontal bookshelf matching ni.siois.in Screenshots 2 & 3 */
+  .works-shelf {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    justify-content: safe center;
+    gap: 2.2rem;
+    padding: 0.6rem 3rem 1.4rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--grid-line-strong);
+    border-bottom: 1px solid var(--grid-line-strong);
+  }
+
+  .works-series {
+    display: flex;
+    flex-direction: row-reverse; /* Spine on right, summary & details expand leftward! */
+    height: 496px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  /* 1. Black Spine with Vivid Colored Border (Exact ni.siois.in look) */
+  .works-series-title {
+    width: 66px;
+    flex-shrink: 0;
+    background: #0c0a0f;
+    color: #ffffff;
+    border: 3px solid var(--vol-accent);
     display: flex;
     flex-direction: column;
-    background: var(--bg-surface);
-    border: 1.5px solid var(--border-hairline);
-    transition: transform 0.28s var(--ease-shaft), border-color 0.22s, box-shadow 0.28s;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.2rem 0.3rem 2rem;
+    transition: background-color 0.22s ease, transform 0.25s var(--ease-shaft), box-shadow 0.25s;
   }
 
-  .volume-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--vol-accent, var(--hitagi-purple));
-    box-shadow: var(--shadow-slip);
+  .works-series-title:hover {
+    background: color-mix(in srgb, var(--vol-accent) 26%, #0c0a0f);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
   }
 
-  .vol-cover-wrap {
-    position: relative;
-    aspect-ratio: 16 / 9;
+  .works-series.is-open .works-series-title {
+    transform: none;
+  }
+
+  .spine-name {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #fff;
+  }
+
+  .spine-series {
+    font-size: 0.78rem;
+    letter-spacing: 0.34em;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* 2. Stage 1 Summary Panel (Screenshot 2 exact aesthetic) */
+  .works-series-summary {
+    width: 0;
+    opacity: 0;
     overflow: hidden;
-    background: #2d1d34;
-    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    gap: 1.3rem;
+    position: relative;
+    transition: width 0.42s var(--ease-shaft), opacity 0.28s ease, padding 0.35s var(--ease-shaft);
   }
 
-  .vol-cover {
+  .works-series.is-open .works-series-summary {
+    width: 530px;
+    opacity: 1;
+    padding: 0 1.4rem 0 0;
+  }
+
+  .summary-close {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.45rem;
+    width: 30px;
+    height: 30px;
+    font-size: 1.45rem;
+    line-height: 1;
+    color: var(--ink-muted);
+    transition: color 0.18s;
+  }
+
+  .summary-close:hover {
+    color: var(--vol-accent);
+  }
+
+  .summary-catch {
+    padding: 0.4rem 0.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--vol-accent);
+    flex-shrink: 0;
+  }
+
+  .summary-desc {
+    margin: 0;
+    padding: 0.4rem 0;
+    font-size: 0.94rem;
+    letter-spacing: 0.15em;
+    line-height: 2.15;
+    color: var(--ink-primary);
+    flex-shrink: 0;
+    max-width: 175px;
+  }
+
+  .summary-visual {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    padding: 1.2rem 0.2rem 0;
+  }
+
+  .summary-visual img {
+    width: 100%;
+    height: 82%;
+    object-fit: cover;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .summary-visual.is-cutout img {
+    height: 92%;
+    object-fit: contain;
+    border: none;
+  }
+
+  /* Solid Colored Vertical Toggle Bar: 篇目詳細 ＋ / × */
+  .works-series-more-btn {
+    width: 44px;
+    flex-shrink: 0;
+    background: var(--vol-accent);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 1rem 0.2rem;
+    transition: filter 0.2s ease;
+  }
+
+  .works-series-more-btn:hover {
+    filter: brightness(1.12);
+  }
+
+  .more-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+  }
+
+  .more-icon {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  /* 3. Stage 2 Framed Detail Box (Screenshot 3 exact aesthetic!) */
+  .works-series-details {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 2px var(--vol-accent);
+    background: color-mix(in srgb, var(--bg-paper) 94%, transparent);
+    transition: width 0.46s var(--ease-shaft), opacity 0.28s ease;
+  }
+
+  .works-series.is-open.is-detail .works-series-details {
+    width: min(920px, 78vw);
+    opacity: 1;
+  }
+
+  .details-track {
+    height: 100%;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    gap: 2.2rem;
+    padding: 1.4rem 1.8rem;
+    overflow-x: auto;
+  }
+
+  .works-book {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    gap: 1rem;
+    flex-shrink: 0;
+    padding-left: 1.8rem;
+    border-left: 1px dashed var(--grid-line-strong);
+  }
+
+  .works-book-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--vol-accent);
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .works-book-desc {
+    margin: 0;
+    padding-top: 0.5rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.14em;
+    line-height: 2;
+    color: var(--ink-primary);
+    max-width: 110px;
+    overflow: hidden;
+  }
+
+  .works-book-cover-col {
+    width: 168px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.95rem;
+    flex-shrink: 0;
+  }
+
+  .works-book-cover-link {
+    display: block;
+    width: 168px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .works-book-cover {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.55s var(--ease-shaft);
+    transition: transform 0.4s var(--ease-shaft);
   }
 
-  .volume-card:hover .vol-cover {
+  .works-book-cover-link:hover .works-book-cover {
     transform: scale(1.06);
   }
 
-  .vol-seal {
-    position: absolute;
-    right: 0.85rem;
-    top: 0.75rem;
-    padding: 0.4rem 0.25rem;
-    background: rgba(17, 13, 22, 0.84);
-    color: #f6f2ea;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    font-size: 0.82rem;
-    letter-spacing: 0.16em;
+  /* Dark Charcoal Button below Cover (Exact counterpart to 作品サイト in Screenshot 3!) */
+  .works-book-site-btn {
+    width: 100%;
+    text-align: center;
+    padding: 0.45rem 0.6rem;
+    background: #55525a;
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    transition: background-color 0.2s ease;
   }
 
-  .vol-badge {
-    position: absolute;
-    left: 0.85rem;
-    bottom: 0.7rem;
-    padding: 0.18rem 0.58rem;
-    background: var(--vol-accent, var(--hitagi-purple));
+  .works-book-site-btn:hover {
+    background: var(--vol-accent);
+  }
+
+  /* Final Entry Inside Opened Box: 查看全部 */
+  .works-book-all {
+    width: 130px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    border: 1.5px solid var(--vol-accent);
+    background: color-mix(in srgb, var(--vol-accent) 9%, var(--bg-surface));
+    color: var(--ink-primary);
+    padding: 1rem 0.75rem;
+    transition: background-color 0.22s, color 0.22s;
+  }
+
+  .works-book-all:hover {
+    background: var(--vol-accent);
     color: #fff;
+  }
+
+  .all-vtitle {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+  }
+
+  .all-count {
     font-family: var(--font-mono);
     font-size: 0.76rem;
+    opacity: 0.78;
   }
 
-  .vol-body {
-    padding: 1.2rem 1.3rem 1.3rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 0.5rem;
-  }
-
-  .vol-name {
-    margin: 0;
+  .all-btn {
     font-family: var(--font-serif);
-    font-size: 1.35rem;
+    font-size: 0.78rem;
+    padding: 0.32rem 0.6rem;
+    border: 1px solid currentColor;
   }
 
-  .vol-sub {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 0.86rem;
-    color: var(--hitagi-purple);
-  }
-
-  .vol-preview-list {
-    list-style: none;
-    margin: 0.5rem 0 0;
-    padding: 0.65rem 0 0;
-    border-top: 1px dashed var(--border-hairline);
-    font-size: 0.82rem;
-    color: var(--ink-secondary);
-    display: flex;
-    flex-direction: column;
-    gap: 0.32rem;
-  }
-
-  .vol-preview-list li {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .vol-enter {
-    margin-top: auto;
-    padding-top: 0.7rem;
-    font-family: var(--font-serif);
-    font-size: 0.86rem;
-    color: var(--shaft-crimson);
-    font-weight: 700;
-  }
-
-  @media (max-width: 960px) {
-    .volumes-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Mobile Responsive */
+  @media (max-width: 900px) {
+    .works-stage {
+      min-height: auto;
+      padding: 1.5rem 0.9rem 2.5rem;
     }
-  }
-
-  @media (max-width: 640px) {
-    .volumes-grid {
-      grid-template-columns: 1fr;
+    .works-shelf {
+      flex-direction: column;
+      gap: 0.85rem;
+      padding: 0.5rem 0;
+      border: none;
+    }
+    .works-series {
+      flex-direction: column;
+      height: auto;
+    }
+    .works-series-title {
+      width: 100%;
+      flex-direction: row;
+      padding: 0.9rem 1.1rem;
+    }
+    .spine-name,
+    .spine-series {
+      writing-mode: horizontal-tb;
+      letter-spacing: 0.12em;
+    }
+    .spine-name { font-size: 1.15rem; }
+    .works-series.is-open .works-series-summary {
+      width: 100%;
+      flex-direction: column;
+      padding: 1.1rem;
+      border: 1px solid var(--vol-accent);
+      border-top: none;
+      gap: 0.8rem;
+    }
+    .summary-catch,
+    .summary-desc,
+    .more-label {
+      writing-mode: horizontal-tb;
+      max-width: none;
+      line-height: 1.7;
+    }
+    .summary-visual {
+      padding: 0;
+      max-height: 180px;
+    }
+    .works-series-more-btn {
+      width: 100%;
+      flex-direction: row;
+      padding: 0.65rem 1rem;
+    }
+    .works-series.is-open.is-detail .works-series-details {
+      width: 100%;
+    }
+    .details-track {
+      flex-direction: column;
+      padding: 1rem;
+      gap: 1.2rem;
+    }
+    .works-book {
+      flex-direction: column;
+      padding-left: 0;
+      padding-bottom: 1.1rem;
+      border-left: none;
+      border-bottom: 1px dashed var(--grid-line-strong);
+    }
+    .works-book-title,
+    .works-book-desc,
+    .all-vtitle {
+      writing-mode: horizontal-tb;
+      max-width: none;
+    }
+    .works-book-cover-col,
+    .works-book-cover-link {
+      width: 100%;
+    }
+    .works-book-all {
+      width: 100%;
+      flex-direction: row;
+      justify-content: space-between;
     }
   }
 </style>

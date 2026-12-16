@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogSidebar from '../../components/BlogSidebar.astro';
 import { getAllPosts, formatDate, formatKanjiYear, getShanghaiYear } from '../../utils/posts';
 import { getVolumeMeta } from '../../data/site';
 
@@ -34,7 +35,8 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
     </div>
   </header>
 
-  <section class="container archives-body">
+  <section class="container archives-layout">
+    <div class="archives-body">
     {
       years.map((year) => {
         const list = byYear.get(year)!;
@@ -73,6 +75,8 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
         );
       })
     }
+    </div>
+    <BlogSidebar />
   </section>
 </BaseLayout>
 
@@ -97,11 +101,25 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
     color: var(--hitagi-purple);
   }
 
-  .archives-body {
+  .archives-layout {
     padding-top: 2.6rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .archives-body {
     display: flex;
     flex-direction: column;
     gap: 3rem;
+    min-width: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .archives-layout {
+      grid-template-columns: 1fr;
+    }
   }
 
   .year-block {
