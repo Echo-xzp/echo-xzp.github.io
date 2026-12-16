@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts } from '../../utils/posts';
+import { getVolumeMeta } from '../../data/site';
+
+const posts = await getAllPosts();
+const catMap = new Map<string, typeof posts>();
+for (const p of posts) {
+  for (const c of p.categories) {
+    if (!catMap.has(c)) catMap.set(c, []);
+    catMap.get(c)!.push(p);
+  }
+}
+
+const categories = [...catMap.entries()].sort((a, b) => b[1].length - a[1].length);
+---
+
+<BaseLayout title="分類・物語諸卷" sceneKanji="卷目" sceneTone="purple" activeNav="/categories">
+  <header class="page-header-banner manuscript-bg">
+    <span class="page-kanji-bg" aria-hidden="true">卷目</span>
+    <div class="container page-header-inner">
+      <div>
+        <div class="page-kicker">CATEGORIES // {categories.length} VOLUMES</div>
+        <h1 class="page-title">分類・物語諸卷</h1>
+        <p class="page-subtitle">將散落的技術筆記與隨筆，裝訂為各自的物語卷冊。</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="container volumes-grid">
+    {
+      categories.map(([cat, list]) => {
+        const meta = getVolumeMeta(cat);
+        return (
+          <a href={`/categories/${encodeURIComponent(cat)}/`} class="volume-card" style={`--vol-accent:${meta.accent};`}>
+            <div class="vol-cover-wrap">
+              <img src={meta.cover} alt={cat} class="vol-cover" loading="lazy" />
+              <span class="vol-seal vertical-text">{meta.kanji}之卷</span>
+              <span class="vol-badge">{list.length} 篇</span>
+            </div>
+            <div class="vol-body">
+              <h2 class="vol-name">{cat}</h2>
+              <p class="vol-sub">{meta.subtitle}</p>
+              <ul class="vol-preview-list">
+                {list.slice(0, 3).map((p) => (
+                  <li>· {p.title}</li>
+                ))}
+              </ul>
+              <span class="vol-enter">翻閱此卷 →</span>
+            </div>
+          </a>
+        );
+      })
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .volumes-grid {
+    padding-top: 2.6rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .volume-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-hairline);
+    transition: transform 0.28s var(--ease-shaft), border-color 0.22s, box-shadow 0.28s;
+  }
+
+  .volume-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--vol-accent, var(--hitagi-purple));
+    box-shadow: var(--shadow-slip);
+  }
+
+  .vol-cover-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #2d1d34;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .vol-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s var(--ease-shaft);
+  }
+
+  .volume-card:hover .vol-cover {
+    transform: scale(1.06);
+  }
+
+  .vol-seal {
+    position: absolute;
+    right: 0.85rem;
+    top: 0.75rem;
+    padding: 0.4rem 0.25rem;
+    background: rgba(17, 13, 22, 0.84);
+    color: #f6f2ea;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+  }
+
+  .vol-badge {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.7rem;
+    padding: 0.18rem 0.58rem;
+    background: var(--vol-accent, var(--hitagi-purple));
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .vol-body {
+    padding: 1.2rem 1.3rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.5rem;
+  }
+
+  .vol-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+  }
+
+  .vol-sub {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    color: var(--hitagi-purple);
+  }
+
+  .vol-preview-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0.65rem 0 0;
+    border-top: 1px dashed var(--border-hairline);
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+  }
+
+  .vol-preview-list li {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vol-enter {
+    margin-top: auto;
+    padding-top: 0.7rem;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    color: var(--shaft-crimson);
+    font-weight: 700;
+  }
+
+  @media (max-width: 960px) {
+    .volumes-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .volumes-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

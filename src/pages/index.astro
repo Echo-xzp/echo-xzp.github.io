@@ -1,0 +1,1713 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, CATEGORY_VOLUMES, getVolumeMeta } from '../data/site';
+import { getAllPosts, formatDate, tagUrl } from '../utils/posts';
+
+const posts = await getAllPosts();
+
+// Count posts per category
+const categoryCounts = new Map<string, number>();
+for (const p of posts) {
+  categoryCounts.set(p.primaryCategory, (categoryCounts.get(p.primaryCategory) || 0) + 1);
+}
+const orderedCategories = ['Java', 'Linux', '计算机网络', '前端', '杂项'].filter((c) =>
+  categoryCounts.has(c)
+);
+for (const c of categoryCounts.keys()) {
+  if (!orderedCategories.includes(c)) orderedCategories.push(c);
+}
+
+// Serialize lightweight client dataset for Fragment Remix & Interactive Blog Hub
+const clientPosts = posts.map((p) => ({
+  slug: p.slug,
+  url: p.url,
+  title: p.title,
+  date: formatDate(p.date),
+  category: p.primaryCategory,
+  kanji: getVolumeMeta(p.primaryCategory).kanji,
+  accent: getVolumeMeta(p.primaryCategory).accent,
+  tags: p.tags.slice(0, 4),
+  cover: p.cover,
+  excerpt: p.excerpt,
+  fragment: p.fragment,
+  wordCount: p.wordCount,
+  readingMinutes: p.readingMinutes,
+  episodeNo: p.episodeNo,
+}));
+
+// Initial 20 fragments woven on the manuscript stage
+const initialFragments = clientPosts.slice(0, 20);
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} sceneKanji="物語" sceneTone="purple" activeNav="/">
+  <!-- ======================================================================
+       SECTION 1: 原稿用紙 — Interactive Fragmented Novel Stage (ni.siois.in)
+       ====================================================================== -->
+  <section class="manuscript-hero manuscript-bg" aria-label="斷片物語互動原稿">
+    <!-- Subtle Hitagi Cutout Art (Parallax Layer) -->
+    <div class="hero-hitagi-layer" aria-hidden="true">
+      <img src="/img/index-background-monogatari.png" alt="" class="hero-hitagi-img" id="hero-hitagi-img" />
+    </div>
+
+    <!-- Top Strip: Controls & Manuscript Header -->
+    <div class="stage-topbar container">
+      <div class="stage-topbar-left">
+        <span class="hanko-seal" style="font-size:0.78rem;">原</span>
+        <span class="stage-label">斷片物語・原稿用紙</span>
+        <span class="stage-sep">/</span>
+        <span class="stage-sub-rotator" id="stage-subtitle">{SITE.subtitles[1]}</span>
+      </div>
+
+      <div class="stage-topbar-actions">
+        <button type="button" class="stage-action-btn" id="btn-remix" title="從七十篇博文中隨機重組斷片">
+          ↻ 斷片重組
+        </button>
+        <button type="button" class="stage-action-btn" id="btn-scroll-left" title="向左翻閱原稿">
+          ← 翻頁
+        </button>
+        <button type="button" class="stage-action-btn" id="btn-scroll-right" title="回到開篇">
+          開篇 →
+        </button>
+        <a href="#blog-center" class="stage-action-btn primary">
+          ↓ 博文篇目 ({posts.length})
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Manuscript Workspace -->
+    <div class="manuscript-workspace container">
+      <!-- Left Column: Live Fragment Preview Slip (Marginalia + Book Card) -->
+      <aside class="fragment-slip" id="fragment-slip" aria-live="polite">
+        <div class="slip-cover-wrap">
+          <img
+            id="slip-cover"
+            src={initialFragments[0]?.cover || '/img/cover1.png'}
+            alt={initialFragments[0]?.title || SITE.title}
+            class="slip-cover"
+          />
+          <div class="slip-cover-overlay">
+            <span class="slip-episode" id="slip-episode">{initialFragments[0]?.episodeNo}</span>
+            <span class="slip-cat-badge" id="slip-category">{initialFragments[0]?.category}</span>
+          </div>
+        </div>
+
+        <div class="slip-body">
+          <div class="slip-kicker">
+            <span id="slip-date">{initialFragments[0]?.date}</span>
+            <span>·</span>
+            <span id="slip-read">{initialFragments[0]?.readingMinutes} 分鐘閱讀</span>
+          </div>
+          <h2 class="slip-title" id="slip-title">{initialFragments[0]?.title}</h2>
+          <p class="slip-quote" id="slip-quote">「{initialFragments[0]?.fragment}」</p>
+          <p class="slip-excerpt" id="slip-excerpt">{initialFragments[0]?.excerpt}</p>
+          <div class="slip-tags" id="slip-tags">
+            {initialFragments[0]?.tags.map((t) => <span class="slip-tag">#{t}</span>)}
+          </div>
+          <div class="slip-actions">
+            <a id="slip-link" href={initialFragments[0]?.url || '/archives/'} class="slip-read-btn">
+              翻開此篇物語 <span aria-hidden="true">→</span>
+            </a>
+            <div class="slip-nav-btns">
+              <button type="button" id="slip-prev" title="上一則斷片" aria-label="上一則斷片">‹</button>
+              <button type="button" id="slip-next" title="下一則斷片" aria-label="下一則斷片">›</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Canvas: Vertical Genkō Yōshi Manuscript (Horizontal Scroll) -->
+      <div class="manuscript-sheet-shell">
+        <div class="manuscript-hint">
+          <span>懸停賞句・點擊觸發演出並鎖定篇目（支持滾輪橫向翻閱）</span>
+          <span class="manuscript-progress-wrap" aria-hidden="true">
+            <span class="manuscript-progress-bar" id="manuscript-progress"></span>
+          </span>
+        </div>
+
+        <div class="manuscript-scroller" id="manuscript-scroller" tabindex="0" aria-label="豎排斷片原稿滾動區">
+          <div class="manuscript-paper" id="manuscript-paper">
+            <!-- Manuscript Title Column (Rightmost opening column) -->
+            <div class="ms-col-title vertical-text">
+              <div class="ms-gyobi">魚尾・{SITE.author}</div>
+              <h1 class="ms-main-title">你所不知道的物語<span style="color:var(--shaft-crimson);">；</span></h1>
+              <p class="ms-lead-note">
+                此頁採集自站內七十篇技術原稿與青春隨筆，拼作一篇持續生長的「斷片物語」。
+              </p>
+            </div>
+
+            <!-- Interactive Fragments Container -->
+            <div class="ms-fragments vertical-text" id="ms-fragments">
+              {
+                initialFragments.map((item, idx) => (
+                  <button
+                    type="button"
+                    class:list={['ms-fragment', { 'is-selected': idx === 0 }]}
+                    data-frag-index={idx}
+                    data-slug={item.slug}
+                  >
+                    <span class="ms-frag-num" aria-hidden="true">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span class="ms-frag-text">{item.fragment}</span>
+                    <span class="ms-frag-source">——《{item.title}》</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <!-- Closing Column -->
+            <div class="ms-col-end vertical-text">
+              <span class="ms-end-mark">—— 物語未完，待續於每一行代碼之中。</span>
+              <a href="/archives/" class="ms-end-link">前往全篇年譜 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 2: 博客中心 — 文庫本書架 & 原稿篇目 (Full Blog Hub)
+       ====================================================================== -->
+  <section class="blog-hub container" id="blog-center" aria-label="博文列表與書架">
+    <header class="hub-header">
+      <div>
+        <div class="page-kicker">MONOGATARI LIBRARY // {posts.length} CHAPTERS</div>
+        <h2 class="hub-title">物語篇目・技術文庫</h2>
+      </div>
+
+      <div class="hub-controls">
+        <!-- View Mode Switch -->
+        <div class="view-switch" role="tablist" aria-label="瀏覽視圖切換">
+          <button type="button" class="view-btn active" id="view-editorial" role="tab" aria-selected="true">
+            原稿篇目
+          </button>
+          <button type="button" class="view-btn" id="view-spines" role="tab" aria-selected="false">
+            書脊橫覽
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Volume Tabs -->
+    <div class="volume-tabs" id="volume-tabs" role="tablist" aria-label="分類篩選">
+      <button type="button" class="vol-tab active" data-cat="ALL">
+        <span class="vol-kanji">全</span>
+        <span>全部物語</span>
+        <span class="vol-count">{posts.length}</span>
+      </button>
+      {
+        orderedCategories.map((cat) => {
+          const meta = getVolumeMeta(cat);
+          return (
+            <button type="button" class="vol-tab" data-cat={cat}>
+              <span class="vol-kanji">{meta.kanji}</span>
+              <span>{cat}</span>
+              <span class="vol-count">{categoryCounts.get(cat) || 0}</span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- MODE A: Editorial Manuscript Grid (Default) -->
+    <div class="editorial-grid" id="editorial-grid">
+      {
+        posts.map((post, idx) => (
+          <article
+            class:list={['post-card', { 'is-hidden-page': idx >= 12 }]}
+            data-cat={post.primaryCategory}
+            data-idx={idx}
+          >
+            <a href={post.url} class="post-card-cover-link">
+              <img src={post.cover} alt={post.title} loading="lazy" class="post-card-cover" />
+              <span class="post-card-ep">{post.episodeNo}</span>
+              <span class="post-card-cat">{post.primaryCategory}</span>
+            </a>
+            <div class="post-card-body">
+              <div class="post-card-meta">
+                <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+                <span>·</span>
+                <span>{post.wordCount} 字</span>
+                <span>·</span>
+                <span>{post.readingMinutes} min</span>
+              </div>
+              <h3 class="post-card-title">
+                <a href={post.url}>{post.title}</a>
+              </h3>
+              <p class="post-card-frag">「{post.fragment}」</p>
+              <div class="post-card-footer">
+                <div class="post-card-tags">
+                  {post.tags.slice(0, 3).map((tag) => (
+                    <a href={tagUrl(tag)} class="mini-tag">
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+                <a href={post.url} class="read-more-link">
+                  閱讀 →
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="load-more-wrap" id="load-more-wrap">
+      <button type="button" class="load-more-btn" id="btn-load-more">
+        展開更多物語篇目 <span id="remaining-count">({Math.max(0, posts.length - 12)})</span>
+      </button>
+      <a href="/archives/" class="archive-all-link">或在時間軸瀏覽全部 →</a>
+    </div>
+
+    <!-- MODE B: Bunko Book-Spine Horizontal Shelf (ni.siois.in 100-work archive homage) -->
+    <div class="spine-shelf-wrap" id="spine-shelf-wrap" hidden>
+      <div class="spine-shelf-tip">
+        <span>點擊任意文庫書脊橫向展開詳情 · 支持鼠標滾輪橫向滑動</span>
+        <span id="spine-count-label">共 {posts.length} 冊</span>
+      </div>
+      <div class="spine-shelf" id="spine-shelf">
+        {
+          posts.map((post, idx) => {
+            const meta = getVolumeMeta(post.primaryCategory);
+            return (
+              <div
+                class:list={['book-spine', { expanded: idx === 0 }]}
+                data-cat={post.primaryCategory}
+                style={`--spine-accent:${meta.accent};`}
+              >
+                <button type="button" class="spine-trigger" aria-expanded={idx === 0 ? 'true' : 'false'}>
+                  <span class="spine-seal">{meta.kanji}</span>
+                  <span class="spine-vtitle vertical-text">{post.title}</span>
+                  <span class="spine-num">{post.episodeNo}</span>
+                </button>
+                <div class="spine-detail">
+                  <img src={post.cover} alt={post.title} loading="lazy" class="spine-detail-cover" />
+                  <div class="spine-detail-body">
+                    <div class="spine-detail-meta">
+                      <span>{formatDate(post.date)}</span>
+                      <span>[{post.primaryCategory}]</span>
+                    </div>
+                    <h3 class="spine-detail-title">{post.title}</h3>
+                    <p class="spine-detail-frag">「{post.fragment}」</p>
+                    <p class="spine-detail-excerpt">{post.excerpt}</p>
+                    <a href={post.url} class="slip-read-btn" style="margin-top:auto;">
+                      進入正文 →
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Portal Strip: Adapted Original Nav Highlights -->
+  <section class="portal-strip container" aria-label="站內導覽">
+    <a href="/archives/" class="portal-card">
+      <span class="portal-kanji">年</span>
+      <div>
+        <div class="portal-title">時間軸・歸檔年譜</div>
+        <div class="portal-desc">按年份查閱 {posts.length} 篇成長軌跡</div>
+      </div>
+    </a>
+    <a href="/bangumis/" class="portal-card">
+      <span class="portal-kanji">番</span>
+      <div>
+        <div class="portal-title">追番・動畫畫廊</div>
+        <div class="portal-desc">{SITE.bangumiQuote}</div>
+      </div>
+    </a>
+    <a href="/link/" class="portal-card">
+      <span class="portal-kanji">友</span>
+      <div>
+        <div class="portal-title">友鏈・交遊名錄</div>
+        <div class="portal-desc">那些人，那些事</div>
+      </div>
+    </a>
+    <a href="/about/" class="portal-card">
+      <span class="portal-kanji">蕩</span>
+      <div>
+        <div class="portal-title">關於・筆者檔案</div>
+        <div class="portal-desc">{SITE.announcement}</div>
+      </div>
+    </a>
+  </section>
+
+  <!-- Embedded Dataset for Client Remix & Interactive Animations -->
+  <script id="monogatari-posts-data" type="application/json" set:html={JSON.stringify(clientPosts)} />
+
+  <script>
+    interface ClientPost {
+      slug: string;
+      url: string;
+      title: string;
+      date: string;
+      category: string;
+      kanji: string;
+      accent: string;
+      tags: string[];
+      cover: string;
+      excerpt: string;
+      fragment: string;
+      wordCount: number;
+      readingMinutes: number;
+      episodeNo: string;
+    }
+
+    function initHomeExperience() {
+      const dataEl = document.getElementById('monogatari-posts-data');
+      if (!dataEl) return;
+      const allPosts: ClientPost[] = JSON.parse(dataEl.textContent || '[]');
+      if (allPosts.length === 0) return;
+
+      let activeList: ClientPost[] = allPosts.slice(0, 20);
+      let selectedIdx = 0;
+
+      const scroller = document.getElementById('manuscript-scroller');
+      const fragContainer = document.getElementById('ms-fragments');
+      const progressBar = document.getElementById('manuscript-progress');
+      const hitagiImg = document.getElementById('hero-hitagi-img');
+
+      // Subtitle gentle rotation
+      const subEl = document.getElementById('stage-subtitle');
+      const subtitles = ['要是能流行起來就好了', '『 戰場原，蕩漾。 』', '萌之上，即爲蕩漾。'];
+      let subIdx = 1;
+      const subTimer = window.setInterval(() => {
+        if (!subEl || !document.body.contains(subEl)) {
+          window.clearInterval(subTimer);
+          return;
+        }
+        subIdx = (subIdx + 1) % subtitles.length;
+        subEl.style.opacity = '0';
+        window.setTimeout(() => {
+          subEl.textContent = subtitles[subIdx];
+          subEl.style.opacity = '1';
+        }, 180);
+      }, 4200);
+
+      // Subtle Hitagi cutout cursor parallax
+      const heroSection = document.querySelector<HTMLElement>('.manuscript-hero');
+      if (heroSection && hitagiImg && !heroSection.dataset.parallaxBound) {
+        heroSection.dataset.parallaxBound = '1';
+        heroSection.addEventListener('mousemove', (e) => {
+          const rect = heroSection.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          hitagiImg.style.transform = `translate3d(${nx * -18}px, ${ny * -12}px, 0)`;
+        });
+      }
+
+      // Update left preview slip
+      function updateSlip(item: ClientPost, animate = false) {
+        const slip = document.getElementById('fragment-slip');
+        const cover = document.getElementById('slip-cover') as HTMLImageElement | null;
+        const ep = document.getElementById('slip-episode');
+        const cat = document.getElementById('slip-category');
+        const date = document.getElementById('slip-date');
+        const read = document.getElementById('slip-read');
+        const title = document.getElementById('slip-title');
+        const quote = document.getElementById('slip-quote');
+        const excerpt = document.getElementById('slip-excerpt');
+        const tags = document.getElementById('slip-tags');
+        const link = document.getElementById('slip-link') as HTMLAnchorElement | null;
+
+        if (cover && cover.getAttribute('src') !== item.cover) {
+          cover.src = item.cover;
+          cover.alt = item.title;
+        }
+        if (ep) ep.textContent = item.episodeNo;
+        if (cat) cat.textContent = item.category;
+        if (date) date.textContent = item.date;
+        if (read) read.textContent = `${item.readingMinutes} 分鐘閱讀`;
+        if (title) title.textContent = item.title;
+        if (quote) quote.textContent = `「${item.fragment}」`;
+        if (excerpt) excerpt.textContent = item.excerpt;
+        if (tags) {
+          tags.innerHTML = item.tags.map((t) => `<span class="slip-tag">#${t}</span>`).join('');
+        }
+        if (link) link.href = item.url;
+
+        if (animate && slip) {
+          slip.classList.remove('slip-pulse');
+          void slip.offsetWidth;
+          slip.classList.add('slip-pulse');
+        }
+      }
+
+      // Kinetic character burst animation on clicked fragment (ni.siois.in homage)
+      function triggerKineticBurst(btn: HTMLElement) {
+        const textEl = btn.querySelector('.ms-frag-text');
+        if (!textEl) return;
+        const raw = textEl.textContent || '';
+        textEl.innerHTML = raw
+          .split('')
+          .map(
+            (ch, i) =>
+              `<span class="k-char" style="animation-delay:${Math.min(i * 18, 360)}ms">${
+                ch === ' ' ? '&nbsp;' : ch.replace(/</g, '&lt;')
+              }</span>`
+          )
+          .join('');
+        btn.classList.add('is-bursting');
+        window.setTimeout(() => {
+          btn.classList.remove('is-bursting');
+          textEl.textContent = raw;
+        }, 720);
+      }
+
+      function bindFragmentItems() {
+        if (!fragContainer) return;
+        const buttons = Array.from(fragContainer.querySelectorAll<HTMLButtonElement>('.ms-fragment'));
+        buttons.forEach((btn, idx) => {
+          btn.addEventListener('mouseenter', () => {
+            const item = activeList[idx];
+            if (item) updateSlip(item, false);
+          });
+          btn.addEventListener('click', () => {
+            selectedIdx = idx;
+            buttons.forEach((b, i) => b.classList.toggle('is-selected', i === idx));
+            const item = activeList[idx];
+            if (item) {
+              updateSlip(item, true);
+              triggerKineticBurst(btn);
+            }
+          });
+        });
+      }
+
+      function renderFragments(list: ClientPost[]) {
+        if (!fragContainer) return;
+        activeList = list;
+        selectedIdx = 0;
+        fragContainer.innerHTML = list
+          .map(
+            (item, idx) => `
+            <button type="button" class="ms-fragment ${idx === 0 ? 'is-selected' : ''} is-entering" style="animation-delay:${idx * 24}ms" data-frag-index="${idx}" data-slug="${item.slug}">
+              <span class="ms-frag-num" aria-hidden="true">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="ms-frag-text">${item.fragment.replace(/</g, '&lt;')}</span>
+              <span class="ms-frag-source">——《${item.title.replace(/</g, '&lt;')}》</span>
+            </button>`
+          )
+          .join('');
+        bindFragmentItems();
+        if (list[0]) updateSlip(list[0], true);
+        if (scroller) scroller.scrollTo({ left: scroller.scrollWidth, behavior: 'smooth' });
+      }
+
+      bindFragmentItems();
+
+      // Initialize manuscript scroll at right edge (traditional Japanese reading start)
+      if (scroller) {
+        requestAnimationFrame(() => {
+          scroller.scrollLeft = scroller.scrollWidth;
+          updateProgress();
+        });
+
+        const updateProgress = () => {
+          if (!progressBar) return;
+          const max = scroller.scrollWidth - scroller.clientWidth;
+          if (max <= 0) {
+            progressBar.style.width = '100%';
+            return;
+          }
+          // Right-to-left reading progress (right = 0%, left = 100%)
+          const pct = Math.min(100, Math.max(8, ((max - Math.abs(scroller.scrollLeft)) / max) * 100));
+          // Handle browser differences in negative vs positive scrollLeft
+          const normalized = scroller.scrollLeft < 0
+            ? Math.min(100, Math.max(8, (Math.abs(scroller.scrollLeft) / max) * 100))
+            : Math.min(100, Math.max(8, ((max - scroller.scrollLeft) / max) * 100));
+          progressBar.style.width = `${normalized || pct}%`;
+        };
+
+        scroller.addEventListener('scroll', updateProgress, { passive: true });
+
+        // Smooth wheel -> horizontal scroll when hovering manuscript on desktop
+        scroller.addEventListener(
+          'wheel',
+          (e) => {
+            if (window.innerWidth <= 900) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              const max = scroller.scrollWidth - scroller.clientWidth;
+              if (max > 10) {
+                e.preventDefault();
+                // Downward wheel advances Japanese vertical reading (scrolls left)
+                scroller.scrollLeft -= e.deltaY * 1.15;
+              }
+            }
+          },
+          { passive: false }
+        );
+
+        document.getElementById('btn-scroll-left')?.addEventListener('click', () => {
+          scroller.scrollBy({ left: -420, behavior: 'smooth' });
+        });
+        document.getElementById('btn-scroll-right')?.addEventListener('click', () => {
+          scroller.scrollTo({ left: scroller.scrollWidth, behavior: 'smooth' });
+        });
+      }
+
+      // Remix button: shuffle 20 fragments across all 70 posts
+      document.getElementById('btn-remix')?.addEventListener('click', () => {
+        const shuffled = [...allPosts];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        renderFragments(shuffled.slice(0, 20));
+      });
+
+      // Prev / Next fragment buttons on slip
+      const stepFragment = (delta: number) => {
+        selectedIdx = (selectedIdx + delta + activeList.length) % activeList.length;
+        const buttons = fragContainer?.querySelectorAll<HTMLButtonElement>('.ms-fragment');
+        buttons?.forEach((b, i) => {
+          b.classList.toggle('is-selected', i === selectedIdx);
+          if (i === selectedIdx) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+        const item = activeList[selectedIdx];
+        if (item) updateSlip(item, true);
+      };
+      document.getElementById('slip-prev')?.addEventListener('click', () => stepFragment(-1));
+      document.getElementById('slip-next')?.addEventListener('click', () => stepFragment(1));
+
+      // ================================================================
+      // Blog Hub: Category Filter, Pagination, and Dual View Switcher
+      // ================================================================
+      let activeCategory = 'ALL';
+      let visibleLimit = 12;
+
+      const editorialGrid = document.getElementById('editorial-grid');
+      const spineShelfWrap = document.getElementById('spine-shelf-wrap');
+      const loadMoreWrap = document.getElementById('load-more-wrap');
+      const remainingEl = document.getElementById('remaining-count');
+      const spineCountEl = document.getElementById('spine-count-label');
+      const btnEditorial = document.getElementById('view-editorial');
+      const btnSpines = document.getElementById('view-spines');
+
+      let currentView: 'editorial' | 'spines' = 'editorial';
+
+      function syncBlogHub() {
+        // Editorial cards
+        const cards = Array.from(document.querySelectorAll<HTMLElement>('#editorial-grid .post-card'));
+        const matchingCards = cards.filter(
+          (c) => activeCategory === 'ALL' || c.dataset.cat === activeCategory
+        );
+        cards.forEach((c) => c.classList.add('is-hidden-page'));
+        matchingCards.slice(0, visibleLimit).forEach((c) => c.classList.remove('is-hidden-page'));
+
+        const rem = Math.max(0, matchingCards.length - visibleLimit);
+        if (remainingEl) remainingEl.textContent = `(${rem})`;
+        if (loadMoreWrap) {
+          loadMoreWrap.style.display = currentView === 'editorial' && rem > 0 ? 'flex' : currentView === 'editorial' ? 'flex' : 'none';
+          const loadBtn = document.getElementById('btn-load-more');
+          if (loadBtn) loadBtn.style.display = rem > 0 ? 'inline-flex' : 'none';
+        }
+
+        // Spine shelf items
+        const spines = Array.from(document.querySelectorAll<HTMLElement>('#spine-shelf .book-spine'));
+        let spineVisible = 0;
+        let firstVisible: HTMLElement | null = null;
+        spines.forEach((sp) => {
+          const match = activeCategory === 'ALL' || sp.dataset.cat === activeCategory;
+          sp.style.display = match ? 'flex' : 'none';
+          if (match) {
+            spineVisible++;
+            if (!firstVisible) firstVisible = sp;
+          }
+        });
+        if (spineCountEl) spineCountEl.textContent = `共 ${spineVisible} 冊`;
+        if (firstVisible && !spines.some((s) => s.style.display !== 'none' && s.classList.contains('expanded'))) {
+          (firstVisible as HTMLElement).classList.add('expanded');
+        }
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('#volume-tabs .vol-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCategory = tab.dataset.cat || 'ALL';
+          visibleLimit = 12;
+          document.querySelectorAll('#volume-tabs .vol-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          syncBlogHub();
+        });
+      });
+
+      document.getElementById('btn-load-more')?.addEventListener('click', () => {
+        visibleLimit += 12;
+        syncBlogHub();
+      });
+
+      const switchView = (mode: 'editorial' | 'spines') => {
+        currentView = mode;
+        btnEditorial?.classList.toggle('active', mode === 'editorial');
+        btnSpines?.classList.toggle('active', mode === 'spines');
+        btnEditorial?.setAttribute('aria-selected', String(mode === 'editorial'));
+        btnSpines?.setAttribute('aria-selected', String(mode === 'spines'));
+        if (editorialGrid) editorialGrid.hidden = mode !== 'editorial';
+        if (spineShelfWrap) spineShelfWrap.hidden = mode !== 'spines';
+        syncBlogHub();
+      };
+
+      btnEditorial?.addEventListener('click', () => switchView('editorial'));
+      btnSpines?.addEventListener('click', () => switchView('spines'));
+
+      // Bunko Spine Click-to-Expand & Horizontal Wheel Scroll
+      const spineShelf = document.getElementById('spine-shelf');
+      if (spineShelf) {
+        spineShelf.querySelectorAll<HTMLElement>('.book-spine').forEach((spine) => {
+          const trigger = spine.querySelector('.spine-trigger');
+          trigger?.addEventListener('click', () => {
+            const wasExpanded = spine.classList.contains('expanded');
+            spineShelf.querySelectorAll('.book-spine').forEach((s) => {
+              s.classList.remove('expanded');
+              s.querySelector('.spine-trigger')?.setAttribute('aria-expanded', 'false');
+            });
+            if (!wasExpanded) {
+              spine.classList.add('expanded');
+              trigger.setAttribute('aria-expanded', 'true');
+              spine.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+          });
+        });
+
+        spineShelf.addEventListener(
+          'wheel',
+          (e) => {
+            if (window.innerWidth <= 900) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              e.preventDefault();
+              spineShelf.scrollLeft += e.deltaY * 1.1;
+            }
+          },
+          { passive: false }
+        );
+      }
+
+      syncBlogHub();
+    }
+
+    document.addEventListener('astro:page-load', initHomeExperience);
+  </script>
+</BaseLayout>
+
+<style>
+  /* ==========================================================================
+     SECTION 1: Manuscript Paper Hero Stage
+     ========================================================================== */
+  .manuscript-hero {
+    position: relative;
+    border-bottom: 1.5px solid var(--border-strong);
+    padding: 1.2rem 0 2.2rem;
+    overflow: hidden;
+  }
+
+  .hero-hitagi-layer {
+    position: absolute;
+    left: -1.5rem;
+    bottom: -1rem;
+    width: clamp(240px, 30vw, 430px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.16;
+    filter: saturate(0.85);
+    transition: opacity 0.3s ease;
+  }
+
+  :root[data-theme='dark'] .hero-hitagi-layer {
+    opacity: 0.14;
+  }
+
+  .hero-hitagi-img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.25s ease-out;
+  }
+
+  .stage-topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px dashed var(--border-hairline);
+  }
+
+  .stage-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+  }
+
+  .stage-label {
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .stage-sep {
+    color: var(--ink-muted);
+  }
+
+  .stage-sub-rotator {
+    color: var(--hitagi-purple);
+    transition: opacity 0.2s ease;
+  }
+
+  .stage-topbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .stage-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.38rem 0.78rem;
+    border: 1px solid var(--border-strong);
+    background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-primary);
+    transition: all 0.2s var(--ease-shaft);
+  }
+
+  .stage-action-btn:hover {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+    transform: translateY(-1px);
+  }
+
+  .stage-action-btn.primary {
+    background: var(--hitagi-purple);
+    border-color: var(--hitagi-purple);
+    color: #fff;
+  }
+
+  .stage-action-btn.primary:hover {
+    background: var(--shaft-crimson);
+    border-color: var(--shaft-crimson);
+    color: #fff;
+  }
+
+  .manuscript-workspace {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 1.4rem;
+    align-items: stretch;
+  }
+
+  /* Left Fragment Preview Slip */
+  .fragment-slip {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: var(--shadow-slip);
+    overflow: hidden;
+  }
+
+  .fragment-slip.slip-pulse {
+    animation: slipSnap 0.36s var(--ease-shaft);
+  }
+
+  @keyframes slipSnap {
+    0% {
+      transform: translateY(4px);
+      border-color: var(--shaft-crimson);
+    }
+    100% {
+      transform: translateY(0);
+      border-color: var(--border-strong);
+    }
+  }
+
+  .slip-cover-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #2d1d34;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .slip-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease-shaft);
+  }
+
+  .fragment-slip:hover .slip-cover {
+    transform: scale(1.04);
+  }
+
+  .slip-cover-overlay {
+    position: absolute;
+    inset: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+
+  .slip-episode,
+  .slip-cat-badge {
+    padding: 0.18rem 0.52rem;
+    font-family: var(--font-serif);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    background: rgba(17, 13, 22, 0.82);
+    color: #f6f2ea;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .slip-cat-badge {
+    background: color-mix(in srgb, var(--shaft-crimson) 88%, #000);
+  }
+
+  .slip-body {
+    padding: 1.15rem 1.2rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.65rem;
+  }
+
+  .slip-kicker {
+    display: flex;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .slip-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.16rem;
+    line-height: 1.42;
+    color: var(--ink-primary);
+  }
+
+  .slip-quote {
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border-left: 2.5px solid var(--hitagi-purple);
+    background: var(--hitagi-purple-soft);
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--ink-primary);
+  }
+
+  .slip-excerpt {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .slip-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  :global(.slip-tag) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.12rem 0.45rem;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+  }
+
+  .slip-actions {
+    margin-top: auto;
+    padding-top: 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .slip-read-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.52rem 1rem;
+    background: var(--ink-primary);
+    color: var(--bg-paper);
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    transition: background-color 0.2s, transform 0.2s;
+  }
+
+  .slip-read-btn:hover {
+    background: var(--shaft-crimson);
+    color: #fff;
+    transform: translateX(2px);
+  }
+
+  .slip-nav-btns {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .slip-nav-btns button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+  }
+
+  .slip-nav-btns button:hover {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+  }
+
+  /* Right Vertical Manuscript Scroller */
+  .manuscript-sheet-shell {
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: var(--shadow-slip);
+    min-height: 495px;
+    overflow: hidden;
+  }
+
+  .manuscript-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    font-family: var(--font-serif);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .manuscript-progress-wrap {
+    width: 110px;
+    height: 3px;
+    background: var(--border-hairline);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .manuscript-progress-bar {
+    display: block;
+    height: 100%;
+    width: 12%;
+    background: linear-gradient(90deg, var(--hitagi-purple), var(--shaft-crimson));
+    transition: width 0.12s linear;
+  }
+
+  .manuscript-scroller {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: flex;
+    direction: rtl; /* Native right-to-left scrolling anchor for Japanese vertical text */
+    background-image:
+      linear-gradient(to left, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 46px 46px;
+    outline: none;
+  }
+
+  .manuscript-paper {
+    direction: ltr;
+    display: flex;
+    flex-direction: row-reverse; /* Opening title on the right, flowing left like a Japanese manuscript */
+    align-items: stretch;
+    gap: 1.5rem;
+    padding: 1.65rem 1.8rem;
+    min-width: max-content;
+    height: 460px;
+  }
+
+  .ms-col-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding-left: 1.25rem;
+    border-left: 2px double var(--hitagi-purple);
+    flex-shrink: 0;
+  }
+
+  .ms-gyobi {
+    font-size: 0.74rem;
+    letter-spacing: 0.25em;
+    color: var(--shaft-crimson);
+    border: 1px solid var(--shaft-crimson);
+    padding: 0.45rem 0.22rem;
+    align-self: flex-start;
+  }
+
+  .ms-main-title {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.3;
+    color: var(--ink-primary);
+  }
+
+  .ms-lead-note {
+    margin: 0;
+    font-size: 0.84rem;
+    letter-spacing: 0.12em;
+    line-height: 1.85;
+    color: var(--ink-muted);
+  }
+
+  .ms-fragments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    height: 100%;
+  }
+
+  :global(.ms-fragment) {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.58rem;
+    border-right: 2px solid transparent;
+    text-align: left;
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    letter-spacing: 0.14em;
+    line-height: 1.7;
+    color: var(--ink-primary);
+    background: transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-shaft), color 0.2s;
+    position: relative;
+  }
+
+  :global(.ms-fragment:hover),
+  :global(.ms-fragment.is-selected) {
+    background: var(--hitagi-purple-soft);
+    border-right-color: var(--shaft-crimson);
+    color: var(--hitagi-purple);
+  }
+
+  :global(.ms-fragment.is-selected .ms-frag-text) {
+    text-emphasis: filled dot var(--shaft-crimson);
+    -webkit-text-emphasis: filled dot var(--shaft-crimson);
+    text-emphasis-position: over right;
+  }
+
+  :global(.ms-frag-num) {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0;
+    color: var(--ink-muted);
+    text-combine-upright: all;
+    opacity: 0.7;
+  }
+
+  :global(.ms-frag-source) {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s;
+  }
+
+  :global(.ms-fragment:hover .ms-frag-source),
+  :global(.ms-fragment.is-selected .ms-frag-source) {
+    opacity: 1;
+    color: var(--shaft-crimson);
+  }
+
+  /* Kinetic Animations */
+  :global(.ms-fragment.is-entering) {
+    animation: fragEnter 0.45s var(--ease-shaft) both;
+  }
+
+  @keyframes fragEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  :global(.k-char) {
+    display: inline-block;
+    animation: kineticInk 0.48s var(--ease-shaft) both;
+  }
+
+  @keyframes kineticInk {
+    0% {
+      opacity: 0.25;
+      color: var(--shaft-crimson);
+      transform: translateX(6px) scale(1.18);
+    }
+    60% {
+      color: var(--hitagi-purple-bright);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+
+  .ms-col-end {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-right: 1rem;
+    border-right: 1px dashed var(--border-strong);
+    color: var(--ink-muted);
+    font-size: 0.86rem;
+    letter-spacing: 0.16em;
+  }
+
+  .ms-end-link {
+    color: var(--shaft-crimson);
+    font-weight: 700;
+    padding: 0.5rem 0.25rem;
+    border: 1px solid var(--shaft-crimson);
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .ms-end-link:hover {
+    background: var(--shaft-crimson);
+    color: #fff;
+  }
+
+  /* ==========================================================================
+     SECTION 2: Blog Hub (Editorial Cards + Bunko Spine Shelf)
+     ========================================================================== */
+  .blog-hub {
+    padding-top: 3.4rem;
+  }
+
+  .hub-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .hub-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    letter-spacing: 0.08em;
+  }
+
+  .view-switch {
+    display: inline-flex;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+  }
+
+  .view-btn {
+    padding: 0.44rem 0.95rem;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-secondary);
+    transition: all 0.2s;
+  }
+
+  .view-btn.active {
+    background: var(--hitagi-purple);
+    color: #fff;
+  }
+
+  .volume-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .vol-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.46rem 0.85rem;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    transition: all 0.2s var(--ease-shaft);
+  }
+
+  .vol-tab:hover {
+    border-color: var(--hitagi-purple);
+    color: var(--ink-primary);
+  }
+
+  .vol-tab.active {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: var(--bg-paper);
+  }
+
+  .vol-kanji {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: 0.72rem;
+    border: 1px solid currentColor;
+  }
+
+  .vol-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.7;
+  }
+
+  /* Editorial Grid */
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .editorial-grid[hidden] {
+    display: none;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    transition: transform 0.28s var(--ease-shaft), border-color 0.22s, box-shadow 0.28s;
+  }
+
+  .post-card.is-hidden-page {
+    display: none;
+  }
+
+  .post-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--hitagi-purple);
+    box-shadow: var(--shadow-slip);
+  }
+
+  .post-card-cover-link {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #2d1d34;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .post-card-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s var(--ease-shaft);
+  }
+
+  .post-card:hover .post-card-cover {
+    transform: scale(1.05);
+  }
+
+  .post-card-ep,
+  .post-card-cat {
+    position: absolute;
+    top: 0.6rem;
+    padding: 0.14rem 0.48rem;
+    font-family: var(--font-serif);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    background: rgba(17, 13, 22, 0.8);
+    color: #f6f2ea;
+  }
+
+  .post-card-ep {
+    left: 0.6rem;
+  }
+
+  .post-card-cat {
+    right: 0.6rem;
+    background: color-mix(in srgb, var(--hitagi-purple) 88%, #000);
+  }
+
+  .post-card-body {
+    padding: 1.05rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.55rem;
+  }
+
+  .post-card-meta {
+    display: flex;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .post-card-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    line-height: 1.45;
+  }
+
+  .post-card-title a:hover {
+    color: var(--hitagi-purple);
+  }
+
+  .post-card-frag {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-card-footer {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .post-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .mini-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  .mini-tag:hover {
+    color: var(--shaft-crimson);
+  }
+
+  .read-more-link {
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--hitagi-purple);
+    white-space: nowrap;
+  }
+
+  .load-more-wrap {
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+  }
+
+  .load-more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.5rem;
+    border: 1.5px solid var(--ink-primary);
+    background: var(--bg-surface);
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+
+  .load-more-btn:hover {
+    background: var(--hitagi-purple);
+    border-color: var(--hitagi-purple);
+    color: #fff;
+  }
+
+  .archive-all-link {
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    border-bottom: 1px dashed var(--border-strong);
+  }
+
+  .archive-all-link:hover {
+    color: var(--shaft-crimson);
+  }
+
+  /* Bunko Spine Horizontal Shelf (ni.siois.in homage) */
+  .spine-shelf-tip {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .spine-shelf {
+    display: flex;
+    gap: 0.55rem;
+    overflow-x: auto;
+    padding: 0.5rem 0.25rem 1.2rem;
+    align-items: stretch;
+  }
+
+  .book-spine {
+    display: flex;
+    height: 410px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+    flex-shrink: 0;
+    transition: box-shadow 0.25s var(--ease-shaft), border-color 0.25s;
+    overflow: hidden;
+  }
+
+  .book-spine:hover,
+  .book-spine.expanded {
+    border-color: var(--spine-accent, var(--hitagi-purple));
+    box-shadow: var(--shadow-slip);
+  }
+
+  .spine-trigger {
+    width: 52px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 0.35rem;
+    background: var(--bg-surface);
+    border-right: 1px solid transparent;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .book-spine.expanded .spine-trigger {
+    background: var(--spine-accent, var(--hitagi-purple));
+    color: #fff;
+    border-right-color: var(--border-hairline);
+  }
+
+  .spine-seal {
+    width: 24px;
+    height: 24px;
+    border: 1px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 0.76rem;
+  }
+
+  .spine-vtitle {
+    flex: 1;
+    margin: 0.65rem 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    max-height: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spine-num {
+    font-family: var(--font-serif);
+    font-size: 0.68rem;
+    opacity: 0.75;
+    writing-mode: vertical-rl;
+  }
+
+  .spine-detail {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.36s var(--ease-shaft), opacity 0.25s ease;
+  }
+
+  .book-spine.expanded .spine-detail {
+    width: 310px;
+    opacity: 1;
+  }
+
+  .spine-detail-cover {
+    width: 310px;
+    height: 155px;
+    object-fit: cover;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .spine-detail-body {
+    width: 310px;
+    padding: 0.95rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.45rem;
+  }
+
+  .spine-detail-meta {
+    display: flex;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .spine-detail-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .spine-detail-frag {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--hitagi-purple);
+    line-height: 1.55;
+  }
+
+  .spine-detail-excerpt {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Portal Strip */
+  .portal-strip {
+    margin-top: 3.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .portal-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.05rem 1.15rem;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    transition: border-color 0.2s, transform 0.24s var(--ease-shaft), background-color 0.2s;
+  }
+
+  .portal-card:hover {
+    border-color: var(--hitagi-purple);
+    background: var(--hitagi-purple-soft);
+    transform: translateY(-2px);
+  }
+
+  .portal-kanji {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--shaft-crimson);
+    color: var(--shaft-crimson);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .portal-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 0.18rem;
+  }
+
+  .portal-desc {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .manuscript-workspace {
+      grid-template-columns: 1fr;
+    }
+    .fragment-slip {
+      order: 2;
+    }
+    .manuscript-sheet-shell {
+      order: 1;
+      min-height: 410px;
+    }
+    .manuscript-paper {
+      height: 390px;
+    }
+    .editorial-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .portal-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .editorial-grid,
+    .portal-strip {
+      grid-template-columns: 1fr;
+    }
+    .manuscript-paper {
+      height: 340px;
+      padding: 1.1rem;
+    }
+  }
+</style>

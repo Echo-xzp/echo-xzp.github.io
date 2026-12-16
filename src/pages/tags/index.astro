@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts, tagUrl } from '../../utils/posts';
+
+const posts = await getAllPosts();
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+  for (const t of p.tags) {
+    tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+  }
+}
+
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+const maxCount = Math.max(1, ...tags.map(([, c]) => c));
+---
+
+<BaseLayout title="標籤・關鍵索引" sceneKanji="索引" sceneTone="kuro" activeNav="/tags">
+  <header class="page-header-banner manuscript-bg">
+    <span class="page-kanji-bg" aria-hidden="true">索引</span>
+    <div class="container page-header-inner">
+      <div>
+        <div class="page-kicker">INDEX // {tags.length} TAGS</div>
+        <h1 class="page-title">標籤・關鍵索引</h1>
+        <p class="page-subtitle">每一個關鍵詞，都是通往一段技術記憶的檢索印記。</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="container tags-section">
+    <div class="tag-cloud manuscript-bg">
+      {
+        tags.map(([tag, count]) => {
+          const weight = 0.86 + (count / maxCount) * 0.72;
+          return (
+            <a
+              href={tagUrl(tag)}
+              class="tag-stamp"
+              style={`font-size:${weight.toFixed(2)}rem;`}
+            >
+              <span class="tag-hash">#</span>
+              <span>{tag}</span>
+              <span class="tag-num">{count}</span>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tags-section {
+    padding-top: 2.5rem;
+  }
+
+  .tag-cloud {
+    padding: 2.2rem;
+    border: 1.5px solid var(--border-strong);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 0.9rem;
+    align-items: center;
+  }
+
+  .tag-stamp {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.35rem 0.78rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    font-family: var(--font-serif);
+    color: var(--ink-primary);
+    transition: all 0.22s var(--ease-shaft);
+  }
+
+  .tag-stamp:hover {
+    border-color: var(--shaft-crimson);
+    background: var(--hitagi-purple);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .tag-hash {
+    color: var(--shaft-crimson);
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+  }
+
+  .tag-stamp:hover .tag-hash,
+  .tag-stamp:hover .tag-num {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .tag-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-left: 0.15rem;
+  }
+</style>

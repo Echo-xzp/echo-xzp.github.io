@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — 頁面失蹤" sceneKanji="無" sceneTone="crimson">
+  <section class="notfound manuscript-bg">
+    <div class="container notfound-inner">
+      <div class="nf-code">404</div>
+      <div class="nf-vquote vertical-text">我只知道我知道的哦。</div>
+      <h1 class="nf-title">這頁原稿似乎被怪異帶走了</h1>
+      <p class="nf-desc">你所檢索的路徑並不存在於目前的物語卷冊之中。</p>
+      <div class="nf-actions">
+        <a href="/" class="nf-btn primary">返回斷片原稿首頁</a>
+        <a href="/archives/" class="nf-btn">查閱全部年譜</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    padding: 4rem 0;
+  }
+
+  .notfound-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .nf-code {
+    font-family: var(--font-mono);
+    font-size: clamp(4rem, 12vw, 7.5rem);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--shaft-crimson);
+    letter-spacing: 0.14em;
+  }
+
+  .nf-vquote {
+    padding: 0.8rem 0.5rem;
+    border-right: 2px solid var(--hitagi-purple);
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    color: var(--hitagi-purple);
+  }
+
+  .nf-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+  }
+
+  .nf-desc {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .nf-actions {
+    display: flex;
+    gap: 0.85rem;
+    margin-top: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nf-btn {
+    padding: 0.62rem 1.35rem;
+    border: 1.5px solid var(--ink-primary);
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    background: var(--bg-surface);
+  }
+
+  .nf-btn.primary {
+    background: var(--hitagi-purple);
+    border-color: var(--hitagi-purple);
+    color: #fff;
+  }
+</style>

@@ -1,12 +1,8 @@
 .DS_Store
 Thumbs.db
-db.json
-*.log
 node_modules/
-public/
-.deploy*/
-_multiconfig.yml
-.obsidian/
-.vscode/
-.idea/
-*.sublime-project
+dist/
+.astro/
+.env
+.env.*
+*.log
