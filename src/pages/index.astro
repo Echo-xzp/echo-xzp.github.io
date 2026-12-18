@@ -17,7 +17,17 @@ for (const c of categoryCounts.keys()) {
   if (!orderedCategories.includes(c)) orderedCategories.push(c);
 }
 
-// 9 Pure 《物語》 Novel Passages mapped 1-to-1 to ni.siois.in's real main.js animation choreography
+// 9 Pure 《物語》 Novel Passages — each paired with real thematic blog posts for Act 3!
+interface RelatedPostItem {
+  url: string;
+  title: string;
+  date: string;
+  episodeNo: string;
+  cover: string;
+  fragment: string;
+  readingMinutes: number;
+}
+
 interface NovelPassage {
   id: string;
   text: string;
@@ -37,19 +47,52 @@ interface NovelPassage {
   color: string;
   cover: string;
   dropWord: string;
+  blogVolume: string;
+  blogShort: string;
+  blogCategory: string;
+  blogKanji: string;
+  blogCatUrl: string;
+  relatedPosts: RelatedPostItem[];
 }
 
-const NOVEL_PASSAGES: NovelPassage[] = [
+function pickRelatedPosts(titleHints: string[], fallbackCat: string): RelatedPostItem[] {
+  const picked: typeof posts = [];
+  for (const hint of titleHints) {
+    const found = posts.find(
+      (p) => p.title.toLowerCase().includes(hint.toLowerCase()) && !picked.includes(p)
+    );
+    if (found) picked.push(found);
+  }
+  for (const p of posts) {
+    if (picked.length >= 3) break;
+    if (p.primaryCategory === fallbackCat && !picked.includes(p)) picked.push(p);
+  }
+  return picked.slice(0, 3).map((p) => ({
+    url: p.url,
+    title: p.title,
+    date: formatDate(p.date),
+    episodeNo: p.episodeNo,
+    cover: p.cover,
+    fragment: p.fragment,
+    readingMinutes: p.readingMinutes,
+  }));
+}
+
+const RAW_PASSAGES = [
   {
     id: 'hitagi-crab',
     text: '　那是一個春假剛結束的午後。從樓梯上方輕飄飄墜落的少女，竟然完全沒有體重。',
     work: '化物語（上）',
     chapter: '第一話・ひたぎクラブ',
     speaker: '阿良良木曆',
-    effect: 'monogatari',
+    effect: 'monogatari' as const,
     color: '#FF0078',
     cover: '/img/cover1.png',
     dropWord: '蟹',
+    blogVolume: '輕盈無重・容器與虛擬線程',
+    blogShort: '容器輕量卷',
+    blogCategory: 'Linux',
+    hints: ['gVisor', '虚拟线程', 'podman'],
   },
   {
     id: 'hitagi-stapler',
@@ -57,10 +100,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '化物語（上）',
     chapter: 'ひたぎクラブ・其ノ壹',
     speaker: '戰場原黑儀',
-    effect: 'katana',
+    effect: 'katana' as const,
     color: '#00B86B',
     cover: '/img/cover2.png',
     dropWord: '斬',
+    blogVolume: '直抵內核・系統剖析與排錯',
+    blogShort: '內核排錯卷',
+    blogCategory: 'Linux',
+    hints: ['DPDK获取光模块信息', '看门狗', 'CPU加压'],
   },
   {
     id: 'starry-sky',
@@ -68,10 +115,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '化物語（下）',
     chapter: 'つばさキャット',
     speaker: '戰場原黑儀',
-    effect: 'bishonen',
+    effect: 'bishonen' as const,
     color: '#D4A800',
     cover: '/img/cover3.png',
     dropWord: '星',
+    blogVolume: '集群星圖・K8S 與雲原生',
+    blogShort: '雲原生星圖',
+    blogCategory: 'Linux',
+    hints: ['Hyper-V部署K8S', 'ArchLinux与Minikube', 'WIN11不能访问WSL'],
   },
   {
     id: 'kizu-vamp',
@@ -79,10 +130,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '傷物語',
     chapter: '第〇話・こよみヴァンプ',
     speaker: '阿良良木曆',
-    effect: 'risuka',
+    effect: 'risuka' as const,
     color: '#E60012',
     cover: '/img/cover4.png',
     dropWord: '鬼',
+    blogVolume: '五道審判・Netfilter 與流控',
+    blogShort: '網絡底層卷',
+    blogCategory: '计算机网络',
+    hints: ['Netfilter', '流量控制', 'NPTv6'],
   },
   {
     id: 'nise-fake',
@@ -90,10 +145,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '偽物語（下）',
     chapter: 'つきひフェニックス',
     speaker: '貝木泥舟',
-    effect: 'saikyo',
+    effect: 'saikyo' as const,
     color: '#E61C24',
     cover: '/img/cover5.png',
     dropWord: '『偽物』',
+    blogVolume: '替身之術・NAT、ARP 與 DNS',
+    blogShort: '代理轉譯卷',
+    blogCategory: '计算机网络',
+    hints: ['NAT与代理', 'ARP代理', 'DNS的学习记录 其一'],
   },
   {
     id: 'hanekawa-know',
@@ -101,10 +160,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '貓物語（黑）',
     chapter: 'つばさファミリー',
     speaker: '羽川翼',
-    effect: 'zaregoto',
+    effect: 'zaregoto' as const,
     color: '#F7931E',
     cover: '/img/cover6.png',
     dropWord: '知',
+    blogVolume: '知其所知・面試復盤與知識網',
+    blogShort: '面試沉澱卷',
+    blogCategory: 'Java',
+    hints: ['阿里面试记录', '招银网络一面总结', '消息队列MQ总结'],
   },
   {
     id: 'koi-end',
@@ -112,10 +175,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '戀物語',
     chapter: 'ひたぎエンド',
     speaker: '戰場原黑儀',
-    effect: 'densetsu',
+    effect: 'densetsu' as const,
     color: '#C81D77',
     cover: '/img/cover7.png',
     dropWord: '蕩漾',
+    blogVolume: '秩序構築・Java 與微服務組件',
+    blogShort: '後端拾遺卷',
+    blogCategory: 'Java',
+    hints: ['Mybatis四大核心组件', 'ES面试总结', 'nacos面试总结'],
   },
   {
     id: 'owari-ethics',
@@ -123,10 +190,14 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '終物語（下）',
     chapter: 'おうぎダーク',
     speaker: '忍野咩咩',
-    effect: 'sekai',
+    effect: 'sekai' as const,
     color: '#C000E0',
     cover: '/img/cover8.png',
     dropWord: '蕩漾',
+    blogVolume: '鏡像交互・前端與博客折騰記',
+    blogShort: '前端鏡像卷',
+    blogCategory: '前端',
+    hints: ['Nuxt项目中非VUE组件', '异步/同步与阻塞/非阻塞', 'Gitalk'],
   },
   {
     id: 'zoku-meet',
@@ -134,12 +205,34 @@ const NOVEL_PASSAGES: NovelPassage[] = [
     work: '續・終物語',
     chapter: 'こよみリバース',
     speaker: '戰場原黑儀',
-    effect: 'boukyaku',
+    effect: 'boukyaku' as const,
     color: '#00B7C3',
     cover: '/img/cover9.png',
     dropWord: '忘卻',
+    blogVolume: '青春紀行・隨筆與物語起點',
+    blogShort: '隨筆斷片卷',
+    blogCategory: '杂项',
+    hints: ['师大残酷青春物语', '2023秋招总结', '博客摆烂中'],
   },
 ];
+
+const NOVEL_PASSAGES: NovelPassage[] = RAW_PASSAGES.map((p) => ({
+  id: p.id,
+  text: p.text,
+  work: p.work,
+  chapter: p.chapter,
+  speaker: p.speaker,
+  effect: p.effect,
+  color: p.color,
+  cover: p.cover,
+  dropWord: p.dropWord,
+  blogVolume: p.blogVolume,
+  blogShort: p.blogShort,
+  blogCategory: p.blogCategory,
+  blogKanji: getVolumeMeta(p.blogCategory).kanji,
+  blogCatUrl: `/categories/#vol-${encodeURIComponent(p.blogCategory)}`,
+  relatedPosts: pickRelatedPosts(p.hints, p.blogCategory),
+}));
 
 // Authentic Japanese Genkō Yōshi: 18 rows per column, wide spread matching ni.siois.in Screenshot 1
 const CELLS_PER_COL = 18;
@@ -359,6 +452,16 @@ const endMarkChars = Array.from('End mark.');
   <script id="novel-passages-data" type="application/json" set:html={JSON.stringify(NOVEL_PASSAGES)} />
 
   <script>
+    interface RelatedPostItem {
+      url: string;
+      title: string;
+      date: string;
+      episodeNo: string;
+      cover: string;
+      fragment: string;
+      readingMinutes: number;
+    }
+
     interface NovelPassage {
       id: string;
       text: string;
@@ -369,6 +472,12 @@ const endMarkChars = Array.from('End mark.');
       color: string;
       cover: string;
       dropWord: string;
+      blogVolume: string;
+      blogShort: string;
+      blogCategory: string;
+      blogKanji: string;
+      blogCatUrl: string;
+      relatedPosts: RelatedPostItem[];
     }
 
     const PAGE_SIZE = 10;
@@ -401,7 +510,7 @@ const endMarkChars = Array.from('End mark.');
         sheet!.style.visibility = '';
       }
 
-      // Authentic ni.siois.in Act 3: Add Background Character Art + Vivid Vertical Popup (with Black Shutter Wipe)
+      // Authentic ni.siois.in Act 3 + Left Blog Reading Folio (filling empty left space with real blog posts!)
       function showPopupAndBackground(
         runId: number,
         stageHost: HTMLElement,
@@ -416,8 +525,10 @@ const endMarkChars = Array.from('End mark.');
         bg.innerHTML = `<img src="${item.cover}" alt="" />`;
         stageHost.prepend(bg);
 
-        // 2. Vivid color-coded vertical popup positioned right beside the solo phrase!
-        const popup = document.createElement('aside');
+        // 2. Vivid color-coded vertical bookmark/spine right beside the solo phrase
+        //    Now ties 《物語》 theme directly to the blog's own chapter volume!
+        const popup = document.createElement('a');
+        popup.href = item.blogCatUrl;
         popup.className = 'ni-vpopup';
         popup.style.background = item.color;
 
@@ -429,49 +540,100 @@ const endMarkChars = Array.from('End mark.');
           leftPos = Math.min(hostRect.width - popupW - 18, phraseRect.right - hostRect.left + 22);
         }
         popup.style.left = `${Math.round(leftPos)}px`;
-        popup.style.top = `${Math.max(24, Math.round(phraseRect.top - hostRect.top + 36))}px`;
+        popup.style.top = `${Math.max(24, Math.round(phraseRect.top - hostRect.top + 28))}px`;
 
         popup.innerHTML = `
           <div class="ni-vpopup-inner">
             <div class="ni-vpopup-col vertical-text">
-              <span class="ni-vpopup-work">《${item.work}》</span>
-              <span class="ni-vpopup-chap">${item.chapter}</span>
+              <span class="ni-vpopup-work">${item.blogShort}</span>
+              <span class="ni-vpopup-chap">${item.blogCategory} · 《${item.work}》</span>
             </div>
-            <div class="ni-vpopup-speaker vertical-text">—— ${item.speaker}</div>
+            <div class="ni-vpopup-speaker vertical-text">${item.chapter}</div>
           </div>
           <div class="ni-vpopup-shutter" aria-hidden="true"></div>
         `;
         stageHost.appendChild(popup);
 
-        // 3. Click-anywhere dismiss cover (matching ni.siois.in overlay-cover)
+        // 3. Left-Side Monogatari Blog Reading Folio — fills the left stage with 3 curated real blog posts!
+        const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const folio = document.createElement('aside');
+        folio.className = `ni-blog-folio${item.effect === 'bishonen' ? ' is-night-folio' : ''}`;
+        folio.style.setProperty('--folio-accent', item.color);
+
+        const cardsHtml = item.relatedPosts
+          .map(
+            (post) => `
+            <a href="${post.url}" class="ni-folio-card">
+              <img src="${post.cover}" alt="${esc(post.title)}" class="ni-folio-thumb" />
+              <div class="ni-folio-card-body">
+                <div class="ni-folio-meta">
+                  <span class="ni-folio-ep">${esc(post.episodeNo)}</span>
+                  <span>·</span>
+                  <span>${esc(post.date)}</span>
+                  <span>·</span>
+                  <span>${post.readingMinutes} min</span>
+                </div>
+                <div class="ni-folio-post-title">${esc(post.title)}</div>
+                <div class="ni-folio-post-quote">「${esc(post.fragment)}」</div>
+              </div>
+              <span class="ni-folio-arrow" aria-hidden="true">→</span>
+            </a>`
+          )
+          .join('');
+
+        folio.innerHTML = `
+          <div class="ni-folio-head">
+            <div class="ni-folio-head-left">
+              <span class="ni-folio-seal">${esc(item.blogKanji)}</span>
+              <div>
+                <div class="ni-folio-kicker">《${esc(item.work)}》 × 站內相關篇目</div>
+                <h2 class="ni-folio-title">${esc(item.blogVolume)}</h2>
+              </div>
+            </div>
+            <button type="button" class="ni-folio-close" aria-label="返回原稿">×</button>
+          </div>
+          <div class="ni-folio-list">${cardsHtml}</div>
+          <div class="ni-folio-foot">
+            <a href="${item.blogCatUrl}" class="ni-folio-more">翻閱「${esc(item.blogCategory)}」全卷書背 →</a>
+            <button type="button" class="ni-folio-back">返回原稿</button>
+          </div>
+        `;
+        stageHost.appendChild(folio);
+
+        // 4. Click-anywhere dismiss cover (sits beneath folio & popup)
         const dismissCover = document.createElement('div');
         dismissCover.className = 'ni-dismiss-cover';
-        dismissCover.title = '點擊任意處返回原稿';
 
         const dismiss = async () => {
           if (runId !== activeRunId) return;
           dismissCover.remove();
           popup.classList.add('is-hiding');
+          folio.classList.add('is-hiding');
           bg.classList.add('is-hiding');
-          targetPhrase.style.transition = `opacity 0.45s ease`;
+          targetPhrase.style.transition = 'opacity 0.45s ease';
           targetPhrase.style.opacity = '0';
-          await wait(520);
+          await wait(480);
           if (runId === activeRunId) teardownTheatre();
         };
 
         dismissCover.addEventListener('click', dismiss, { once: true });
-        popup.addEventListener('click', (e) => {
+        folio.querySelector('.ni-folio-close')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismiss();
+        });
+        folio.querySelector('.ni-folio-back')?.addEventListener('click', (e) => {
           e.stopPropagation();
           dismiss();
         });
         stageHost.appendChild(dismissCover);
       }
 
-      // Compute horizontal translation to glide the solo clicked phrase cleanly to right-center (ni.siois.in getPhraseMoveX)
+      // Compute horizontal translation to place the solo clicked phrase cleanly on the right-third stage
+      // leaving generous balanced room on the left for the Blog Reading Folio!
       function computeSoloMoveX(phrase: HTMLElement, cloneSheet: HTMLElement): number {
         const sheetRect = cloneSheet.getBoundingClientRect();
         const phraseRect = phrase.getBoundingClientRect();
-        const targetRight = sheetRect.right - Math.min(180, sheetRect.width * 0.22);
+        const targetRight = sheetRect.right - Math.min(72, sheetRect.width * 0.06);
         return Math.round(targetRight - phraseRect.right);
       }
 
@@ -1170,6 +1332,269 @@ const endMarkChars = Array.from('End mark.');
     inset: 0;
     z-index: 8;
     cursor: pointer;
+  }
+
+  /* Left-Side Blog Reading Folio (Fills left stage harmoniously with real blog posts) */
+  :global(.ni-blog-folio) {
+    position: absolute;
+    left: clamp(24px, 5.5vw, 96px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 14;
+    width: min(580px, 50vw);
+    background: color-mix(in srgb, var(--bg-surface) 93%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid var(--folio-accent, var(--hitagi-purple));
+    border-left: 5px solid var(--folio-accent, var(--hitagi-purple));
+    box-shadow: var(--shadow-modal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: folioSlideIn 0.52s cubic-bezier(0.23, 1, 0.32, 1) 0.16s both;
+  }
+
+  :global(.ni-blog-folio.is-hiding) {
+    animation: folioSlideOut 0.38s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  :global(.ni-blog-folio.is-night-folio) {
+    background: rgba(16, 11, 28, 0.88);
+    color: #efeaf5;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-card) {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-post-title) {
+    color: #fff8dc;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-post-quote),
+  :global(.ni-blog-folio.is-night-folio .ni-folio-meta),
+  :global(.ni-blog-folio.is-night-folio .ni-folio-kicker) {
+    color: rgba(239, 234, 245, 0.78);
+  }
+
+  @keyframes folioSlideIn {
+    from {
+      opacity: 0;
+      transform: translate(-32px, -50%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
+  @keyframes folioSlideOut {
+    from {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+    to {
+      opacity: 0;
+      transform: translate(-24px, -50%);
+    }
+  }
+
+  :global(.ni-folio-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem 0.9rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  :global(.ni-folio-head-left) {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+
+  :global(.ni-folio-seal) {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--folio-accent, var(--hitagi-purple));
+    color: #fff;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  :global(.ni-folio-kicker) {
+    font-family: var(--font-serif);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 0.18rem;
+  }
+
+  :global(.ni-folio-title) {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+  }
+
+  :global(.ni-folio-close) {
+    width: 30px;
+    height: 30px;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  :global(.ni-folio-close:hover) {
+    color: var(--folio-accent, var(--shaft-crimson));
+  }
+
+  :global(.ni-folio-list) {
+    padding: 0.9rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+
+  :global(.ni-folio-card) {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.65rem 0.75rem;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s, transform 0.22s var(--ease-shaft), background-color 0.2s;
+  }
+
+  :global(.ni-folio-card:hover) {
+    border-color: var(--folio-accent, var(--hitagi-purple));
+    transform: translateX(4px);
+    background: color-mix(in srgb, var(--folio-accent, var(--hitagi-purple)) 10%, var(--bg-surface));
+  }
+
+  :global(.ni-folio-thumb) {
+    width: 92px;
+    height: 62px;
+    object-fit: cover;
+    border: 1px solid var(--border-hairline);
+  }
+
+  :global(.ni-folio-card-body) {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  :global(.ni-folio-meta) {
+    display: flex;
+    gap: 0.38rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.ni-folio-ep) {
+    font-family: var(--font-serif);
+    color: var(--folio-accent, var(--shaft-crimson));
+    font-weight: 700;
+  }
+
+  :global(.ni-folio-post-title) {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.ni-folio-post-quote) {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(.ni-folio-arrow) {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  :global(.ni-folio-card:hover .ni-folio-arrow) {
+    color: var(--folio-accent, var(--shaft-crimson));
+    transform: translateX(3px);
+  }
+
+  :global(.ni-folio-foot) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.72rem 1.2rem;
+    border-top: 1px dashed var(--border-hairline);
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+  }
+
+  :global(.ni-folio-more) {
+    color: var(--folio-accent, var(--hitagi-purple));
+    font-weight: 700;
+  }
+
+  :global(.ni-folio-more:hover) {
+    text-decoration: underline;
+  }
+
+  :global(.ni-folio-back) {
+    padding: 0.26rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+
+  :global(.ni-folio-back:hover) {
+    border-color: var(--folio-accent, var(--shaft-crimson));
+    color: var(--folio-accent, var(--shaft-crimson));
+  }
+
+  @media (max-width: 960px) {
+    :global(.ni-blog-folio) {
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+      max-height: 82%;
+      overflow-y: auto;
+    }
+    :global(.ni-vpopup) {
+      display: none;
+    }
+    :global(.ni-folio-card) {
+      grid-template-columns: 72px minmax(0, 1fr);
+    }
+    :global(.ni-folio-thumb) {
+      width: 72px;
+      height: 52px;
+    }
+    :global(.ni-folio-arrow) {
+      display: none;
+    }
   }
 
   /* Katana Slash Beam */
