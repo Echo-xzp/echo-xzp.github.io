@@ -643,6 +643,14 @@ button {
   font-size: 1.05rem;
 }
 
+.search-input::-webkit-search-decoration,
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-results-button,
+.search-input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .search-results {
   max-height: 58vh;
   overflow-y: auto;
@@ -653,12 +661,15 @@ button {
   display: block;
   padding: 0.85rem 1.2rem;
   border-bottom: 1px dashed var(--border-hairline);
-  transition: background-color 0.16s ease, padding-left 0.2s var(--ease-shaft);
+  border-left: 3px solid transparent;
+  transition: background-color 0.16s ease, padding-left 0.2s var(--ease-shaft), border-color 0.16s ease;
 }
 
-.search-item:hover {
+.search-item:hover,
+.search-item.active {
   background: var(--hitagi-purple-soft);
-  padding-left: 1.5rem;
+  border-left-color: var(--shaft-crimson);
+  padding-left: 1.45rem;
 }
 
 .search-item-title {
@@ -1013,11 +1024,24 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Reduced Motion Support */
+/* Explicit Motion-Off Mode & System Reduced Motion Support */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-motion='off']::view-transition-old(*),
+:root[data-motion='off']::view-transition-new(*) {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-motion='on']) *,
+  :root:not([data-motion='on']) *::before,
+  :root:not([data-motion='on']) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

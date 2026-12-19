@@ -58,12 +58,15 @@ export function tagUrl(tag: string): string {
 export function stripMarkdown(md: string): string {
   return md
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`[^`]*`/g, ' ')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/`/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
-    .replace(/[*_~|>-]{2,}/g, ' ')
+    .replace(/^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*$/gm, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/[*_~>-]{2,}/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -110,7 +113,7 @@ const CURATED_FRAGMENTS: Record<string, string> = {
 
 function extractFragment(title: string, description: string | null | undefined, body: string): string {
   if (CURATED_FRAGMENTS[title]) return CURATED_FRAGMENTS[title];
-  const base = (description && description.trim()) || stripMarkdown(body);
+  const base = (description && stripMarkdown(description)) || stripMarkdown(body);
   const sentences = base
     .split(/[。！？!?\n]/)
     .map((s) => s.trim())
@@ -196,8 +199,9 @@ export async function getAllPosts(): Promise<EnrichedPost[]> {
 
     const body = entry.body ?? '';
     const plainText = stripMarkdown(body);
+    const cleanDesc = entry.data.description ? stripMarkdown(entry.data.description) : '';
     const excerpt =
-      entry.data.description?.trim() ||
+      cleanDesc ||
       (plainText.length > 130 ? plainText.slice(0, 128).trim() + '…' : plainText || title);
 
     const fragment = entry.data.fragment?.trim() || extractFragment(title, entry.data.description, body);

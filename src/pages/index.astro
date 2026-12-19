@@ -535,8 +535,10 @@ const endMarkChars = Array.from('End mark.');
       let isPlaying = false;
 
       function isMotionEnabled(): boolean {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-        return localStorage.getItem('hitagi-motion') !== 'off';
+        const saved = localStorage.getItem('hitagi-motion');
+        if (saved === 'on') return true;
+        if (saved === 'off') return false;
+        return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       }
 
       function teardownTheatre() {

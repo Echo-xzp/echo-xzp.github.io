@@ -46,28 +46,36 @@ const groups = (yaml.load(rawYaml) as LinkGroup[]) || [];
           </div>
 
           <div class="link-grid">
-            {group.link_list.map((item) => (
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="friend-card"
-              >
-                <img
-                  src={item.avatar || '/img/avatar.jpg'}
-                  alt={item.name}
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  class="friend-avatar"
-                  onerror="this.onerror=null;this.src='/img/avatar.jpg';"
-                />
-                <div class="friend-info">
-                  <div class="friend-name">{item.name}</div>
-                  <div class="friend-desc">{item.descr || item.link}</div>
-                </div>
-                <span class="friend-arrow" aria-hidden="true">↗</span>
-              </a>
-            ))}
+            {group.link_list.map((item) => {
+              const initial = (Array.from((item.name || '').trim())[0] || '緣').toUpperCase();
+              return (
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="friend-card"
+                >
+                  <div class="friend-avatar-box">
+                    <span class="friend-avatar-seal" aria-hidden="true">{initial}</span>
+                    {item.avatar && (
+                      <img
+                        src={item.avatar}
+                        alt={item.name}
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        class="friend-avatar"
+                        onerror="this.onerror=null;this.remove();"
+                      />
+                    )}
+                  </div>
+                  <div class="friend-info">
+                    <div class="friend-name">{item.name}</div>
+                    <div class="friend-desc">{item.descr || item.link}</div>
+                  </div>
+                  <span class="friend-arrow" aria-hidden="true">↗</span>
+                </a>
+              );
+            })}
           </div>
         </div>
       ))
@@ -134,12 +142,33 @@ descr: 萌之上，即爲蕩漾</code></pre>
     box-shadow: var(--shadow-slip);
   }
 
-  .friend-avatar {
+  .friend-avatar-box {
+    position: relative;
     width: 52px;
     height: 52px;
-    object-fit: cover;
     border: 1.5px solid var(--border-strong);
     flex-shrink: 0;
+    background: var(--bg-paper);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .friend-avatar-seal {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--hitagi-purple);
+    user-select: none;
+  }
+
+  .friend-avatar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     background: var(--bg-subtle);
   }
 
