@@ -1,0 +1,278 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const bangumiData = JSON.parse(
+  fs.readFileSync(path.resolve('../../source/_data/bangumis.json'), 'utf8')
+);
+
+interface BangumiItem {
+  id: string | number;
+  title: string;
+  type?: string;
+  cover?: string;
+  score?: string | number;
+  des?: string;
+  totalCount?: string;
+  myStars?: string | number;
+  myComment?: string;
+}
+
+const normalizeCover = (c?: string) => {
+  if (!c || c.includes('no_icon_subject')) return '/img/cover7.png';
+  if (c.startsWith('//')) return `https:${c}`;
+  return c;
+};
+
+const cleanHtml = (s?: string) => (s || '').replace(/&amp;/g, '&').trim();
+
+const watching = (bangumiData.watching || []) as BangumiItem[];
+const wantWatch = (bangumiData.wantWatch || []) as BangumiItem[];
+const watched = (bangumiData.watched || []) as BangumiItem[];
+const total = watching.length + wantWatch.length + watched.length;
+---
+
+<BaseLayout title="追番・番劇畫廊" sceneKanji="追番" sceneTone="crimson" activeNav="/bangumis">
+  <header class="page-header-banner manuscript-bg">
+    <span class="page-kanji-bg" aria-hidden="true">追番</span>
+    <div class="container page-header-inner">
+      <div>
+        <div class="page-kicker">BANGUMI ARCHIVE // {total} TITLES</div>
+        <h1 class="page-title">追番・番劇畫廊</h1>
+        <p class="page-subtitle">「{SITE.bangumiQuote}」</p>
+      </div>
+      <div class="bgm-tabs" id="bgm-tabs" role="tablist">
+        <button type="button" class="bgm-tab active" data-tab="watched" role="tab" aria-selected="true">
+          已看 <span>{watched.length}</span>
+        </button>
+        <button type="button" class="bgm-tab" data-tab="watching" role="tab" aria-selected="false">
+          在看 <span>{watching.length}</span>
+        </button>
+        <button type="button" class="bgm-tab" data-tab="wantWatch" role="tab" aria-selected="false">
+          想看 <span>{wantWatch.length}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="container bgm-section">
+    {
+      [
+        { key: 'watched', label: '已看', items: watched },
+        { key: 'watching', label: '在看', items: watching },
+        { key: 'wantWatch', label: '想看', items: wantWatch },
+      ].map((group) => (
+        <div class="bgm-panel" data-panel={group.key} hidden={group.key !== 'watched'}>
+          <div class="bgm-grid">
+            {group.items.map((item) => (
+              <article class="bgm-card">
+                <a
+                  href={`https://bgm.tv/subject/${item.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="bgm-poster-wrap"
+                >
+                  <img
+                    src={normalizeCover(item.cover)}
+                    alt={cleanHtml(item.title)}
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    class="bgm-poster"
+                  />
+                  {item.myStars && (
+                    <span class="bgm-my-star">私評 ★ {item.myStars}</span>
+                  )}
+                </a>
+
+                <div class="bgm-body">
+                  <h2 class="bgm-title">
+                    <a href={`https://bgm.tv/subject/${item.id}`} target="_blank" rel="noopener noreferrer">
+                      {cleanHtml(item.title)}
+                    </a>
+                  </h2>
+                  <div class="bgm-meta">
+                    {item.totalCount && item.totalCount !== '-' && <span>{item.totalCount}</span>}
+                    {item.score && item.score !== '-' && <span>BGM {item.score}</span>}
+                  </div>
+                  {item.myComment ? (
+                    <blockquote class="bgm-comment">「{item.myComment}」</blockquote>
+                  ) : item.des && item.des !== '-' ? (
+                    <p class="bgm-des">{item.des}</p>
+                  ) : (
+                    <p class="bgm-des" style="opacity:0.5;">暫無批註。</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </section>
+
+  <script>
+    function initBangumiTabs() {
+      const tabs = document.querySelectorAll<HTMLButtonElement>('#bgm-tabs .bgm-tab');
+      const panels = document.querySelectorAll<HTMLElement>('.bgm-panel');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          panels.forEach((p) => {
+            p.hidden = p.dataset.panel !== target;
+          });
+        });
+      });
+    }
+    document.addEventListener('astro:page-load', initBangumiTabs);
+  </script>
+</BaseLayout>
+
+<style>
+  .bgm-tabs {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .bgm-tab {
+    padding: 0.45rem 0.95rem;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+  }
+
+  .bgm-tab span {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    opacity: 0.75;
+  }
+
+  .bgm-tab.active {
+    background: var(--shaft-crimson);
+    border-color: var(--shaft-crimson);
+    color: #fff;
+  }
+
+  .bgm-section {
+    padding-top: 2.4rem;
+  }
+
+  .bgm-panel[hidden] {
+    display: none;
+  }
+
+  .bgm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .bgm-card {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.95rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s, transform 0.24s var(--ease-shaft), box-shadow 0.24s;
+  }
+
+  .bgm-card:hover {
+    border-color: var(--hitagi-purple);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-slip);
+  }
+
+  .bgm-poster-wrap {
+    position: relative;
+    aspect-ratio: 3 / 4.2;
+    overflow: hidden;
+    background: #24192d;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .bgm-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bgm-my-star {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.2rem 0.4rem;
+    background: rgba(17, 13, 22, 0.86);
+    color: #f6d57a;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-align: center;
+  }
+
+  .bgm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .bgm-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+
+  .bgm-title a:hover {
+    color: var(--hitagi-purple);
+  }
+
+  .bgm-meta {
+    display: flex;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .bgm-comment {
+    margin: 0.25rem 0 0;
+    padding: 0.48rem 0.7rem;
+    border-left: 2.5px solid var(--hitagi-purple);
+    background: var(--hitagi-purple-soft);
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    line-height: 1.62;
+    color: var(--ink-primary);
+  }
+
+  .bgm-des {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (max-width: 820px) {
+    .bgm-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

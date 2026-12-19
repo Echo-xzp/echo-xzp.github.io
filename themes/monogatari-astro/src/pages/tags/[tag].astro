@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts, formatDate, slugifyTag, type EnrichedPost } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const map = new Map<string, { label: string; items: EnrichedPost[] }>();
+  for (const p of posts) {
+    for (const t of p.tags) {
+      const slug = slugifyTag(t);
+      if (!map.has(slug)) map.set(slug, { label: t, items: [] });
+      map.get(slug)!.items.push(p);
+    }
+  }
+  return [...map.entries()].map(([slug, { label, items }]) => ({
+    params: { tag: slug },
+    props: { tag: label, items },
+  }));
+}
+
+interface Props {
+  tag: string;
+  items: EnrichedPost[];
+}
+
+const { tag, items } = Astro.props;
+---
+
+<BaseLayout title={`標籤：#${tag}`} sceneKanji="索" sceneTone="kuro" activeNav="/tags">
+  <header class="page-header-banner manuscript-bg">
+    <span class="page-kanji-bg" aria-hidden="true">索引</span>
+    <div class="container page-header-inner">
+      <div>
+        <div class="page-kicker">TAG INDEX // #{tag}</div>
+        <h1 class="page-title">#{tag}</h1>
+        <p class="page-subtitle">共檢索到 {items.length} 篇相關物語。</p>
+      </div>
+      <a href="/tags/" class="back-btn">← 返回全部標籤</a>
+    </div>
+  </header>
+
+  <section class="container tag-posts">
+    <ul class="tag-list">
+      {
+        items.map((post) => (
+          <li>
+            <a href={post.url} class="tag-post-row">
+              <span class="tp-date">{formatDate(post.date)}</span>
+              <span class="tp-ep">{post.episodeNo}</span>
+              <div class="tp-main">
+                <div class="tp-title">{post.title}</div>
+                <div class="tp-frag">「{post.fragment}」</div>
+              </div>
+              <span class="tp-cat">{post.primaryCategory}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-btn {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+  }
+
+  .tag-posts {
+    padding-top: 2.4rem;
+  }
+
+  .tag-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .tag-list li {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .tag-post-row {
+    display: grid;
+    grid-template-columns: 95px 68px minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.3rem;
+    transition: background-color 0.18s, padding-left 0.22s var(--ease-shaft);
+  }
+
+  .tag-post-row:hover {
+    background: var(--hitagi-purple-soft);
+    padding-left: 1.65rem;
+  }
+
+  .tp-date {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .tp-ep {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    color: var(--shaft-crimson);
+  }
+
+  .tp-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.02rem;
+  }
+
+  .tp-frag {
+    margin-top: 0.22rem;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .tp-cat {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 720px) {
+    .tag-post-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+    .tp-cat { display: none; }
+  }
+</style>

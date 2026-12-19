@@ -1,9 +1,20 @@
 ---
 title: Hyper-V部署K8S踩坑记录
-keywords: [hyper-v,k8s,archlinux,kubelet,kubectl]
-date: 2025-08-20 17:30:57
-tags: [hyper-v,k8s,archlinux,kubelet,kubectl]
+keywords:
+  - hyper-v
+  - k8s
+  - archlinux
+  - kubelet
+  - kubectl
+tags:
+  - hyper-v
+  - k8s
+  - archlinux
+  - kubelet
+  - kubectl
 categories: Linux
+abbrlink: dadeb72f
+date: 2025-08-20 17:30:57
 cover:
 description:
 ---

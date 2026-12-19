@@ -1,9 +1,24 @@
 ---
 title: WSL中安装ArchLinux与Minikube
-keywords: [wsl,archlinux,linux,Minikube,k8s,kubernetes,containerd]
-date: 2025-04-26 21:48:24
-tags: [wsl,archlinux,linux,Minikube,k8s,kubernetes,containerd]
+keywords:
+  - wsl
+  - archlinux
+  - linux
+  - Minikube
+  - k8s
+  - kubernetes
+  - containerd
+tags:
+  - wsl
+  - archlinux
+  - linux
+  - Minikube
+  - k8s
+  - kubernetes
+  - containerd
 categories: Linux
+abbrlink: f99377a0
+date: 2025-04-26 21:48:24
 cover:
 description:
 ---

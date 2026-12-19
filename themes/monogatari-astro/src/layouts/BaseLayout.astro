@@ -1,0 +1,797 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { SITE } from '../data/site';
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  sceneKanji?: string;
+  sceneTone?: 'kuro' | 'crimson' | 'purple' | 'paper';
+  activeNav?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  sceneKanji = '物語',
+  sceneTone = 'kuro',
+  activeNav = '',
+} = Astro.props;
+
+const fullTitle = title === SITE.title ? SITE.title : `${title} | ${SITE.title}`;
+const pathname = Astro.url.pathname;
+
+const isActive = (prefix: string) => {
+  if (activeNav) return activeNav === prefix;
+  if (prefix === '/') return pathname === '/';
+  return pathname.startsWith(prefix);
+};
+
+const archiveActive =
+  isActive('/archives') || isActive('/tags') || isActive('/categories');
+---
+
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta name="google-site-verification" content="6WfdBOZ8Sr9V_IZT_sfj_zJMJeYq3Ws4sKkOJijP3d0" />
+    <meta name="bing-site-verification" content="B3C314E03131C0B2AC64292C8DB4FF87" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/atom+xml" title={SITE.title} href="/atom.xml" />
+
+    <ClientRouter />
+
+    <!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint -->
+    <script is:inline>
+      (function () {
+        const applyPrefs = () => {
+          const saved = localStorage.getItem('hitagi-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+
+          const savedMotion = localStorage.getItem('hitagi-motion');
+          const motionAllowed =
+            savedMotion === 'on'
+              ? true
+              : savedMotion === 'off'
+                ? false
+                : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.setAttribute('data-motion', motionAllowed ? 'on' : 'off');
+          return motionAllowed;
+        };
+
+        if (applyPrefs()) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
+        document.addEventListener('astro:after-swap', applyPrefs);
+      })();
+    </script>
+  </head>
+
+  <body data-scene-kanji={sceneKanji} data-scene-tone={sceneTone}>
+    <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) -->
+    <div id="shaft-curtain" transition:persist aria-hidden="true" data-scene={sceneTone}>
+      <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span>
+      <div class="curtain-frame">
+        <div class="curtain-kanji" id="curtain-kanji">{sceneKanji}</div>
+        <div class="curtain-meta" id="curtain-meta">{SITE.title}</div>
+      </div>
+      <span class="curtain-corner br">HITAGI.ICU</span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand" aria-label={SITE.title}>
+          <span class="brand-mark" aria-hidden="true">物</span>
+          <span>你所不知道的物語<span class="brand-semi">;</span></span>
+        </a>
+
+        <nav aria-label="主導航">
+          <ul class="nav-links">
+            <li class="nav-item">
+              <a href="/" class:list={['nav-link', { active: isActive('/') }]}>首頁</a>
+            </li>
+            <li class="nav-item">
+              <a
+                href="/archives/"
+                class:list={['nav-link', { active: archiveActive }]}
+                aria-haspopup="true"
+              >
+                歸檔 <span style="font-size:0.7em;opacity:0.65;">▾</span>
+              </a>
+              <div class="nav-dropdown-menu" role="menu">
+                <a href="/archives/" role="menuitem"><span>時間軸</span><span>年譜</span></a>
+                <a href="/categories/" role="menuitem"><span>分類</span><span>卷目</span></a>
+                <a href="/tags/" role="menuitem"><span>標籤</span><span>索引</span></a>
+              </div>
+            </li>
+            <li class="nav-item">
+              <a href="/link/" class:list={['nav-link', { active: isActive('/link') }]}>友鏈</a>
+            </li>
+            <li class="nav-item">
+              <a href="/bangumis/" class:list={['nav-link', { active: isActive('/bangumis') }]}>追番</a>
+            </li>
+            <li class="nav-item">
+              <a href="/about/" class:list={['nav-link', { active: isActive('/about') }]}>關於</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="nav-tools">
+          <button
+            type="button"
+            class="tool-btn"
+            id="btn-search"
+            title="檢索文章 (Ctrl+K 或 /)"
+            aria-label="檢索文章"
+          >
+            <span>檢索</span>
+            <kbd class="tool-kbd">/</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="tool-btn ignore-opencc"
+            id="btn-script"
+            title="簡繁轉換"
+            aria-label="簡繁轉換"
+          >
+            <span id="script-label">簡</span>
+          </button>
+
+          <button
+            type="button"
+            class="tool-btn tool-hide-xs"
+            id="btn-motion"
+            title="切換物語過場演出"
+            aria-label="切換物語過場演出"
+          >
+            <span class="tool-label-hide-sm">演出</span>
+            <span id="motion-dot" style="color:var(--shaft-crimson);">●</span>
+          </button>
+
+          <button
+            type="button"
+            class="tool-btn"
+            id="btn-theme"
+            title="切換明暗模式 (原稿 / 黒幕)"
+            aria-label="切換明暗模式"
+          >
+            <span id="theme-label">黒幕</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="btn-mobile-menu"
+            aria-label="打開導航菜單"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+      <ul class="mobile-drawer-list">
+        <li><a href="/"><span>首頁</span><span style="opacity:0.45;font-size:0.85rem;">物語原稿</span></a></li>
+        <li><a href="/archives/"><span>時間軸</span><span style="opacity:0.45;font-size:0.85rem;">歸檔年譜</span></a></li>
+        <li><a href="/categories/"><span>分類</span><span style="opacity:0.45;font-size:0.85rem;">物語卷目</span></a></li>
+        <li><a href="/tags/"><span>標籤</span><span style="opacity:0.45;font-size:0.85rem;">關鍵索引</span></a></li>
+        <li><a href="/link/"><span>友鏈</span><span style="opacity:0.45;font-size:0.85rem;">交遊名錄</span></a></li>
+        <li><a href="/bangumis/"><span>追番</span><span style="opacity:0.45;font-size:0.85rem;">番劇畫廊</span></a></li>
+        <li><a href="/about/"><span>關於</span><span style="opacity:0.45;font-size:0.85rem;">筆者檔案</span></a></li>
+      </ul>
+      <div class="mobile-drawer-controls">
+        <button type="button" class="tool-btn" id="btn-motion-mobile" style="width:100%;justify-content:space-between;height:40px;padding:0 0.85rem;">
+          <span>物語過場演出</span>
+          <span id="motion-mobile-state">開啟 ●</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Page Content -->
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <!-- Literary Colophon Footer (奥付) -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-colophon">
+          <span class="hanko-seal" aria-hidden="true">蕩</span>
+          <div>
+            <div style="font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);">
+              {SITE.title} — {SITE.subtitle}
+            </div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">
+              © 2020–{new Date().getFullYear()} {SITE.author} · 建站已運行 <span id="site-runtime">--</span> 天
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="/archives/">ARCHIVES</a>
+          <a href="/categories/">VOLUMES</a>
+          <a href="/bangumis/">BANGUMI</a>
+          <a href="/atom.xml">ATOM RSS</a>
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">GITHUB</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Local Search Modal -->
+    <div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站內文章檢索">
+      <div class="search-dialog">
+        <div class="search-head">
+          <span class="hanko-seal" style="font-size:0.78rem;">索</span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="檢索物語……"
+            autocomplete="off"
+          />
+          <button type="button" class="tool-btn" id="btn-search-close">ESC</button>
+        </div>
+        <div class="search-results" id="search-results">
+          <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true">
+      <img id="lightbox-img" alt="預覽大圖" />
+    </div>
+
+    <!-- Client Controller: Theme, Shaft Transitions, Search, Lightbox, Traditional/Simplified -->
+    <script>
+      interface SearchDoc {
+        title: string;
+        url: string;
+        date: string;
+        category: string;
+        tags: string[];
+        excerpt: string;
+        fragment: string;
+        content?: string;
+      }
+
+      let searchDocs: SearchDoc[] | null = null;
+      let searchRenderSeq = 0;
+      let activeSearchIdx = -1;
+      const SEARCH_EMPTY_HINT =
+        '輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。';
+      const originalTextMap = new WeakMap<Text, string>();
+      const originalPlaceholderMap = new WeakMap<Element, string>();
+      let originalDocTitle: string | null = null;
+      let cachedScConverter: ((s: string) => string) | null = null;
+      let cachedTcConverter: ((s: string) => string) | null = null;
+
+      const ROUTE_SCENES: Array<{ match: RegExp; kanji: string; meta: string; tone: string }> = [
+        { match: /^\/$/, kanji: '物語', meta: '斷片原稿・首頁', tone: 'purple' },
+        { match: /^\/posts\//, kanji: '斷章', meta: '技術原稿・正文', tone: 'kuro' },
+        { match: /^\/archives/, kanji: '年譜', meta: '時間軸・歸檔', tone: 'crimson' },
+        { match: /^\/categories/, kanji: '卷目', meta: '分類・物語諸卷', tone: 'purple' },
+        { match: /^\/tags/, kanji: '索引', meta: '標籤・關鍵詞', tone: 'kuro' },
+        { match: /^\/bangumis/, kanji: '追番', meta: '其實我也沒有上過學', tone: 'crimson' },
+        { match: /^\/link/, kanji: '友鏈', meta: '那些人、那些事', tone: 'paper' },
+        { match: /^\/about/, kanji: '關於', meta: '戰場原，蕩漾。', tone: 'purple' },
+      ];
+
+      function isMotionEnabled(): boolean {
+        const saved = localStorage.getItem('hitagi-motion');
+        if (saved === 'on') return true;
+        if (saved === 'off') return false;
+        return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function flashCurtain(kanji: string, meta: string, tone = 'kuro', duration = 380) {
+        if (!isMotionEnabled()) return;
+        const curtain = document.getElementById('shaft-curtain');
+        const kEl = document.getElementById('curtain-kanji');
+        const mEl = document.getElementById('curtain-meta');
+        if (!curtain || !kEl || !mEl) return;
+
+        curtain.setAttribute('data-scene', tone);
+        kEl.textContent = kanji;
+        mEl.textContent = meta;
+        // Force animation replay every time
+        kEl.style.animation = 'none';
+        void kEl.offsetWidth;
+        kEl.style.animation = '';
+
+        curtain.classList.add('active');
+
+        window.clearTimeout((curtain as any).__timer);
+        (curtain as any).__timer = window.setTimeout(() => {
+          curtain.classList.remove('active');
+          document.documentElement.removeAttribute('data-intro-loading');
+        }, duration);
+      }
+
+      function syncThemeUI() {
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
+        const label = document.getElementById('theme-label');
+        if (label) label.textContent = theme === 'dark' ? '原稿' : '黒幕';
+      }
+
+      function syncMotionUI() {
+        const enabled = isMotionEnabled();
+        document.documentElement.setAttribute('data-motion', enabled ? 'on' : 'off');
+        const btn = document.getElementById('btn-motion');
+        const dot = document.getElementById('motion-dot');
+        const mobileState = document.getElementById('motion-mobile-state');
+        if (btn) btn.setAttribute('data-active', String(enabled));
+        if (dot) dot.style.opacity = enabled ? '1' : '0.25';
+        if (mobileState) mobileState.textContent = enabled ? '開啟 ●' : '關閉 ○';
+      }
+
+      function updateRuntime() {
+        const start = new Date('2022-07-15T00:00:00+08:00').getTime();
+        const days = String(Math.max(1, Math.floor((Date.now() - start) / 86400000)));
+        const el = document.getElementById('site-runtime');
+        if (el) el.textContent = days;
+        document.querySelectorAll<HTMLElement>('[data-runtime-days]').forEach((node) => {
+          node.textContent = days;
+        });
+      }
+
+      function shouldSkipOpenCC(el: Element | null): boolean {
+        if (!el) return false;
+        const tag = el.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') {
+          return true;
+        }
+        return Boolean(el.closest('.ignore-opencc, code, pre, script, style'));
+      }
+
+      async function getScriptConverter(mode: 'sc' | 'tc'): Promise<(s: string) => string> {
+        if (mode === 'sc') {
+          if (!cachedScConverter) {
+            const OpenCC = await import('opencc-js/t2cn');
+            cachedScConverter = OpenCC.Converter({ from: 'tw', to: 'cn' });
+          }
+          return cachedScConverter;
+        } else {
+          if (!cachedTcConverter) {
+            const OpenCC = await import('opencc-js/cn2t');
+            cachedTcConverter = OpenCC.Converter({ from: 'cn', to: 'tw' });
+          }
+          return cachedTcConverter;
+        }
+      }
+
+      async function applyChineseScript(mode: 'sc' | 'tc') {
+        const label = document.getElementById('script-label');
+        if (label) label.textContent = mode === 'sc' ? '繁' : '簡';
+        localStorage.setItem('hitagi-script', mode);
+        document.documentElement.lang = mode === 'sc' ? 'zh-Hans' : 'zh-Hant';
+
+        const convert = await getScriptConverter(mode);
+
+        if (originalDocTitle === null) originalDocTitle = document.title;
+        document.title = convert(originalDocTitle);
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode() as Text | null;
+        while (node) {
+          const val = node.nodeValue;
+          if (val && val.trim() && !shouldSkipOpenCC(node.parentElement)) {
+            if (!originalTextMap.has(node)) {
+              originalTextMap.set(node, val);
+            }
+            const orig = originalTextMap.get(node)!;
+            const converted = convert(orig);
+            if (node.nodeValue !== converted) {
+              node.nodeValue = converted;
+            }
+          }
+          node = walker.nextNode() as Text | null;
+        }
+
+        document.querySelectorAll<HTMLElement>('[placeholder]').forEach((el) => {
+          if (shouldSkipOpenCC(el)) return;
+          if (!originalPlaceholderMap.has(el)) {
+            originalPlaceholderMap.set(el, el.getAttribute('placeholder') || '');
+          }
+          el.setAttribute('placeholder', convert(originalPlaceholderMap.get(el)!));
+        });
+      }
+
+      async function ensureSearchDocs(): Promise<SearchDoc[]> {
+        if (searchDocs) return searchDocs;
+        try {
+          const res = await fetch('/search.json');
+          searchDocs = await res.json();
+        } catch {
+          searchDocs = [];
+        }
+        return searchDocs ?? [];
+      }
+
+      function escapeHtml(str: string): string {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function highlightMatch(text: string, terms: string[]): string {
+        const safe = escapeHtml(text);
+        const valid = terms.filter(Boolean);
+        if (valid.length === 0) return safe;
+        const pattern = valid
+          .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('|');
+        return safe.replace(new RegExp(pattern, 'gi'), (m) => `<mark class="search-mark">${m}</mark>`);
+      }
+
+      function indexOfAny(haystackLower: string, terms: string[]): { idx: number; len: number } {
+        for (const t of terms) {
+          const i = haystackLower.indexOf(t);
+          if (i >= 0) return { idx: i, len: t.length };
+        }
+        return { idx: -1, len: 0 };
+      }
+
+      function buildSnippet(doc: SearchDoc, terms: string[]): string {
+        const content = doc.content || doc.excerpt || doc.fragment;
+        const found = indexOfAny(content.toLowerCase(), terms);
+        if (found.idx >= 0) {
+          const start = Math.max(0, found.idx - 32);
+          const end = Math.min(content.length, found.idx + found.len + 78);
+          const prefix = start > 0 ? '…' : '';
+          const suffix = end < content.length ? '…' : '';
+          return highlightMatch(`${prefix}${content.slice(start, end)}${suffix}`, terms);
+        }
+        return highlightMatch(doc.fragment || doc.excerpt, terms);
+      }
+
+      function syncActiveSearchItem(scrollIntoView = false) {
+        const box = document.getElementById('search-results');
+        if (!box) return;
+        const items = Array.from(box.querySelectorAll<HTMLAnchorElement>('.search-item'));
+        items.forEach((el, idx) => {
+          const isAct = idx === activeSearchIdx;
+          el.classList.toggle('active', isAct);
+          if (isAct && scrollIntoView) {
+            el.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      }
+
+      async function renderSearchResults(query: string) {
+        const box = document.getElementById('search-results');
+        if (!box) return;
+        const seq = ++searchRenderSeq;
+        const raw = query.trim();
+        const q = raw.toLowerCase();
+        if (!q) {
+          activeSearchIdx = -1;
+          box.innerHTML = `<div class="search-empty">${SEARCH_EMPTY_HINT}</div>`;
+          return;
+        }
+
+        // Build Traditional/Simplified query variants so Traditional queries match Simplified posts & vice versa
+        const terms: string[] = [q];
+        let toSc: ((s: string) => string) | null = null;
+        if (/[\u4e00-\u9fff]/.test(q)) {
+          try {
+            toSc = await getScriptConverter('sc');
+            if (seq !== searchRenderSeq) return;
+            const qSc = toSc(raw).toLowerCase();
+            if (qSc && !terms.includes(qSc)) terms.push(qSc);
+          } catch {
+            // Fallback to direct matching if converter fails to load
+          }
+        }
+
+        const docs = searchDocs ?? [];
+        const hasMatch = (str: string) => {
+          const lower = str.toLowerCase();
+          if (terms.some((t) => lower.includes(t))) return true;
+          if (toSc) {
+            const scLower = toSc(str).toLowerCase();
+            if (terms.some((t) => scLower.includes(t))) return true;
+          }
+          return false;
+        };
+
+        const scored = docs
+          .map((d) => {
+            let score = 0;
+            if (hasMatch(d.title)) score += 10;
+            if (hasMatch(d.category)) score += 5;
+            if (d.tags.some((t) => hasMatch(t))) score += 5;
+            if (hasMatch(d.fragment)) score += 3;
+            const bodyLower = (d.content || d.excerpt).toLowerCase();
+            if (terms.some((t) => bodyLower.includes(t))) score += 2;
+            return { doc: d, score };
+          })
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 20);
+
+        if (seq !== searchRenderSeq) return;
+
+        if (scored.length === 0) {
+          activeSearchIdx = -1;
+          box.innerHTML = `<div class="search-empty">未檢索到與「${escapeHtml(raw)}」相關的物語記錄。</div>`;
+          return;
+        }
+
+        activeSearchIdx = 0;
+        box.innerHTML = scored
+          .map(
+            ({ doc: d }, idx) => `
+            <a class="search-item${idx === 0 ? ' active' : ''}" href="${d.url}" data-search-idx="${idx}">
+              <div class="search-item-title">${highlightMatch(d.title, terms)}</div>
+              <div class="search-item-meta">
+                <span>${d.date}</span>
+                <span>[${escapeHtml(d.category)}]</span>
+                <span>${escapeHtml(d.tags.slice(0, 3).join(' / '))}</span>
+              </div>
+              <div class="search-item-excerpt">${buildSnippet(d, terms)}</div>
+            </a>`
+          )
+          .join('');
+
+        box.querySelectorAll<HTMLAnchorElement>('.search-item').forEach((el, idx) => {
+          el.addEventListener('mouseenter', () => {
+            activeSearchIdx = idx;
+            syncActiveSearchItem(false);
+          });
+          el.addEventListener('click', () => closeSearch());
+        });
+      }
+
+      function openSearch() {
+        const modal = document.getElementById('search-modal');
+        const input = document.getElementById('search-input') as HTMLInputElement | null;
+        if (!modal || !input) return;
+        modal.classList.add('open');
+        input.value = '';
+        input.focus();
+        renderSearchResults('');
+        ensureSearchDocs().then(() => {
+          if (input.value.trim()) renderSearchResults(input.value);
+        });
+      }
+
+      function closeSearch() {
+        const modal = document.getElementById('search-modal');
+        if (modal) modal.classList.remove('open');
+        activeSearchIdx = -1;
+      }
+
+      function enhanceProseAndLightbox() {
+        // Wrap code blocks with language header + copy button
+        document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code').forEach((pre) => {
+          if (pre.parentElement?.classList.contains('code-block-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'code-block-wrap';
+          const lang = pre.getAttribute('data-language') || 'text';
+          const bar = document.createElement('div');
+          bar.className = 'code-block-bar';
+          bar.innerHTML = `<span>${lang.toUpperCase()}</span><button type="button" class="code-copy-btn">COPY</button>`;
+          const btn = bar.querySelector('.code-copy-btn') as HTMLButtonElement;
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(pre.innerText);
+              btn.textContent = 'COPIED ✓';
+              setTimeout(() => (btn.textContent = 'COPY'), 1400);
+            } catch {
+              btn.textContent = 'FAILED';
+            }
+          });
+          pre.parentNode?.insertBefore(wrap, pre);
+          wrap.appendChild(bar);
+          wrap.appendChild(pre);
+        });
+
+        // Lightbox on prose images
+        const lb = document.getElementById('lightbox-modal');
+        const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+        if (lb && lbImg) {
+          document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+            if (img.dataset.lbBound) return;
+            img.dataset.lbBound = '1';
+            img.addEventListener('click', () => {
+              lbImg.src = img.src;
+              lbImg.alt = img.alt || '預覽大圖';
+              lb.classList.add('open');
+            });
+          });
+          if (!lb.dataset.bound) {
+            lb.dataset.bound = '1';
+            lb.addEventListener('click', () => lb.classList.remove('open'));
+          }
+        }
+      }
+
+      function bindGlobalControls() {
+        syncThemeUI();
+        syncMotionUI();
+        updateRuntime();
+        enhanceProseAndLightbox();
+
+        const btnTheme = document.getElementById('btn-theme');
+        if (btnTheme && !btnTheme.dataset.bound) {
+          btnTheme.dataset.bound = '1';
+          btnTheme.addEventListener('click', () => {
+            const cur = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('hitagi-theme', next);
+            syncThemeUI();
+            flashCurtain(next === 'dark' ? '黒' : '紙', next === 'dark' ? '黒幕模式' : '原稿用紙', next === 'dark' ? 'kuro' : 'paper', 200);
+          });
+        }
+
+        const toggleMotion = () => {
+          const next = !isMotionEnabled();
+          localStorage.setItem('hitagi-motion', next ? 'on' : 'off');
+          syncMotionUI();
+          if (next) flashCurtain('演', '物語演出・開啓', 'crimson', 240);
+        };
+
+        const btnMotion = document.getElementById('btn-motion');
+        if (btnMotion && !btnMotion.dataset.bound) {
+          btnMotion.dataset.bound = '1';
+          btnMotion.addEventListener('click', toggleMotion);
+        }
+
+        const btnMotionMobile = document.getElementById('btn-motion-mobile');
+        if (btnMotionMobile && !btnMotionMobile.dataset.bound) {
+          btnMotionMobile.dataset.bound = '1';
+          btnMotionMobile.addEventListener('click', toggleMotion);
+        }
+
+        const btnScript = document.getElementById('btn-script');
+        if (btnScript && !btnScript.dataset.bound) {
+          btnScript.dataset.bound = '1';
+          btnScript.addEventListener('click', () => {
+            const cur = localStorage.getItem('hitagi-script') || 'default';
+            const next = cur === 'sc' ? 'tc' : 'sc';
+            applyChineseScript(next);
+          });
+        }
+
+        // Reset original title cache on each page navigation, then re-apply saved Chinese script
+        originalDocTitle = document.title;
+        const savedScript = localStorage.getItem('hitagi-script');
+        if (savedScript === 'sc' || savedScript === 'tc') {
+          applyChineseScript(savedScript);
+        } else {
+          const label = document.getElementById('script-label');
+          if (label) label.textContent = '簡';
+        }
+
+        const btnSearch = document.getElementById('btn-search');
+        const btnSearchClose = document.getElementById('btn-search-close');
+        const searchModal = document.getElementById('search-modal');
+        const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+
+        if (btnSearch && !btnSearch.dataset.bound) {
+          btnSearch.dataset.bound = '1';
+          btnSearch.addEventListener('click', openSearch);
+        }
+        if (btnSearchClose && !btnSearchClose.dataset.bound) {
+          btnSearchClose.dataset.bound = '1';
+          btnSearchClose.addEventListener('click', closeSearch);
+        }
+        if (searchModal && !searchModal.dataset.bound) {
+          searchModal.dataset.bound = '1';
+          searchModal.addEventListener('click', (e) => {
+            if (e.target === searchModal) closeSearch();
+          });
+        }
+        if (searchInput && !searchInput.dataset.bound) {
+          searchInput.dataset.bound = '1';
+          searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
+        }
+
+        // Mobile drawer
+        const btnMobile = document.getElementById('btn-mobile-menu');
+        const drawer = document.getElementById('mobile-drawer');
+        if (btnMobile && drawer && !btnMobile.dataset.bound) {
+          btnMobile.dataset.bound = '1';
+          btnMobile.addEventListener('click', () => {
+            const open = drawer.classList.toggle('open');
+            btnMobile.setAttribute('aria-expanded', String(open));
+            drawer.setAttribute('aria-hidden', String(!open));
+          });
+          drawer.querySelectorAll('a').forEach((a) =>
+            a.addEventListener('click', () => {
+              drawer.classList.remove('open');
+              btnMobile.setAttribute('aria-expanded', 'false');
+            })
+          );
+        }
+      }
+
+      // Keyboard shortcuts (bind once)
+      if (!(window as any).__hitagiKeysBound) {
+        (window as any).__hitagiKeysBound = true;
+
+        document.addEventListener('keydown', (e) => {
+          const modal = document.getElementById('search-modal');
+          const searchOpen = Boolean(modal?.classList.contains('open'));
+
+          if (searchOpen) {
+            const items = Array.from(
+              document.querySelectorAll<HTMLAnchorElement>('#search-results .search-item')
+            );
+            if (e.key === 'ArrowDown' && items.length > 0) {
+              e.preventDefault();
+              activeSearchIdx = (activeSearchIdx + 1) % items.length;
+              syncActiveSearchItem(true);
+              return;
+            }
+            if (e.key === 'ArrowUp' && items.length > 0) {
+              e.preventDefault();
+              activeSearchIdx = (activeSearchIdx - 1 + items.length) % items.length;
+              syncActiveSearchItem(true);
+              return;
+            }
+            if (e.key === 'Enter' && items.length > 0) {
+              const target = items[activeSearchIdx >= 0 ? activeSearchIdx : 0];
+              if (target) {
+                e.preventDefault();
+                target.click();
+                return;
+              }
+            }
+          }
+
+          const tag = (e.target as HTMLElement)?.tagName;
+          const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable;
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openSearch();
+          } else if (!isTyping && e.key === '/') {
+            e.preventDefault();
+            openSearch();
+          } else if (e.key === 'Escape') {
+            closeSearch();
+            document.getElementById('lightbox-modal')?.classList.remove('open');
+          }
+        });
+
+        // SHAFT Intertitle Cut on Astro View Transitions
+        document.addEventListener('astro:before-preparation', (ev: any) => {
+          if (!isMotionEnabled()) return;
+          const toPath = ev?.to?.pathname || '/';
+          const scene = ROUTE_SCENES.find((s) => s.match.test(toPath)) || ROUTE_SCENES[0];
+          flashCurtain(scene.kanji, scene.meta, scene.tone, 420);
+        });
+
+        // Direct visit / refresh loading animation (every full page load & refresh)
+        if (isMotionEnabled()) {
+          const scene =
+            ROUTE_SCENES.find((s) => s.match.test(window.location.pathname)) || ROUTE_SCENES[0];
+          const kanji = document.body.dataset.sceneKanji || scene.kanji;
+          const tone = document.body.dataset.sceneTone || scene.tone;
+          flashCurtain(kanji, scene.meta, tone, 620);
+        } else {
+          document.documentElement.removeAttribute('data-intro-loading');
+        }
+      }
+
+      document.addEventListener('astro:page-load', bindGlobalControls);
+    </script>
+  </body>
+</html>

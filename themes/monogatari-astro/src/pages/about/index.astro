@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { getAllPosts } from '../../utils/posts';
+
+const posts = await getAllPosts();
+const totalWords = posts.reduce((acc, p) => acc + p.wordCount, 0);
+const categories = new Set(posts.flatMap((p) => p.categories));
+const tags = new Set(posts.flatMap((p) => p.tags));
+---
+
+<BaseLayout title="關於・筆者檔案" sceneKanji="關於" sceneTone="purple" activeNav="/about">
+  <header class="page-header-banner manuscript-bg">
+    <span class="page-kanji-bg" aria-hidden="true">蕩漾</span>
+    <div class="container page-header-inner">
+      <div>
+        <div class="page-kicker">ABOUT AUTHOR // HITAGI.ICU</div>
+        <h1 class="page-title">關於・筆者檔案</h1>
+        <p class="page-subtitle">「{SITE.announcement}」</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="container about-body">
+    <div class="dossier-card">
+      <div class="dossier-content">
+        <div class="dossier-profile">
+          <img src="/img/avatar.jpg" alt={SITE.author} class="dossier-avatar" />
+          <div>
+            <div class="dossier-name-row">
+              <h2 class="dossier-name">{SITE.author}</h2>
+              <span class="hanko-seal" style="font-size:0.78rem;">蕩</span>
+            </div>
+            <p class="dossier-tagline">{SITE.title} — {SITE.subtitle}</p>
+          </div>
+        </div>
+
+        <div class="dossier-stats">
+          <div class="stat-box">
+            <span class="stat-val">{posts.length}</span>
+            <span class="stat-label">收錄物語</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val">{(totalWords / 10000).toFixed(1)}萬</span>
+            <span class="stat-label">累計字數</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val">{categories.size}</span>
+            <span class="stat-label">卷目分類</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val">{tags.size}</span>
+            <span class="stat-label">索引標籤</span>
+          </div>
+        </div>
+
+        <div class="dossier-note manuscript-bg">
+          <div class="note-vquote vertical-text">戰場原，蕩漾。</div>
+          <div class="note-main">
+            <p class="mystery-line"><strong>博主很神秘，什么都没有留下...........</strong></p>
+          </div>
+        </div>
+
+        <div class="dossier-contacts">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="contact-btn primary">
+            GitHub · Echo-xzp
+          </a>
+          <a href={`mailto:${SITE.email}`} class="contact-btn">
+            Email · {SITE.email}
+          </a>
+          <a
+            href={`tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=${SITE.qq}&website=www.oicqzone.com`}
+            class="contact-btn"
+          >
+            QQ · {SITE.qq}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-body {
+    padding-top: 2.6rem;
+    max-width: 900px;
+  }
+
+  .dossier-card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: var(--shadow-slip);
+    overflow: hidden;
+  }
+
+  .dossier-content {
+    padding: 2rem 2rem 2.2rem;
+  }
+
+  .dossier-profile {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .dossier-avatar {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border: 3px solid var(--bg-surface);
+    outline: 1.5px solid var(--hitagi-purple);
+    background: var(--bg-surface);
+  }
+
+  .dossier-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .dossier-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.7rem;
+  }
+
+  .dossier-tagline {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .dossier-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .stat-box {
+    padding: 0.95rem;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-paper);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  .stat-val {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--hitagi-purple);
+  }
+
+  .stat-label {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .dossier-note {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border-hairline);
+    margin-bottom: 1.8rem;
+  }
+
+  .note-vquote {
+    padding-left: 0.85rem;
+    border-left: 2px solid var(--shaft-crimson);
+    color: var(--shaft-crimson);
+    font-size: 1rem;
+    letter-spacing: 0.24em;
+    flex-shrink: 0;
+  }
+
+  .note-main p {
+    margin: 0 0 0.85rem;
+    line-height: 1.85;
+    color: var(--ink-secondary);
+  }
+
+  .note-main p:last-child {
+    margin-bottom: 0;
+  }
+
+  .mystery-line {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    color: var(--ink-primary) !important;
+  }
+
+  .dossier-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .contact-btn {
+    padding: 0.58rem 1.15rem;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-paper);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    transition: all 0.2s;
+  }
+
+  .contact-btn:hover {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+  }
+
+  .contact-btn.primary {
+    background: var(--hitagi-purple);
+    border-color: var(--hitagi-purple);
+    color: #fff;
+  }
+
+  .contact-btn.primary:hover {
+    background: var(--shaft-crimson);
+    border-color: var(--shaft-crimson);
+    color: #fff;
+  }
+
+  @media (max-width: 640px) {
+    .dossier-content { padding: 1.4rem 1.2rem 1.6rem; }
+    .dossier-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dossier-note { flex-direction: column; }
+    .note-vquote {
+      writing-mode: horizontal-tb;
+      border-left: none;
+      border-bottom: 2px solid var(--shaft-crimson);
+      padding: 0 0 0.5rem;
+    }
+  }
+</style>

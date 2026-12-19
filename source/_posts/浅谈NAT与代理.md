@@ -1,9 +1,20 @@
 ---
 title: 浅谈NAT与代理
-keywords: [NAT, SNAT, DNAT, 代理，通信网络, nginx， openresty]
-date: 2025-03-30 15:39:02
-tags: [NAT, SNAT, DNAT, 代理，通信网络, nginx， openresty]
+keywords:
+  - NAT
+  - SNAT
+  - DNAT
+  - 代理，通信网络
+  - nginx， openresty
+tags:
+  - NAT
+  - SNAT
+  - DNAT
+  - 代理，通信网络
+  - nginx， openresty
 categories: 计算机网络
+abbrlink: c8ef7112
+date: 2025-03-30 15:39:02
 cover:
 description:
 ---

@@ -1,0 +1,236 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import yaml from 'js-yaml';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface LinkItem {
+  name: string;
+  link: string;
+  avatar?: string;
+  descr?: string;
+}
+
+interface LinkGroup {
+  class_name: string;
+  class_desc?: string;
+  link_list: LinkItem[];
+}
+
+const rawYaml = fs.readFileSync(path.resolve('../../source/_data/link.yaml'), 'utf8');
+const groups = (yaml.load(rawYaml) as LinkGroup[]) || [];
+---
+
+<BaseLayout title="友鏈・交遊名錄" sceneKanji="友鏈" sceneTone="paper" activeNav="/link">
+  <header class="page-header-banner manuscript-bg">
+    <span class="page-kanji-bg" aria-hidden="true">友鏈</span>
+    <div class="container page-header-inner">
+      <div>
+        <div class="page-kicker">FRIENDS & LINKS // 交遊錄</div>
+        <h1 class="page-title">友鏈・交遊名錄</h1>
+        <p class="page-subtitle">那些人，那些事，與散落在互聯網各處的物語坐標。</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="container links-body">
+    {
+      groups.map((group) => (
+        <div class="link-group">
+          <div class="link-group-head">
+            <span class="hanko-seal" style="font-size:0.78rem;">緣</span>
+            <div>
+              <h2 class="link-group-title">{group.class_name}</h2>
+              {group.class_desc && <p class="link-group-desc">{group.class_desc}</p>}
+            </div>
+          </div>
+
+          <div class="link-grid">
+            {group.link_list.map((item) => {
+              const initial = (Array.from((item.name || '').trim())[0] || '緣').toUpperCase();
+              return (
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="friend-card"
+                >
+                  <div class="friend-avatar-box">
+                    <span class="friend-avatar-seal" aria-hidden="true">{initial}</span>
+                    {item.avatar && (
+                      <img
+                        src={item.avatar}
+                        alt={item.name}
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        class="friend-avatar"
+                        onerror="this.onerror=null;this.remove();"
+                      />
+                    )}
+                  </div>
+                  <div class="friend-info">
+                    <div class="friend-name">{item.name}</div>
+                    <div class="friend-desc">{item.descr || item.link}</div>
+                  </div>
+                  <span class="friend-arrow" aria-hidden="true">↗</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      ))
+    }
+
+    <aside class="exchange-box manuscript-bg">
+      <h3>交換友鏈・名片格式</h3>
+      <pre><code>name: 你所不知道的物語;
+link: https://www.hitagi.icu
+avatar: https://www.hitagi.icu/img/avatar.jpg
+descr: 萌之上，即爲蕩漾</code></pre>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .links-body {
+    padding-top: 2.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .link-group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.3rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .link-group-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+  }
+
+  .link-group-desc {
+    margin: 0.2rem 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .link-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .friend-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s, transform 0.24s var(--ease-shaft), box-shadow 0.24s;
+  }
+
+  .friend-card:hover {
+    border-color: var(--hitagi-purple);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-slip);
+  }
+
+  .friend-avatar-box {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid var(--border-strong);
+    flex-shrink: 0;
+    background: var(--bg-paper);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .friend-avatar-seal {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--hitagi-purple);
+    user-select: none;
+  }
+
+  .friend-avatar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--bg-subtle);
+  }
+
+  .friend-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .friend-name {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-bottom: 0.22rem;
+  }
+
+  .friend-desc {
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+
+  .friend-arrow {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    transition: color 0.2s, transform 0.2s;
+  }
+
+  .friend-card:hover .friend-arrow {
+    color: var(--shaft-crimson);
+    transform: translate(2px, -2px);
+  }
+
+  .exchange-box {
+    padding: 1.5rem 1.8rem;
+    border: 1.5px solid var(--border-strong);
+  }
+
+  .exchange-box h3 {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+  }
+
+  .exchange-box pre {
+    margin: 0;
+    padding: 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 900px) {
+    .link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .link-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,2052 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogSidebar from '../components/BlogSidebar.astro';
+import { SITE, getVolumeMeta } from '../data/site';
+import { getAllPosts, formatDate, tagUrl } from '../utils/posts';
+
+const posts = await getAllPosts();
+
+const categoryCounts = new Map<string, number>();
+for (const p of posts) {
+  categoryCounts.set(p.primaryCategory, (categoryCounts.get(p.primaryCategory) || 0) + 1);
+}
+const orderedCategories = ['Java', 'Linux', '计算机网络', '前端', '杂项'].filter((c) =>
+  categoryCounts.has(c)
+);
+for (const c of categoryCounts.keys()) {
+  if (!orderedCategories.includes(c)) orderedCategories.push(c);
+}
+
+// 9 Pure 《物語》 Novel Passages — each paired with real thematic blog posts for Act 3!
+interface RelatedPostItem {
+  url: string;
+  title: string;
+  date: string;
+  episodeNo: string;
+  cover: string;
+  fragment: string;
+  readingMinutes: number;
+}
+
+interface NovelPassage {
+  id: string;
+  text: string;
+  work: string;
+  chapter: string;
+  speaker: string;
+  effect:
+    | 'monogatari'
+    | 'katana'
+    | 'bishonen'
+    | 'risuka'
+    | 'saikyo'
+    | 'densetsu'
+    | 'zaregoto'
+    | 'sekai'
+    | 'boukyaku';
+  color: string;
+  inkColor: string;
+  cover: string;
+  dropWord: string;
+  blogVolume: string;
+  blogShort: string;
+  blogCategory: string;
+  blogKanji: string;
+  blogCatUrl: string;
+  relatedPosts: RelatedPostItem[];
+}
+
+function pickRelatedPosts(titleHints: string[], fallbackCat: string): RelatedPostItem[] {
+  const picked: typeof posts = [];
+  for (const hint of titleHints) {
+    const found = posts.find(
+      (p) => p.title.toLowerCase().includes(hint.toLowerCase()) && !picked.includes(p)
+    );
+    if (found) picked.push(found);
+  }
+  for (const p of posts) {
+    if (picked.length >= 3) break;
+    if (p.primaryCategory === fallbackCat && !picked.includes(p)) picked.push(p);
+  }
+  return picked.slice(0, 3).map((p) => ({
+    url: p.url,
+    title: p.title,
+    date: formatDate(p.date),
+    episodeNo: p.episodeNo,
+    cover: p.cover,
+    fragment: p.fragment,
+    readingMinutes: p.readingMinutes,
+  }));
+}
+
+const RAW_PASSAGES = [
+  {
+    id: 'hitagi-crab',
+    text: '　那是一個春假剛結束的午後。從樓梯上方輕飄飄墜落的少女，竟然完全沒有體重。',
+    work: '化物語（上）',
+    chapter: '第一話・ひたぎクラブ',
+    speaker: '阿良良木曆',
+    effect: 'monogatari' as const,
+    color: '#FF0078',
+    cover: '/img/cover1.png',
+    dropWord: '蟹',
+    blogVolume: '輕盈無重・容器與虛擬線程',
+    blogShort: '容器輕量卷',
+    blogCategory: 'Linux',
+    hints: ['gVisor', '虚拟线程', 'podman'],
+  },
+  {
+    id: 'hitagi-stapler',
+    text: '「要是能流行起來就好了——我的暴言，可是以訂書機與美工刀鑄成的。」',
+    work: '化物語（上）',
+    chapter: 'ひたぎクラブ・其ノ壹',
+    speaker: '戰場原黑儀',
+    effect: 'katana' as const,
+    color: '#00B86B',
+    cover: '/img/cover2.png',
+    dropWord: '斬',
+    blogVolume: '直抵內核・系統剖析與排錯',
+    blogShort: '內核排錯卷',
+    blogCategory: 'Linux',
+    hints: ['DPDK获取光模块信息', '看门狗', 'CPU加压'],
+  },
+  {
+    id: 'starry-sky',
+    text: '　抬起頭，滿天星斗傾瀉進眼簾。諷刺的是，今晚萬里無雲——那便是，我所擁有的全部了。',
+    work: '化物語（下）',
+    chapter: 'つばさキャット',
+    speaker: '戰場原黑儀',
+    effect: 'bishonen' as const,
+    color: '#D4A800',
+    cover: '/img/cover3.png',
+    dropWord: '星',
+    blogVolume: '集群星圖・K8S 與雲原生',
+    blogShort: '雲原生星圖',
+    blogCategory: 'Linux',
+    hints: ['Hyper-V部署K8S', 'ArchLinux与Minikube', 'WIN11不能访问WSL'],
+  },
+  {
+    id: 'kizu-vamp',
+    text: '　春假裡的事。我被吸血鬼襲擊了——被冷徹骨髓、卻美得令人屏息的鬼襲擊了。',
+    work: '傷物語',
+    chapter: '第〇話・こよみヴァンプ',
+    speaker: '阿良良木曆',
+    effect: 'risuka' as const,
+    color: '#E60012',
+    cover: '/img/cover4.png',
+    dropWord: '鬼',
+    blogVolume: '五道審判・Netfilter 與流控',
+    blogShort: '網絡底層卷',
+    blogCategory: '计算机网络',
+    hints: ['Netfilter', '流量控制', 'NPTv6'],
+  },
+  {
+    id: 'nise-fake',
+    text: '「偽物正因為懷抱著成為真物的意志，才比真物更具價值。」',
+    work: '偽物語（下）',
+    chapter: 'つきひフェニックス',
+    speaker: '貝木泥舟',
+    effect: 'saikyo' as const,
+    color: '#E61C24',
+    cover: '/img/cover5.png',
+    dropWord: '『偽物』',
+    blogVolume: '替身之術・NAT、ARP 與 DNS',
+    blogShort: '代理轉譯卷',
+    blogCategory: '计算机网络',
+    hints: ['NAT与代理', 'ARP代理', 'DNS的学习记录 其一'],
+  },
+  {
+    id: 'hanekawa-know',
+    text: '「我並不是什麼都知道，只是知道我知道的事情罷了。」',
+    work: '貓物語（黑）',
+    chapter: 'つばさファミリー',
+    speaker: '羽川翼',
+    effect: 'zaregoto' as const,
+    color: '#F7931E',
+    cover: '/img/cover6.png',
+    dropWord: '知',
+    blogVolume: '知其所知・面試復盤與知識網',
+    blogShort: '面試沉澱卷',
+    blogCategory: 'Java',
+    hints: ['阿里面试记录', '招银网络一面总结', '消息队列MQ总结'],
+  },
+  {
+    id: 'koi-end',
+    text: '　物語就這樣開始了，或者說結束了。即便明知那是謊言，只要能守護這份蕩漾的日常。',
+    work: '戀物語',
+    chapter: 'ひたぎエンド',
+    speaker: '戰場原黑儀',
+    effect: 'densetsu' as const,
+    color: '#C81D77',
+    cover: '/img/cover7.png',
+    dropWord: '蕩漾',
+    blogVolume: '秩序構築・Java 與微服務組件',
+    blogShort: '後端拾遺卷',
+    blogCategory: 'Java',
+    hints: ['Mybatis四大核心组件', 'ES面试总结', 'nacos面试总结'],
+  },
+  {
+    id: 'owari-ethics',
+    text: '　那麼再見了常識，至今為止多謝關照的日常——人終究只能靠自己得救。',
+    work: '終物語（下）',
+    chapter: 'おうぎダーク',
+    speaker: '忍野咩咩',
+    effect: 'sekai' as const,
+    color: '#C000E0',
+    cover: '/img/cover8.png',
+    dropWord: '蕩漾',
+    blogVolume: '鏡像交互・前端與博客折騰記',
+    blogShort: '前端鏡像卷',
+    blogCategory: '前端',
+    hints: ['Nuxt项目中非VUE组件', '异步/同步与阻塞/非阻塞', 'Gitalk'],
+  },
+  {
+    id: 'zoku-meet',
+    text: '　若是哪天在某處再次相逢——屆時，請從頭開始追求我吧。',
+    work: '續・終物語',
+    chapter: 'こよみリバース',
+    speaker: '戰場原黑儀',
+    effect: 'boukyaku' as const,
+    color: '#00B7C3',
+    cover: '/img/cover9.png',
+    dropWord: '忘卻',
+    blogVolume: '青春紀行・隨筆與物語起點',
+    blogShort: '隨筆斷片卷',
+    blogCategory: '杂项',
+    hints: ['师大残酷青春物语', '2023秋招总结', '博客摆烂中'],
+  },
+];
+
+function inkOnAccent(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return '#ffffff';
+  const [r, g, b] = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.3 ? '#1b1521' : '#ffffff';
+}
+
+const NOVEL_PASSAGES: NovelPassage[] = RAW_PASSAGES.map((p) => ({
+  id: p.id,
+  text: p.text,
+  work: p.work,
+  chapter: p.chapter,
+  speaker: p.speaker,
+  effect: p.effect,
+  color: p.color,
+  inkColor: inkOnAccent(p.color),
+  cover: p.cover,
+  dropWord: p.dropWord,
+  blogVolume: p.blogVolume,
+  blogShort: p.blogShort,
+  blogCategory: p.blogCategory,
+  blogKanji: getVolumeMeta(p.blogCategory).kanji,
+  blogCatUrl: `/categories/#vol-${encodeURIComponent(p.blogCategory)}`,
+  relatedPosts: pickRelatedPosts(p.hints, p.blogCategory),
+}));
+
+// Authentic Japanese Genkō Yōshi: 18 rows per column, wide spread matching ni.siois.in Screenshot 1
+const CELLS_PER_COL = 18;
+const KINSOKU_HEAD = new Set(['。', '，', '、', '！', '？', '」', '』', '；', '：', '…', '—']);
+const VERT_PUNCT = new Set(['「', '」', '『', '』', '…', '（', '）']);
+const TR_PUNCT = new Set(['。', '，', '、']);
+
+function splitToColumns(text: string, maxCells = CELLS_PER_COL): string[][] {
+  const chars = Array.from(text);
+  const cols: string[][] = [];
+  let cur: string[] = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (cur.length >= maxCells) {
+      if (KINSOKU_HEAD.has(ch)) {
+        cur[cur.length - 1] = cur[cur.length - 1] + ch;
+        continue;
+      }
+      cols.push(cur);
+      cur = [ch];
+    } else {
+      cur.push(ch);
+    }
+  }
+  if (cur.length > 0) cols.push(cur);
+  return cols;
+}
+
+const titleChars = Array.from('斷片物語');
+const authorChars = Array.from('戰場原黑儀');
+const endMarkChars = Array.from('End mark.');
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} sceneKanji="物語" sceneTone="purple" activeNav="/">
+  <!-- ======================================================================
+       FULL-SCREEN HERO: ni.siois.in 完整复刻 — 宽幅原稿用紙 × 9种实景剧场演出
+       ====================================================================== -->
+  <section class="ni-stage" id="ni-stage" aria-label="斷片物語">
+    <!-- Dynamic Overlay Container for ni.siois.in 4-Act Cloned Stage Performances -->
+    <div class="ni-theatre-layer" id="ni-theatre-layer" hidden></div>
+
+    <!-- Wide Flat Genkō Yōshi Sheet (Matching ni.siois.in Screenshot 1 proportions) -->
+    <div class="genko-wrapper" id="genko-wrapper">
+      <div class="genko-sheet" id="genko-sheet">
+        <!-- Leading empty margin columns (rightmost) -->
+        <div class="genko-col genko-col-margin" aria-hidden="true">
+          {Array.from({ length: CELLS_PER_COL }).map(() => <span class="g-cell g-cell-empty"></span>)}
+        </div>
+
+        <!-- Title Column -->
+        <div class="genko-col genko-block-static">
+          {
+            Array.from({ length: CELLS_PER_COL }).map((_, rIdx) => {
+              const ch = rIdx >= 1 ? titleChars[rIdx - 1] || '' : '';
+              return <span class:list={['g-cell g-cell-head', { 'g-cell-empty': !ch }]}><span class="g-ch">{ch}</span></span>;
+            })
+          }
+        </div>
+
+        <!-- Empty spacer column -->
+        <div class="genko-col genko-col-spacer" aria-hidden="true">
+          {Array.from({ length: CELLS_PER_COL }).map(() => <span class="g-cell g-cell-empty"></span>)}
+        </div>
+
+        <!-- Author Column (bottom-aligned like 西尾維新) -->
+        <div class="genko-col genko-block-static">
+          {
+            Array.from({ length: CELLS_PER_COL }).map((_, rIdx) => {
+              const startRow = CELLS_PER_COL - authorChars.length - 1;
+              const ch = rIdx >= startRow && rIdx < startRow + authorChars.length ? authorChars[rIdx - startRow] : '';
+              return <span class:list={['g-cell g-cell-author', { 'g-cell-empty': !ch }]}><span class="g-ch">{ch}</span></span>;
+            })
+          }
+        </div>
+
+        <!-- Interactive 《物語》 Passages -->
+        <div class="genko-phrases" id="genko-phrases">
+          {
+            NOVEL_PASSAGES.map((item, idx) => {
+              const cols = splitToColumns(item.text, CELLS_PER_COL);
+              return (
+                <div
+                  class="ni-phrase"
+                  role="button"
+                  tabindex="0"
+                  data-passage-idx={idx}
+                  data-effect={item.effect}
+                  style={`--p-color:${item.color};--p-ink:${item.inkColor};`}
+                >
+                  {cols.map((colChars) => (
+                    <div class="genko-col">
+                      {Array.from({ length: CELLS_PER_COL }).map((_, rIdx) => {
+                        const raw = colChars[rIdx] || '';
+                        const chars = Array.from(raw);
+                        const mainCh = chars[0] || '';
+                        const hangCh = chars.length > 1 ? chars.slice(1).join('') : '';
+                        const isDash = mainCh === '—';
+                        const isVert = !isDash && VERT_PUNCT.has(mainCh);
+                        const isTrPunct = !isDash && TR_PUNCT.has(mainCh);
+                        return (
+                          <span class:list={['g-cell', { 'g-cell-empty': !raw, 'g-cell-dash': isDash }]}>
+                            <span
+                              class:list={[
+                                'g-ch',
+                                {
+                                  'g-ch-vert': isVert,
+                                  'g-ch-dash': isDash,
+                                  'g-ch-punct-tr': isTrPunct,
+                                },
+                              ]}
+                            >
+                              {mainCh}
+                            </span>
+                            {hangCh && <span class="g-kinsoku" aria-hidden="true">{hangCh}</span>}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              );
+            })
+          }
+        </div>
+
+        <!-- Leftmost Closing Column: End mark. -->
+        <div class="genko-col genko-col-end" id="end-mark-col" role="button" tabindex="0" title="物語終章">
+          {
+            Array.from({ length: CELLS_PER_COL }).map((_, rIdx) => {
+              const startRow = CELLS_PER_COL - endMarkChars.length;
+              const ch = rIdx >= startRow ? endMarkChars[rIdx - startRow] : '';
+              return <span class:list={['g-cell g-cell-end', { 'g-cell-empty': !ch }]}><span class="g-ch">{ch}</span></span>;
+            })
+          }
+        </div>
+
+        <!-- Trailing empty margin column (leftmost) -->
+        <div class="genko-col genko-col-margin" aria-hidden="true">
+          {Array.from({ length: CELLS_PER_COL }).map(() => <span class="g-cell g-cell-empty"></span>)}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Centered Emblem + Scroll Cue -->
+    <div class="ni-stage-emblem">
+      <div class="emblem-box">
+        <span class="emblem-word">HITAGI</span>
+        <span class="emblem-sep">;</span>
+        <span class="emblem-word">MONOGATARI</span>
+      </div>
+      <div class="emblem-sub">{SITE.subtitle}</div>
+      <a href="#blog-center" class="hero-scroll-cue" aria-label="向下瀏覽文章列表">
+        <span class="cue-arrow">↓</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MAIN BLOG SECTION: 文章雙列 + 分頁 + 一體化右側側邊欄
+       ====================================================================== -->
+  <section class="blog-layout container" id="blog-center" aria-label="博文列表">
+    <div class="blog-main">
+      <!-- Category Tabs -->
+      <div class="volume-tabs" id="volume-tabs" role="tablist" aria-label="分類篩選">
+        <button type="button" class="vol-tab active" data-cat="ALL">
+          <span class="vol-kanji">全</span>
+          <span>全部</span>
+          <span class="vol-count">{posts.length}</span>
+        </button>
+        {
+          orderedCategories.map((cat) => {
+            const meta = getVolumeMeta(cat);
+            return (
+              <button type="button" class="vol-tab" data-cat={cat}>
+                <span class="vol-kanji">{meta.kanji}</span>
+                <span>{cat}</span>
+                <span class="vol-count">{categoryCounts.get(cat) || 0}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <!-- 2-Column Editorial Post Grid -->
+      <div class="editorial-grid" id="editorial-grid">
+        {
+          posts.map((post, idx) => (
+            <article
+              class:list={['post-card', { 'is-hidden-page': idx >= 10 }]}
+              data-cat={post.primaryCategory}
+            >
+              <a href={post.url} class="post-card-cover-link">
+                <img src={post.cover} alt={post.title} loading="lazy" class="post-card-cover" />
+                <span class="post-card-ep">{post.episodeNo}</span>
+                <span class="post-card-cat">{post.primaryCategory}</span>
+              </a>
+              <div class="post-card-body">
+                <div class="post-card-meta">
+                  <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+                  <span>·</span>
+                  <span>{post.wordCount} 字</span>
+                  <span>·</span>
+                  <span>{post.readingMinutes} min</span>
+                </div>
+                <h3 class="post-card-title">
+                  <a href={post.url}>{post.title}</a>
+                </h3>
+                <p class="post-card-frag">「{post.fragment}」</p>
+                <div class="post-card-footer">
+                  <div class="post-card-tags">
+                    {post.tags.slice(0, 3).map((tag) => (
+                      <a href={tagUrl(tag)} class="mini-tag">
+                        #{tag}
+                      </a>
+                    ))}
+                  </div>
+                  <a href={post.url} class="read-more-link">
+                    閱讀 →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Numbered Pagination Bar -->
+      <nav class="pagination-bar" id="pagination-bar" aria-label="分頁導航"></nav>
+    </div>
+
+    <!-- Unified Right Sidebar -->
+    <BlogSidebar />
+  </section>
+
+  <script id="novel-passages-data" type="application/json" set:html={JSON.stringify(NOVEL_PASSAGES)} />
+
+  <script>
+    interface RelatedPostItem {
+      url: string;
+      title: string;
+      date: string;
+      episodeNo: string;
+      cover: string;
+      fragment: string;
+      readingMinutes: number;
+    }
+
+    interface NovelPassage {
+      id: string;
+      text: string;
+      work: string;
+      chapter: string;
+      speaker: string;
+      effect: string;
+      color: string;
+      inkColor: string;
+      cover: string;
+      dropWord: string;
+      blogVolume: string;
+      blogShort: string;
+      blogCategory: string;
+      blogKanji: string;
+      blogCatUrl: string;
+      relatedPosts: RelatedPostItem[];
+    }
+
+    const PAGE_SIZE = 10;
+    const EASE_OUT_QUINT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+    const EASE_IN_QUAD = 'cubic-bezier(0.55, 0.085, 0.68, 0.53)';
+    const EASE_OUT_EXPO = 'cubic-bezier(0.19, 1, 0.22, 1)';
+    const STAR_KANJI = ['星', '美', '夜', '光', '赤', '銀', '蕩', '蟹', '愛', '夢', '空', '影'];
+
+    const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+    const reflow = (el: HTMLElement) => void el.offsetHeight;
+
+    function initHomeExperience() {
+      const dataEl = document.getElementById('novel-passages-data');
+      if (!dataEl) return;
+      const passages: NovelPassage[] = JSON.parse(dataEl.textContent || '[]');
+
+      const stage = document.getElementById('ni-stage');
+      const sheet = document.getElementById('genko-sheet');
+      const theatre = document.getElementById('ni-theatre-layer');
+      if (!stage || !sheet || !theatre) return;
+
+      let activeRunId = 0;
+      let isPlaying = false;
+
+      function isMotionEnabled(): boolean {
+        const saved = localStorage.getItem('hitagi-motion');
+        if (saved === 'on') return true;
+        if (saved === 'off') return false;
+        return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function teardownTheatre() {
+        activeRunId++;
+        isPlaying = false;
+        stage!.classList.remove('is-theatre-active', 'is-theatre-act3');
+        theatre!.innerHTML = '';
+        theatre!.hidden = true;
+        sheet!.style.visibility = '';
+      }
+
+      // Authentic ni.siois.in Act 3 + Left Blog Reading Folio (filling empty left space with real blog posts!)
+      function showPopupAndBackground(
+        runId: number,
+        stageHost: HTMLElement,
+        targetPhrase: HTMLElement,
+        item: NovelPassage
+      ) {
+        if (runId !== activeRunId) return;
+        stage!.classList.add('is-theatre-act3');
+
+        // 1. Background character artwork gliding in (index-background-show)
+        const bg = document.createElement('div');
+        bg.className = 'ni-clone-bg';
+        bg.innerHTML = `<img src="${item.cover}" alt="" />`;
+        stageHost.prepend(bg);
+
+        // 2. Vivid color-coded vertical bookmark/spine right beside the solo phrase
+        //    Now ties 《物語》 theme directly to the blog's own chapter volume!
+        const popup = document.createElement('a');
+        popup.href = item.blogCatUrl;
+        popup.className = 'ni-vpopup';
+        popup.style.background = item.color;
+        popup.style.color = item.inkColor;
+
+        const hostRect = stageHost.getBoundingClientRect();
+        const phraseRect = targetPhrase.getBoundingClientRect();
+        const popupW = 92;
+        let leftPos = phraseRect.left - hostRect.left - popupW - 22;
+        if (leftPos < 18) {
+          leftPos = Math.min(hostRect.width - popupW - 18, phraseRect.right - hostRect.left + 22);
+        }
+        popup.style.left = `${Math.round(leftPos)}px`;
+        popup.style.top = `${Math.max(24, Math.round(phraseRect.top - hostRect.top + 28))}px`;
+
+        popup.innerHTML = `
+          <div class="ni-vpopup-inner">
+            <div class="ni-vpopup-col vertical-text">
+              <span class="ni-vpopup-work">${item.blogShort}</span>
+              <span class="ni-vpopup-chap">${item.blogCategory} · 《${item.work}》</span>
+            </div>
+            <div class="ni-vpopup-speaker vertical-text">${item.chapter}</div>
+          </div>
+          <div class="ni-vpopup-shutter" aria-hidden="true"></div>
+        `;
+        stageHost.appendChild(popup);
+
+        // 3. Left-Side Monogatari Blog Reading Folio — fills the left stage with 3 curated real blog posts!
+        const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const folio = document.createElement('aside');
+        folio.className = `ni-blog-folio${item.effect === 'bishonen' ? ' is-night-folio' : ''}`;
+        folio.style.setProperty('--folio-accent', item.color);
+        folio.style.setProperty('--folio-ink', item.inkColor);
+
+        const cardsHtml = item.relatedPosts
+          .map(
+            (post) => `
+            <a href="${post.url}" class="ni-folio-card">
+              <img src="${post.cover}" alt="${esc(post.title)}" class="ni-folio-thumb" />
+              <div class="ni-folio-card-body">
+                <div class="ni-folio-meta">
+                  <span class="ni-folio-ep">${esc(post.episodeNo)}</span>
+                  <span>·</span>
+                  <span>${esc(post.date)}</span>
+                  <span>·</span>
+                  <span>${post.readingMinutes} min</span>
+                </div>
+                <div class="ni-folio-post-title">${esc(post.title)}</div>
+                <div class="ni-folio-post-quote">「${esc(post.fragment)}」</div>
+              </div>
+              <span class="ni-folio-arrow" aria-hidden="true">→</span>
+            </a>`
+          )
+          .join('');
+
+        folio.innerHTML = `
+          <div class="ni-folio-head">
+            <div class="ni-folio-head-left">
+              <span class="ni-folio-seal">${esc(item.blogKanji)}</span>
+              <div>
+                <div class="ni-folio-kicker">《${esc(item.work)}》 × 站內相關篇目</div>
+                <h2 class="ni-folio-title">${esc(item.blogVolume)}</h2>
+              </div>
+            </div>
+            <button type="button" class="ni-folio-close" aria-label="返回原稿">×</button>
+          </div>
+          <div class="ni-folio-list">${cardsHtml}</div>
+          <div class="ni-folio-foot">
+            <a href="${item.blogCatUrl}" class="ni-folio-more">翻閱「${esc(item.blogCategory)}」全卷書背 →</a>
+            <button type="button" class="ni-folio-back">返回原稿</button>
+          </div>
+        `;
+        stageHost.appendChild(folio);
+
+        // 4. Click-anywhere dismiss cover (sits beneath folio & popup)
+        const dismissCover = document.createElement('div');
+        dismissCover.className = 'ni-dismiss-cover';
+
+        const dismiss = async () => {
+          if (runId !== activeRunId) return;
+          dismissCover.remove();
+          popup.classList.add('is-hiding');
+          folio.classList.add('is-hiding');
+          bg.classList.add('is-hiding');
+          targetPhrase.style.transition = 'opacity 0.45s ease';
+          targetPhrase.style.opacity = '0';
+          await wait(480);
+          if (runId === activeRunId) teardownTheatre();
+        };
+
+        dismissCover.addEventListener('click', dismiss, { once: true });
+        folio.querySelector('.ni-folio-close')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismiss();
+        });
+        folio.querySelector('.ni-folio-back')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismiss();
+        });
+        stageHost.appendChild(dismissCover);
+      }
+
+      // Compute horizontal translation to place the solo clicked phrase cleanly on the right-third stage
+      // leaving generous balanced room on the left for the Blog Reading Folio!
+      function computeSoloMoveX(phrase: HTMLElement, cloneSheet: HTMLElement): number {
+        const sheetRect = cloneSheet.getBoundingClientRect();
+        const phraseRect = phrase.getBoundingClientRect();
+        const targetRight = sheetRect.right - Math.min(72, sheetRect.width * 0.06);
+        return Math.round(targetRight - phraseRect.right);
+      }
+
+      // =====================================================================
+      // FULL 9-EFFECT CHOREOGRAPHY ENGINE (Directly faithful to ni.siois.in main.js!)
+      // =====================================================================
+      async function playRealNiAnimation(idx: number) {
+        const item = passages[idx];
+        if (!item || isPlaying) return;
+        isPlaying = true;
+        const runId = ++activeRunId;
+        stage!.classList.add('is-theatre-active');
+
+        // Build exact clone of the manuscript sheet in the theatre overlay at pixel-identical coordinates
+        const stageRect = stage!.getBoundingClientRect();
+        const sheetRect = sheet!.getBoundingClientRect();
+
+        theatre!.innerHTML = '';
+        theatre!.hidden = false;
+
+        const cloneWrap = document.createElement('div');
+        cloneWrap.className = 'ni-clone-wrap';
+        cloneWrap.style.left = `${Math.round(sheetRect.left - stageRect.left)}px`;
+        cloneWrap.style.top = `${Math.round(sheetRect.top - stageRect.top)}px`;
+        cloneWrap.style.width = `${Math.round(sheetRect.width)}px`;
+        cloneWrap.style.height = `${Math.round(sheetRect.height)}px`;
+
+        const cloneSheet = sheet!.cloneNode(true) as HTMLElement;
+        cloneSheet.removeAttribute('id');
+        cloneSheet.classList.add('ni-clone-sheet');
+        cloneWrap.appendChild(cloneSheet);
+        theatre!.appendChild(cloneWrap);
+
+        // Hide original sheet during performance
+        sheet!.style.visibility = 'hidden';
+
+        const targetPhrase = cloneSheet.querySelector<HTMLElement>(`[data-passage-idx="${idx}"]`);
+        if (!targetPhrase) {
+          teardownTheatre();
+          return;
+        }
+        const allCells = Array.from(cloneSheet.querySelectorAll<HTMLElement>('.g-cell:not(.g-cell-empty)'));
+        const phraseCells = Array.from(targetPhrase.querySelectorAll<HTMLElement>('.g-cell:not(.g-cell-empty)'));
+        const phraseCellSet = new Set(phraseCells);
+        const otherCells = allCells.filter((c) => !phraseCellSet.has(c));
+
+        const moveX = computeSoloMoveX(targetPhrase, cloneSheet);
+        const fx = item.effect;
+
+        // Respect top-bar Motion ("演出") toggle & prefers-reduced-motion:
+        // skip the 1.5s Act 1–2 choreography and go directly to the Act 3 Reading Folio + Bookmark
+        if (!isMotionEnabled()) {
+          otherCells.forEach((c) => (c.style.visibility = 'hidden'));
+          if (fx === 'bishonen') {
+            const night = document.createElement('div');
+            night.className = 'ni-bishonen-night show';
+            theatre!.prepend(night);
+            phraseCells.forEach((c) => {
+              c.style.color = '#fff8dc';
+              c.style.textShadow = '0 1px 10px rgba(9, 6, 20, 0.85)';
+            });
+          }
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          showPopupAndBackground(runId, theatre!, targetPhrase, item);
+          return;
+        }
+
+        // --- 1. MONOGATARI: All other characters explode & fly away across 3D space! ---
+        if (fx === 'monogatari') {
+          otherCells.forEach((cell, i) => {
+            cell.style.transition = `transform 0.95s linear ${i * 2}ms, opacity 0.95s ${EASE_IN_QUAD} ${i * 2}ms`;
+          });
+          reflow(cloneSheet);
+          otherCells.forEach((cell) => {
+            const dx = Math.round(520 * (Math.random() - 0.15));
+            const dy = Math.round(1100 * (Math.random() - 0.75));
+            const rot = Math.round(360 * (Math.random() - 0.5));
+            const sc = (2.6 * Math.random() + 1).toFixed(2);
+            cell.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg) scale(${sc})`;
+            cell.style.opacity = '0';
+          });
+          await wait(950);
+          if (runId !== activeRunId) return;
+          targetPhrase.style.transition = `transform 0.9s ${EASE_OUT_QUINT}`;
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          await wait(520);
+        }
+
+        // --- 2. KATANA: All other columns are sliced cleanly in two halves & slide apart! ---
+        else if (fx === 'katana') {
+          const slash = document.createElement('div');
+          slash.className = 'ni-katana-slash';
+          theatre!.appendChild(slash);
+
+          const otherCols = Array.from(cloneSheet.querySelectorAll<HTMLElement>('.genko-col')).filter(
+            (col) => !targetPhrase.contains(col)
+          );
+          otherCols.forEach((col, ci) => {
+            const dir = ci % 2 === 0 ? -1 : 1;
+            const cells = Array.from(col.querySelectorAll<HTMLElement>('.g-cell'));
+            const mid = Math.floor(cells.length / 2);
+            cells.forEach((c, ri) => {
+              const shift = ri < mid ? 44 * dir : -32 * dir;
+              const delay = ci * 18 + (ri < mid ? 0 : 40);
+              c.style.transition = `transform 0.72s ${EASE_OUT_EXPO} ${delay}ms, opacity 0.5s ease ${delay + 180}ms`;
+              c.dataset.shift = String(shift);
+            });
+          });
+          reflow(cloneSheet);
+          otherCols.forEach((col) => {
+            col.querySelectorAll<HTMLElement>('.g-cell').forEach((c) => {
+              c.style.transform = `translateX(${c.dataset.shift || 0}px)`;
+              c.style.opacity = '0';
+            });
+          });
+          await wait(850);
+          slash.remove();
+          if (runId !== activeRunId) return;
+          targetPhrase.style.transition = `transform 0.85s ${EASE_OUT_QUINT}`;
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          await wait(480);
+        }
+
+        // --- 3. BISHONEN: Midnight starlit sky with glowing kanji stars (avoiding solo monologue band) + clicked text rains from top! ---
+        else if (fx === 'bishonen') {
+          const night = document.createElement('div');
+          night.className = 'ni-bishonen-night';
+          for (let s = 0; s < 42; s++) {
+            const star = document.createElement('span');
+            star.className = 'ni-bishonen-star';
+            const k = STAR_KANJI[s % STAR_KANJI.length];
+            star.textContent = k;
+            // Keep stars clear of the right-hand monologue band (~72%-94%) so background kanji never collide with foreground text
+            const leftPct = s < 36 ? 2 + Math.random() * 68 : 94 + Math.random() * 4;
+            star.style.left = `${leftPct.toFixed(1)}%`;
+            star.style.top = `${Math.random() * 92}%`;
+            star.style.fontSize = `${Math.round(13 + Math.random() * 14)}px`;
+            star.style.animationDelay = `${(-Math.random() * 4).toFixed(2)}s`;
+            if (k === '赤') star.style.color = 'rgba(255, 77, 99, 0.55)';
+            night.appendChild(star);
+          }
+          theatre!.prepend(night);
+          reflow(night);
+          night.classList.add('show');
+
+          await wait(520);
+          if (runId !== activeRunId) return;
+          otherCells.forEach((c) => (c.style.visibility = 'hidden'));
+          cloneSheet.style.borderColor = 'transparent';
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          phraseCells.forEach((c) => {
+            c.style.transform = 'translateY(-760px)';
+            c.style.color = '#fff8dc';
+            c.style.textShadow = '0 1px 10px rgba(9, 6, 20, 0.85)';
+            c.style.borderColor = 'rgba(255,248,220,0.22)';
+          });
+          reflow(targetPhrase);
+          phraseCells.forEach((c) => {
+            c.style.transition = `transform 0.9s ${EASE_OUT_QUINT} ${(Math.random() * 0.45).toFixed(2)}s`;
+            c.style.transform = 'translateY(0)';
+          });
+          await wait(900);
+        }
+
+        // --- 4. RISUKA: All text pulses crimson & disappears; clicked phrase sweeps accelerating crimson wave! ---
+        else if (fx === 'risuka') {
+          otherCells.forEach((c) => {
+            const d = (Math.random() * 0.45).toFixed(2);
+            c.style.transition = `opacity 0.4s ease ${d}s, color 0.2s ease ${d}s`;
+            c.style.color = '#e60012';
+            c.style.opacity = '0';
+          });
+          phraseCells.forEach((c, i) => {
+            const d = (0.005 * Math.pow(i, 1.55)).toFixed(3);
+            c.style.transition = `background-color 0s ${d}s, color 0s ${d}s`;
+            c.style.backgroundColor = '#e60012';
+            c.style.color = '#fff';
+          });
+          await wait(950);
+          if (runId !== activeRunId) return;
+          phraseCells.forEach((c) => {
+            c.style.transition = 'background-color 0.45s ease, color 0.45s ease';
+            c.style.backgroundColor = 'transparent';
+            c.style.color = 'var(--ink-primary)';
+          });
+          targetPhrase.style.transition = `transform 0.85s ${EASE_OUT_QUINT}`;
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          await wait(520);
+        }
+
+        // --- 5. SAIKYO: Giant rotated 『偽物』 drops from -900px, blasting all cells radially outward! ---
+        else if (fx === 'saikyo') {
+          const phraseRect = targetPhrase.getBoundingClientRect();
+          const impactX = phraseRect.left - stageRect.left + phraseRect.width / 2;
+          const impactY = phraseRect.top - stageRect.top + phraseRect.height * 0.42;
+
+          const buttai = document.createElement('div');
+          buttai.className = 'ni-saikyo-buttai vertical-text';
+          buttai.textContent = item.dropWord;
+          buttai.style.left = `${Math.round(impactX)}px`;
+          buttai.style.top = `${Math.round(impactY)}px`;
+          buttai.style.transform = 'translate(-50%, -50%) rotate(20deg) translateY(-900px)';
+          theatre!.appendChild(buttai);
+
+          reflow(buttai);
+          buttai.style.transition = `transform 0.46s cubic-bezier(0.32, 0, 0.67, 0)`;
+          buttai.style.transform = 'translate(-50%, -50%) rotate(20deg) translateY(0px)';
+
+          await wait(440);
+          if (runId !== activeRunId) return;
+
+          // Radial shockwave blast from impact center!
+          const impactPageX = phraseRect.left + phraseRect.width / 2;
+          const impactPageY = phraseRect.top + phraseRect.height * 0.42;
+          allCells.forEach((cell) => {
+            const cr = cell.getBoundingClientRect();
+            const dx = cr.left + cr.width / 2 - impactPageX;
+            const dy = cr.top + cr.height / 2 - impactPageY;
+            const dist = Math.max(24, Math.hypot(dx, dy));
+            const force = ((0.5 * Math.random() + 0.5) * 65000) / dist;
+            const vx = Math.round((dx / dist) * Math.min(900, force));
+            const vy = Math.round((dy / dist) * Math.min(900, force));
+            const rot = Math.round((Math.random() - 0.5) * 540);
+            cell.style.transition = `transform 0.85s ${EASE_OUT_EXPO}, opacity 0.75s ease`;
+            cell.style.transform = `translate(${vx}px, ${vy}px) rotate(${rot}deg)`;
+            if (!phraseCellSet.has(cell)) cell.style.opacity = '0';
+          });
+          buttai.style.transition = 'opacity 0.5s ease 0.25s, transform 0.6s ease';
+          buttai.style.opacity = '0';
+
+          await wait(780);
+          buttai.remove();
+          if (runId !== activeRunId) return;
+
+          // Reform ONLY the clicked phrase cleanly at solo stage position
+          targetPhrase.style.transition = `transform 0.75s ${EASE_OUT_QUINT}`;
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          phraseCells.forEach((c) => {
+            c.style.transition = `transform 0.75s ${EASE_OUT_QUINT}`;
+            c.style.transform = 'translate(0, 0) rotate(0deg)';
+          });
+          await wait(650);
+        }
+
+        // --- 6. ZAREGOTO: Cell-by-cell black-box inversion sweep down every column, then clicked types back! ---
+        else if (fx === 'zaregoto') {
+          const allCols = Array.from(cloneSheet.querySelectorAll<HTMLElement>('.genko-col'));
+          allCols.forEach((col) => {
+            const base = Math.random() * 0.55;
+            col.querySelectorAll<HTMLElement>('.g-cell:not(.g-cell-empty)').forEach((c, ri) => {
+              const d = base + ri * 0.032;
+              c.style.transition = `background-color 0s ${d.toFixed(2)}s, color 0s ${d.toFixed(2)}s, opacity 0s ${(d + 0.06).toFixed(2)}s`;
+              c.style.backgroundColor = '#000';
+              c.style.color = '#fff';
+              c.style.opacity = '0';
+            });
+          });
+          await wait(1150);
+          if (runId !== activeRunId) return;
+
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          phraseCells.forEach((c, i) => {
+            const d = i * 0.03;
+            c.style.transition = `opacity 0s ${d.toFixed(2)}s, background-color 0s ${(d + 0.05).toFixed(2)}s, color 0s ${(d + 0.05).toFixed(2)}s`;
+            c.style.opacity = '1';
+            c.style.backgroundColor = 'transparent';
+            c.style.color = 'var(--ink-primary)';
+          });
+          await wait(800);
+        }
+
+        // --- 7. DENSETSU: 3D Z-space tunnel zoom (rotate 12deg + staggered translateZ depth flight)! ---
+        else if (fx === 'densetsu') {
+          cloneWrap.style.perspective = '900px';
+          cloneSheet.style.transformStyle = 'preserve-3d';
+          otherCells.forEach((c) => {
+            c.style.transition = 'opacity 0.6s ease';
+            c.style.opacity = '0';
+          });
+          phraseCells.forEach((c, i) => {
+            const z = Math.round(-600 - (i / Math.max(1, phraseCells.length)) * 900 + (Math.random() - 0.5) * 320);
+            c.style.transition = `transform 1.15s ${EASE_OUT_QUINT}`;
+            c.style.transform = `translateZ(${z}px) scale(1.35)`;
+          });
+          cloneSheet.style.transition = `transform 1.15s ${EASE_OUT_QUINT}`;
+          cloneSheet.style.transform = 'rotate(12deg) translateZ(260px)';
+
+          await wait(950);
+          if (runId !== activeRunId) return;
+
+          cloneSheet.style.transition = `transform 0.85s ${EASE_OUT_QUINT}`;
+          cloneSheet.style.transform = 'rotate(0deg) translateZ(0px)';
+          phraseCells.forEach((c) => {
+            c.style.transition = `transform 0.85s ${EASE_OUT_QUINT}`;
+            c.style.transform = 'translateZ(0px) scale(1)';
+          });
+          targetPhrase.style.transition = `transform 0.85s ${EASE_OUT_QUINT}`;
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          await wait(780);
+        }
+
+        // --- 8. SEKAI: Pairs of cells across the whole sheet flip into black-and-white 「蕩漾 / 物語」 tiles! ---
+        else if (fx === 'sekai') {
+          const glyphs = ['蕩', '漾', '物', '語'];
+          allCells.forEach((c, i) => {
+            const chSpan = c.querySelector('.g-ch');
+            if (chSpan) {
+              chSpan.setAttribute('data-orig', chSpan.textContent || '');
+              const d = (Math.random() * 0.55).toFixed(2);
+              window.setTimeout(() => {
+                if (runId !== activeRunId) return;
+                chSpan.textContent = glyphs[i % glyphs.length];
+                c.style.backgroundColor = '#0b080f';
+                c.style.color = '#fff';
+              }, Number(d) * 1000);
+            }
+          });
+          await wait(850);
+          if (runId !== activeRunId) return;
+
+          otherCells.forEach((c) => {
+            c.style.transition = `opacity 0.45s ease ${(Math.random() * 0.35).toFixed(2)}s`;
+            c.style.opacity = '0';
+          });
+          phraseCells.forEach((c) => {
+            const chSpan = c.querySelector('.g-ch');
+            if (chSpan && chSpan.hasAttribute('data-orig')) {
+              chSpan.textContent = chSpan.getAttribute('data-orig');
+            }
+            c.style.transition = 'background-color 0.45s ease, color 0.45s ease';
+            c.style.backgroundColor = 'transparent';
+            c.style.color = 'var(--ink-primary)';
+          });
+          targetPhrase.style.transition = `transform 0.85s ${EASE_OUT_QUINT}`;
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          await wait(650);
+        }
+
+        // --- 9. BOUKYAKU: Random amnesia fade-out across entire sheet, then solo sentence materializes back! ---
+        else if (fx === 'boukyaku') {
+          allCells.forEach((c) => {
+            c.style.transition = `opacity 0.35s ${EASE_IN_QUAD} ${(Math.random() * 0.75).toFixed(2)}s`;
+            c.style.opacity = '0';
+          });
+          await wait(1050);
+          if (runId !== activeRunId) return;
+
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          phraseCells.forEach((c) => {
+            c.style.transition = `opacity 0.45s ease ${(Math.random() * 0.55).toFixed(2)}s`;
+            c.style.opacity = '1';
+          });
+          await wait(850);
+        }
+
+        // Act 3: Show background artwork & vertical popup with black shutter wipe!
+        showPopupAndBackground(runId, theatre!, targetPhrase, item);
+      }
+
+      // Bind phrase click & keyboard
+      document.querySelectorAll<HTMLElement>('#genko-phrases .ni-phrase').forEach((node, idx) => {
+        node.addEventListener('click', () => playRealNiAnimation(idx));
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            playRealNiAnimation(idx);
+          }
+        });
+      });
+
+      // End mark: reverse-order fly-away or smooth scroll to blog list
+      document.getElementById('end-mark-col')?.addEventListener('click', () => {
+        document.getElementById('blog-center')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Esc closes active theatre scene
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isPlaying) teardownTheatre();
+      });
+
+      // ================================================================
+      // Blog List: Category Filter + Numbered Pagination
+      // ================================================================
+      let activeCategory = 'ALL';
+      let currentPage = 1;
+      const paginationBar = document.getElementById('pagination-bar');
+
+      function renderPagination(totalPages: number) {
+        if (!paginationBar) return;
+        if (totalPages <= 1) {
+          paginationBar.innerHTML = '';
+          return;
+        }
+
+        const parts: string[] = [];
+        parts.push(
+          `<button type="button" class="pg-btn pg-nav" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>← 上一頁</button>`
+        );
+
+        for (let p = 1; p <= totalPages; p++) {
+          const isEdge = p === 1 || p === totalPages;
+          const isNear = Math.abs(p - currentPage) <= 1;
+          if (isEdge || isNear) {
+            parts.push(
+              `<button type="button" class="pg-btn${p === currentPage ? ' active' : ''}" data-page="${p}" aria-current="${p === currentPage ? 'page' : 'false'}">${p}</button>`
+            );
+          } else if (p === 2 && currentPage > 3) {
+            parts.push('<span class="pg-ellipsis">…</span>');
+          } else if (p === totalPages - 1 && currentPage < totalPages - 2) {
+            parts.push('<span class="pg-ellipsis">…</span>');
+          }
+        }
+
+        parts.push(
+          `<button type="button" class="pg-btn pg-nav" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}>下一頁 →</button>`
+        );
+
+        paginationBar.innerHTML = parts.join('');
+        paginationBar.querySelectorAll<HTMLButtonElement>('.pg-btn:not([disabled])').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = Number(btn.dataset.page);
+            if (!Number.isNaN(target) && target >= 1 && target <= totalPages) {
+              currentPage = target;
+              syncList(true);
+            }
+          });
+        });
+      }
+
+      function syncList(scrollToTop = false) {
+        const cards = Array.from(document.querySelectorAll<HTMLElement>('#editorial-grid .post-card'));
+        const matching = cards.filter(
+          (c) => activeCategory === 'ALL' || c.dataset.cat === activeCategory
+        );
+        const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const end = start + PAGE_SIZE;
+
+        cards.forEach((c) => c.classList.add('is-hidden-page'));
+        matching.slice(start, end).forEach((c) => c.classList.remove('is-hidden-page'));
+
+        renderPagination(totalPages);
+
+        if (scrollToTop) {
+          document.getElementById('blog-center')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('#volume-tabs .vol-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCategory = tab.dataset.cat || 'ALL';
+          currentPage = 1;
+          document.querySelectorAll('#volume-tabs .vol-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          syncList(false);
+        });
+      });
+
+      syncList(false);
+    }
+
+    document.addEventListener('astro:page-load', initHomeExperience);
+  </script>
+</BaseLayout>
+
+<style>
+  /* ==========================================================================
+     WIDE FLAT GENKŌ YŌSHI STAGE (Matching ni.siois.in Screenshot 1 Width)
+     ========================================================================== */
+  .ni-stage {
+    position: relative;
+    min-height: calc(100vh - var(--nav-height));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.2rem 1rem 1.4rem;
+    background-color: var(--bg-paper);
+    border-bottom: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  .genko-wrapper {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+  }
+
+  .genko-sheet {
+    --cell: 31px;
+    --col-gap: 10px;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0 12px;
+    border-top: 1px solid var(--grid-line-strong);
+    border-bottom: 1px solid var(--grid-line-strong);
+  }
+
+  .genko-phrases {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+  }
+
+  .genko-col {
+    display: flex;
+    flex-direction: column;
+    margin: 0 calc(var(--col-gap) / 2);
+  }
+
+  :global(.g-cell) {
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+    font-family: var(--font-serif);
+    font-size: calc(var(--cell) * 0.56);
+    line-height: 1;
+    color: var(--ink-primary);
+    user-select: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  :global(.g-cell:last-child) {
+    border-bottom: none;
+  }
+
+  :global(.g-ch-vert) {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  :global(.g-cell-dash) {
+    overflow: visible;
+  }
+
+  :global(.g-ch-dash) {
+    writing-mode: vertical-rl;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: scaleY(1.68);
+    line-height: 1;
+  }
+
+  :global(.g-ch-punct-tr) {
+    display: inline-block;
+    transform: translate(0.22em, -0.22em);
+  }
+
+  :global(.g-kinsoku) {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    font-size: 0.56em;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .g-cell-head {
+    font-weight: 700;
+    font-size: calc(var(--cell) * 0.6);
+  }
+
+  .g-cell-author {
+    font-size: calc(var(--cell) * 0.52);
+    color: var(--ink-secondary);
+  }
+
+  .genko-col-end {
+    cursor: pointer;
+  }
+
+  .g-cell-end {
+    font-family: var(--font-serif);
+    font-size: calc(var(--cell) * 0.48);
+    color: var(--ink-secondary);
+  }
+
+  .genko-col-end:hover .g-cell:not(.g-cell-empty) {
+    background: rgba(25, 100, 65, 0.8);
+    color: #fff;
+  }
+
+  /* Interactive Hover Highlight Strip (ni.siois.in exact feel) */
+  .ni-phrase {
+    display: flex;
+    flex-direction: row-reverse;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .ni-phrase:hover .g-cell:not(.g-cell-empty),
+  .ni-phrase:focus-visible .g-cell:not(.g-cell-empty) {
+    background: color-mix(in srgb, var(--p-color) 76%, transparent);
+    color: var(--p-ink, #fff);
+  }
+
+  /* ==========================================================================
+     CLONED THEATRE OVERLAY (ni.siois.in 4-Act Stage Animations)
+     ========================================================================== */
+  .ni-theatre-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+  }
+
+  .ni-theatre-layer[hidden] {
+    display: none;
+  }
+
+  :global(.ni-clone-wrap) {
+    position: absolute;
+    z-index: 4;
+  }
+
+  :global(.ni-clone-sheet) {
+    border-top-color: transparent !important;
+    border-bottom-color: transparent !important;
+  }
+
+  :global(.ni-clone-sheet .g-cell) {
+    border-color: transparent !important;
+  }
+
+  /* Background Art Sweep (index-background-show / hide) */
+  :global(.ni-clone-bg) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    animation: niBgShow 0.7s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  :global(.ni-clone-bg.is-hiding) {
+    animation: niBgHide 0.55s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  :global(.ni-clone-bg img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.24;
+  }
+
+  @keyframes niBgShow {
+    from { opacity: 0; transform: translateX(-28px) scale(1.03); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  @keyframes niBgHide {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(28px); }
+  }
+
+  /* Vivid Vertical Popup with Black Shutter Wipe (ni.siois.in exact .popup-* + .index-popup-cover) */
+  :global(.ni-vpopup) {
+    position: absolute;
+    z-index: 12;
+    width: 92px;
+    min-height: 265px;
+    padding: 1.25rem 0.75rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow-modal);
+    transform-origin: 0 0;
+    animation: niPopupShow 0.42s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  :global(.ni-vpopup.is-hiding) {
+    transform-origin: 0 100%;
+    animation: niPopupHide 0.38s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  :global(.ni-vpopup-shutter) {
+    position: absolute;
+    inset: 0;
+    background: #0b080f;
+    transform-origin: 0 100%;
+    animation: niPopupHide 0.42s cubic-bezier(0.23, 1, 0.32, 1) 0.34s forwards;
+    pointer-events: none;
+  }
+
+  @keyframes niPopupShow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+
+  @keyframes niPopupHide {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0); }
+  }
+
+  :global(.ni-vpopup-inner) {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 0.55rem;
+    align-items: flex-start;
+  }
+
+  :global(.ni-vpopup-col) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  :global(.ni-vpopup-work) {
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  :global(.ni-vpopup-chap) {
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    opacity: 0.92;
+  }
+
+  :global(.ni-vpopup-speaker) {
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    opacity: 0.85;
+    align-self: flex-end;
+  }
+
+  :global(.ni-dismiss-cover) {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    cursor: pointer;
+  }
+
+  /* Left-Side Blog Reading Folio (Fills left stage harmoniously with real blog posts) */
+  :global(.ni-blog-folio) {
+    position: absolute;
+    left: clamp(24px, 5.5vw, 96px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 14;
+    width: min(580px, 50vw);
+    background: color-mix(in srgb, var(--bg-surface) 93%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid var(--folio-accent, var(--hitagi-purple));
+    border-left: 5px solid var(--folio-accent, var(--hitagi-purple));
+    box-shadow: var(--shadow-modal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: folioSlideIn 0.52s cubic-bezier(0.23, 1, 0.32, 1) 0.16s both;
+  }
+
+  :global(.ni-blog-folio.is-hiding) {
+    animation: folioSlideOut 0.38s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  :global(.ni-blog-folio.is-night-folio) {
+    background: rgba(16, 11, 28, 0.9);
+    color: #efeaf5;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-head) {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-foot) {
+    border-top-color: rgba(255, 255, 255, 0.16);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-card) {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-card:hover) {
+    background: rgba(212, 168, 0, 0.14);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-post-title) {
+    color: #fff8dc;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-post-quote),
+  :global(.ni-blog-folio.is-night-folio .ni-folio-meta),
+  :global(.ni-blog-folio.is-night-folio .ni-folio-kicker),
+  :global(.ni-blog-folio.is-night-folio .ni-folio-arrow) {
+    color: rgba(239, 234, 245, 0.78);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-close) {
+    color: rgba(239, 234, 245, 0.84);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-close:hover) {
+    color: #fff8dc;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-back) {
+    color: #efeaf5;
+    border-color: rgba(255, 248, 220, 0.38);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-back:hover) {
+    border-color: #f0c832;
+    color: #fff8dc;
+    background: rgba(240, 200, 50, 0.16);
+  }
+
+  @keyframes folioSlideIn {
+    from {
+      opacity: 0;
+      transform: translate(-32px, -50%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
+  @keyframes folioSlideOut {
+    from {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+    to {
+      opacity: 0;
+      transform: translate(-24px, -50%);
+    }
+  }
+
+  :global(.ni-folio-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.2rem 0.9rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  :global(.ni-folio-head-left) {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+
+  :global(.ni-folio-seal) {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--folio-accent, var(--hitagi-purple));
+    color: var(--folio-ink, #fff);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  :global(.ni-folio-kicker) {
+    font-family: var(--font-serif);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 0.18rem;
+  }
+
+  :global(.ni-folio-title) {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+  }
+
+  :global(.ni-folio-close) {
+    width: 30px;
+    height: 30px;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  :global(.ni-folio-close:hover) {
+    color: var(--folio-accent, var(--shaft-crimson));
+  }
+
+  :global(.ni-folio-list) {
+    padding: 0.9rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+
+  :global(.ni-folio-card) {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.65rem 0.75rem;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s, transform 0.22s var(--ease-shaft), background-color 0.2s;
+  }
+
+  :global(.ni-folio-card:hover) {
+    border-color: var(--folio-accent, var(--hitagi-purple));
+    transform: translateX(4px);
+    background: color-mix(in srgb, var(--folio-accent, var(--hitagi-purple)) 10%, var(--bg-surface));
+  }
+
+  :global(.ni-folio-thumb) {
+    width: 92px;
+    height: 62px;
+    object-fit: cover;
+    border: 1px solid var(--border-hairline);
+  }
+
+  :global(.ni-folio-card-body) {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  :global(.ni-folio-meta) {
+    display: flex;
+    gap: 0.38rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  :global(.ni-folio-ep) {
+    font-family: var(--font-serif);
+    color: var(--folio-accent, var(--shaft-crimson));
+    font-weight: 700;
+  }
+
+  :global(.ni-folio-post-title) {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.ni-folio-post-quote) {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(.ni-folio-arrow) {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  :global(.ni-folio-card:hover .ni-folio-arrow) {
+    color: var(--folio-accent, var(--shaft-crimson));
+    transform: translateX(3px);
+  }
+
+  :global(.ni-folio-foot) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.72rem 1.2rem;
+    border-top: 1px dashed var(--border-hairline);
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+  }
+
+  :global(.ni-folio-more) {
+    color: var(--folio-accent, var(--hitagi-purple));
+    font-weight: 700;
+  }
+
+  :global(.ni-folio-more:hover) {
+    text-decoration: underline;
+  }
+
+  :global(.ni-folio-back) {
+    padding: 0.26rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+
+  :global(.ni-folio-back:hover) {
+    border-color: var(--folio-accent, var(--shaft-crimson));
+    color: var(--folio-accent, var(--shaft-crimson));
+  }
+
+  @media (max-width: 960px) {
+    .ni-stage.is-theatre-act3 :global(.ni-clone-wrap) {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    :global(.ni-blog-folio) {
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+      max-height: 82%;
+      overflow-y: auto;
+    }
+    :global(.ni-vpopup) {
+      display: none;
+    }
+    :global(.ni-folio-card) {
+      grid-template-columns: 72px minmax(0, 1fr);
+    }
+    :global(.ni-folio-thumb) {
+      width: 72px;
+      height: 52px;
+    }
+    :global(.ni-folio-arrow) {
+      display: none;
+    }
+  }
+
+  /* Katana Slash Beam */
+  :global(.ni-katana-slash) {
+    position: absolute;
+    left: -10%;
+    top: 50%;
+    width: 120%;
+    height: 3px;
+    z-index: 15;
+    background: linear-gradient(90deg, transparent, #00e676, #fff, transparent);
+    animation: katanaFlash 0.45s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    pointer-events: none;
+  }
+
+  @keyframes katanaFlash {
+    0% { transform: scaleX(0); opacity: 1; }
+    50% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+
+  /* Saikyo Falling Giant 『偽物』 */
+  :global(.ni-saikyo-buttai) {
+    position: absolute;
+    z-index: 16;
+    font-size: clamp(3.4rem, 7vw, 5.5rem);
+    font-weight: 700;
+    color: #e61c24;
+    letter-spacing: 0.12em;
+    pointer-events: none;
+    text-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Bishonen Midnight Sky with 48 Glowing Kanji Stars */
+  :global(.ni-bishonen-night) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, #090614 0%, #1b1133 70%, rgba(27, 17, 51, 0.88) 100%);
+    opacity: 0;
+    transition: opacity 0.55s ease;
+    pointer-events: none;
+  }
+
+  :global(.ni-bishonen-night.show) {
+    opacity: 1;
+  }
+
+  :global(.ni-bishonen-star) {
+    position: absolute;
+    font-family: var(--font-serif);
+    color: rgba(255, 248, 220, 0.45);
+    animation: starTwinkle 2.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes starTwinkle {
+    0% { opacity: 0.08; transform: translateY(6px); }
+    100% { opacity: 0.32; transform: translateY(-8px); }
+  }
+
+  /* Bottom Centered Emblem */
+  .ni-stage-emblem {
+    position: relative;
+    z-index: 5;
+    margin-top: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.36rem;
+    transition: opacity 0.28s ease;
+  }
+
+  .ni-stage.is-theatre-active .ni-stage-emblem {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .emblem-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.26rem 0.95rem;
+    border-top: 2px solid var(--ink-primary);
+    border-bottom: 2px solid var(--ink-primary);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1.06rem;
+    letter-spacing: 0.24em;
+    color: var(--ink-primary);
+  }
+
+  .emblem-sep { color: var(--shaft-crimson); }
+
+  .emblem-sub {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    color: var(--ink-muted);
+  }
+
+  .hero-scroll-cue {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    font-size: 1rem;
+  }
+
+  .hero-scroll-cue:hover { color: var(--shaft-crimson); }
+
+  .cue-arrow {
+    display: inline-block;
+    animation: cueBounce 2s ease-in-out infinite;
+  }
+
+  @keyframes cueBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+
+  /* ==========================================================================
+     BLOG LAYOUT: 2-Column Articles + Pagination + Unified Right Sidebar
+     ========================================================================== */
+  .blog-layout {
+    padding-top: 2.8rem;
+    scroll-margin-top: calc(var(--nav-height) + 0.8rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .blog-main { min-width: 0; }
+
+  .volume-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .vol-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.42rem 0.8rem;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    transition: all 0.2s var(--ease-shaft);
+  }
+
+  .vol-tab:hover { border-color: var(--hitagi-purple); color: var(--ink-primary); }
+  .vol-tab.active { background: var(--ink-primary); border-color: var(--ink-primary); color: var(--bg-paper); }
+
+  .vol-kanji {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    font-size: 0.7rem;
+    border: 1px solid currentColor;
+  }
+
+  .vol-count { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.7; }
+
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.3rem;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    transition: transform 0.26s var(--ease-shaft), border-color 0.22s, box-shadow 0.26s;
+  }
+
+  .post-card.is-hidden-page { display: none; }
+  .post-card:hover { transform: translateY(-4px); border-color: var(--hitagi-purple); box-shadow: var(--shadow-slip); }
+
+  .post-card-cover-link {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #2d1d34;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .post-card-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s var(--ease-shaft);
+  }
+
+  .post-card:hover .post-card-cover { transform: scale(1.05); }
+
+  .post-card-ep,
+  .post-card-cat {
+    position: absolute;
+    top: 0.58rem;
+    padding: 0.14rem 0.48rem;
+    font-family: var(--font-serif);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    background: rgba(17, 13, 22, 0.82);
+    color: #f6f2ea;
+  }
+
+  .post-card-ep { left: 0.58rem; }
+  .post-card-cat { right: 0.58rem; background: color-mix(in srgb, var(--hitagi-purple) 88%, #000); }
+
+  .post-card-body {
+    padding: 1.05rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.55rem;
+  }
+
+  .post-card-meta { display: flex; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); }
+  .post-card-title { margin: 0; font-family: var(--font-serif); font-size: 1.06rem; line-height: 1.45; }
+  .post-card-title a:hover { color: var(--hitagi-purple); }
+
+  .post-card-frag {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-card-footer {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .post-card-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .mini-tag { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted); }
+  .mini-tag:hover { color: var(--shaft-crimson); }
+  .read-more-link { font-family: var(--font-serif); font-size: 0.82rem; color: var(--hitagi-purple); white-space: nowrap; }
+
+  .pagination-bar {
+    margin-top: 2.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  :global(.pg-btn) {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-primary);
+    transition: all 0.18s;
+  }
+
+  :global(.pg-btn.pg-nav) { font-family: var(--font-serif); letter-spacing: 0.06em; }
+  :global(.pg-btn:hover:not([disabled])) { border-color: var(--hitagi-purple); color: var(--hitagi-purple); background: var(--hitagi-purple-soft); }
+  :global(.pg-btn.active) { background: var(--hitagi-purple); border-color: var(--hitagi-purple); color: #fff; }
+  :global(.pg-btn[disabled]) { opacity: 0.38; cursor: not-allowed; }
+  :global(.pg-ellipsis) { padding: 0 0.25rem; color: var(--ink-muted); font-family: var(--font-mono); }
+
+  /* Responsive Genkō Yōshi Width Scaling */
+  @media (max-width: 1360px) {
+    .genko-sheet { --cell: 27px; --col-gap: 7px; }
+  }
+
+  @media (max-width: 1120px) {
+    .genko-sheet { --cell: 23px; --col-gap: 5px; }
+    .genko-col-margin { display: none; }
+  }
+
+  @media (max-width: 1024px) {
+    .blog-layout { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 760px) {
+    .genko-wrapper::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      background: linear-gradient(to right, var(--bg-paper), transparent);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .genko-sheet {
+      --cell: 21px;
+      --col-gap: 3px;
+      max-width: 100%;
+      overflow-x: auto;
+      justify-content: flex-start;
+    }
+    .editorial-grid { grid-template-columns: 1fr; }
+  }
+</style>

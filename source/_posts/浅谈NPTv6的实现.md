@@ -1,9 +1,20 @@
 ---
 title: 浅谈NPTv6的实现
-keywords: [NPTv6,SNAT,DNAT,NAT,计算机网络]
-date: 2025-06-08 15:31:27
-tags: [NPTv6,SNAT,DNAT,NAT,计算机网络]
+keywords:
+  - NPTv6
+  - SNAT
+  - DNAT
+  - NAT
+  - 计算机网络
+tags:
+  - NPTv6
+  - SNAT
+  - DNAT
+  - NAT
+  - 计算机网络
 categories: 计算机网络
+abbrlink: 527187d3
+date: 2025-06-08 15:31:27
 cover:
 description:
 ---

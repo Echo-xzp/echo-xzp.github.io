@@ -1,0 +1,1009 @@
+---
+import { SITE, getVolumeMeta } from '../data/site';
+import { getAllPosts, formatDate, tagUrl } from '../utils/posts';
+
+const posts = await getAllPosts();
+const totalWords = posts.reduce((acc, p) => acc + p.wordCount, 0);
+
+const catCounts = new Map<string, number>();
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+  catCounts.set(p.primaryCategory, (catCounts.get(p.primaryCategory) || 0) + 1);
+  for (const t of p.tags) {
+    tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+  }
+}
+
+const orderedCats = ['Java', 'Linux', '计算机网络', '前端', '杂项'].filter((c) => catCounts.has(c));
+for (const c of catCounts.keys()) {
+  if (!orderedCats.includes(c)) orderedCats.push(c);
+}
+
+const topTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 18);
+
+const recentPosts = posts.slice(0, 5);
+const defaultRandomPost = posts[Math.min(6, posts.length - 1)] ?? posts[0];
+
+const widgetPosts = posts.map((p) => ({
+  title: p.title,
+  url: p.url,
+  fragment: p.fragment,
+  episodeNo: p.episodeNo,
+  category: p.primaryCategory,
+  date: formatDate(p.date),
+}));
+const activeMonths = Array.from(new Set(widgetPosts.map((p) => p.date.slice(0, 7)))).sort().reverse();
+const sidebarWidgetData = {
+  posts: widgetPosts,
+  activeMonths,
+};
+---
+
+<aside class="blog-sidebar" aria-label="側邊欄">
+  <!-- Author Card -->
+  <section class="side-card author-card">
+    <div class="author-head">
+      <img src="/img/avatar.jpg" alt={SITE.author} class="author-avatar" />
+      <div class="author-meta">
+        <div class="author-name-row">
+          <span class="author-name">{SITE.author}</span>
+          <span class="hanko-seal" style="font-size:0.72rem;" aria-hidden="true">蕩</span>
+        </div>
+        <p class="author-quote">{SITE.announcement}</p>
+      </div>
+    </div>
+
+    <div class="author-stats">
+      <a href="/archives/" class="astat">
+        <span class="astat-num">{posts.length}</span>
+        <span class="astat-label">篇目</span>
+      </a>
+      <a href="/categories/" class="astat">
+        <span class="astat-num">{orderedCats.length}</span>
+        <span class="astat-label">卷目</span>
+      </a>
+      <a href="/tags/" class="astat">
+        <span class="astat-num">{tagCounts.size}</span>
+        <span class="astat-label">標籤</span>
+      </a>
+    </div>
+
+    <div class="author-links">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="follow-btn">
+        Follow Me · GitHub
+      </a>
+      <div class="author-sub-links">
+        <a href={`mailto:${SITE.email}`} title="Email">Email</a>
+        <span>·</span>
+        <a
+          href={`tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=${SITE.qq}&website=www.oicqzone.com`}
+          title="QQ"
+        >
+          QQ
+        </a>
+        <span>·</span>
+        <a href="/atom.xml" title="Atom RSS">RSS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Monogatari Interactive Calendar (物語月曆) -->
+  <section class="side-card calendar-card" aria-label="物語月曆">
+    <div class="side-head">
+      <span>物語月曆</span>
+      <div class="cal-quick">
+        <button type="button" class="cal-quick-btn" id="cal-btn-latest" title="跳至最近發文月份">
+          最近發文
+        </button>
+        <button type="button" class="cal-quick-btn" id="cal-btn-today" title="回到本月">
+          今日
+        </button>
+      </div>
+    </div>
+
+    <div class="cal-toolbar">
+      <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="上個月">‹</button>
+      <div class="cal-month-label" id="cal-month-label">--</div>
+      <button type="button" class="cal-nav-btn" id="cal-next" aria-label="下個月">›</button>
+    </div>
+
+    <div class="cal-weekdays" aria-hidden="true">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-detail" id="cal-detail" hidden></div>
+  </section>
+
+  <!-- Recent Posts -->
+  <section class="side-card">
+    <div class="side-head">
+      <span>最新物語</span>
+      <a href="/archives/" class="side-more">全部 →</a>
+    </div>
+    <ul class="recent-list">
+      {
+        recentPosts.map((p) => (
+          <li>
+            <a href={p.url} class="recent-item">
+              <img src={p.cover} alt={p.title} loading="lazy" class="recent-thumb" />
+              <div class="recent-info">
+                <span class="recent-title">{p.title}</span>
+                <span class="recent-date">{formatDate(p.date)}</span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Random Fragment (隨機斷章・一期一會) -->
+  {
+    defaultRandomPost && (
+      <section class="side-card random-card" aria-label="隨機斷章">
+        <div class="side-head">
+          <span>隨機斷章</span>
+          <button type="button" class="side-more random-shuffle-btn" id="btn-random-frag">
+            換一篇 ↻
+          </button>
+        </div>
+        <a href={defaultRandomPost.url} class="random-body" id="random-frag-link">
+          <p class="random-quote" id="random-frag-quote">
+            「{defaultRandomPost.fragment}」
+          </p>
+          <div class="random-meta" id="random-frag-meta">
+            <span>{defaultRandomPost.episodeNo}</span>
+            <span>·</span>
+            <span>{defaultRandomPost.primaryCategory}</span>
+            <span>·</span>
+            <span>{formatDate(defaultRandomPost.date)}</span>
+          </div>
+          <div class="random-title-row">
+            <span class="random-title" id="random-frag-title">{defaultRandomPost.title}</span>
+            <span class="random-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </section>
+    )
+  }
+
+  <!-- Categories / Volumes -->
+  <section class="side-card">
+    <div class="side-head">
+      <span>物語卷目</span>
+      <a href="/categories/" class="side-more">書架 →</a>
+    </div>
+    <ul class="cat-list">
+      {
+        orderedCats.map((cat) => {
+          const meta = getVolumeMeta(cat);
+          return (
+            <li>
+              <a href={`/categories/#vol-${encodeURIComponent(cat)}`} class="cat-row">
+                <span class="cat-row-left">
+                  <span class="cat-mini-seal" style={`border-color:${meta.accent};color:${meta.accent};`}>
+                    {meta.kanji}
+                  </span>
+                  <span>{cat}</span>
+                </span>
+                <span class="cat-row-num">{catCounts.get(cat)}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <!-- Tags Cloud -->
+  <section class="side-card">
+    <div class="side-head">
+      <span>關鍵索引</span>
+      <a href="/tags/" class="side-more">全部 →</a>
+    </div>
+    <div class="side-tags">
+      {
+        topTags.map(([tag]) => (
+          <a href={tagUrl(tag)} class="side-tag">
+            #{tag}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Site Colophon Stats -->
+  <section class="side-card webinfo-card">
+    <div class="side-head">
+      <span>站點記錄</span>
+    </div>
+    <div class="webinfo-row">
+      <span>累計字數</span>
+      <span class="webinfo-val">{(totalWords / 10000).toFixed(1)} 萬字</span>
+    </div>
+    <div class="webinfo-row">
+      <span>已運行</span>
+      <span class="webinfo-val"><span data-runtime-days>--</span> 天</span>
+    </div>
+    <div class="webinfo-row">
+      <span>建站於</span>
+      <span class="webinfo-val">{SITE.publishDate}</span>
+    </div>
+  </section>
+</aside>
+
+<script id="sidebar-widget-data" type="application/json" set:html={JSON.stringify(sidebarWidgetData)} />
+
+<script>
+  interface WidgetPost {
+    title: string;
+    url: string;
+    fragment: string;
+    episodeNo: string;
+    category: string;
+    date: string;
+  }
+
+  interface SidebarWidgetPayload {
+    posts: WidgetPost[];
+    activeMonths: string[];
+  }
+
+  function cleanupStickySidebar() {
+    const cleanup = (window as any).__hitagiSidebarCleanup;
+    if (typeof cleanup === 'function') {
+      cleanup();
+      (window as any).__hitagiSidebarCleanup = null;
+    }
+  }
+
+  function escHtml(str: string): string {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function initBlogSidebar() {
+    cleanupStickySidebar();
+    const sidebar = document.querySelector<HTMLElement>('.blog-sidebar');
+    if (!sidebar) return;
+
+    // 1. A1 Sticky Bottom calculation
+    const updateStickyTop = () => {
+      if (window.innerWidth <= 1024) {
+        sidebar.style.removeProperty('--sidebar-sticky-top');
+        return;
+      }
+      const navH = 60;
+      const topGap = 20;
+      const bottomGap = 24;
+      const vh = window.innerHeight;
+      const sh = sidebar.offsetHeight;
+      const stickyTop =
+        sh + navH + topGap + bottomGap <= vh
+          ? navH + topGap
+          : Math.round(vh - sh - bottomGap);
+      sidebar.style.setProperty('--sidebar-sticky-top', `${stickyTop}px`);
+    };
+
+    updateStickyTop();
+    window.addEventListener('resize', updateStickyTop, { passive: true });
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateStickyTop);
+      ro.observe(sidebar);
+    }
+
+    (window as any).__hitagiSidebarCleanup = () => {
+      window.removeEventListener('resize', updateStickyTop);
+      ro?.disconnect();
+    };
+
+    // 2. Parse shared static widget data
+    const dataEl = document.getElementById('sidebar-widget-data');
+    if (!dataEl) return;
+    let payload: SidebarWidgetPayload;
+    try {
+      payload = JSON.parse(dataEl.textContent || '{"posts":[],"activeMonths":[]}');
+    } catch {
+      return;
+    }
+    const posts = payload.posts || [];
+    const activeMonths = payload.activeMonths || [];
+
+    // 3. Monogatari Interactive Calendar (物語月曆)
+    const calGrid = document.getElementById('cal-grid');
+    const calLabel = document.getElementById('cal-month-label');
+    const calDetail = document.getElementById('cal-detail');
+    const btnPrev = document.getElementById('cal-prev');
+    const btnNext = document.getElementById('cal-next');
+    const btnToday = document.getElementById('cal-btn-today');
+    const btnLatest = document.getElementById('cal-btn-latest');
+
+    if (calGrid && calLabel && calDetail) {
+      const postsByDate = new Map<string, WidgetPost[]>();
+      for (const p of posts) {
+        const list = postsByDate.get(p.date) || [];
+        list.push(p);
+        postsByDate.set(p.date, list);
+      }
+
+      const now = new Date();
+      const todayY = now.getFullYear();
+      const todayM = now.getMonth() + 1;
+      const todayD = now.getDate();
+      const pad2 = (n: number) => String(n).padStart(2, '0');
+      const todayKey = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
+
+      let viewY = todayY;
+      let viewM = todayM;
+      let selectedDate = '';
+      let activeMonthCursor = 0;
+
+      const renderDetail = (dateKey: string) => {
+        const items = dateKey ? postsByDate.get(dateKey) || [] : [];
+        if (items.length > 0) {
+          calDetail.hidden = false;
+          calDetail.innerHTML = `
+            <div class="cal-detail-date">${dateKey} · 刊載 ${items.length} 篇</div>
+            <div class="cal-detail-list">
+              ${items
+                .map(
+                  (p) =>
+                    `<a href="${p.url}" class="cal-detail-link"><span class="cal-detail-title">${escHtml(p.title)}</span><span aria-hidden="true">→</span></a>`
+                )
+                .join('')}
+            </div>
+          `;
+          return;
+        }
+        calDetail.hidden = true;
+        calDetail.innerHTML = '';
+      };
+
+      const renderCalendar = () => {
+        calLabel.textContent = `${viewY} 年 ${pad2(viewM)} 月`;
+        const firstDow = new Date(viewY, viewM - 1, 1).getDay();
+        const daysInMonth = new Date(viewY, viewM, 0).getDate();
+
+        const cells: string[] = [];
+        for (let i = 0; i < firstDow; i++) {
+          cells.push('<span class="cal-cell cal-empty" aria-hidden="true"></span>');
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${viewY}-${pad2(viewM)}-${pad2(d)}`;
+          const dayPosts = postsByDate.get(key);
+          const isToday = key === todayKey;
+          const isSelected = key === selectedDate;
+          if (dayPosts && dayPosts.length > 0) {
+            cells.push(
+              `<button type="button" class="cal-cell cal-day has-post${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}" data-date="${key}" title="${key} (${dayPosts.length} 篇)"><span>${d}</span><i class="cal-dot" aria-hidden="true"></i></button>`
+            );
+          } else {
+            cells.push(
+              `<span class="cal-cell cal-day${isToday ? ' is-today' : ''}">${d}</span>`
+            );
+          }
+        }
+        calGrid.innerHTML = cells.join('');
+
+        calGrid.querySelectorAll<HTMLButtonElement>('.cal-day.has-post').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dk = btn.dataset.date || '';
+            selectedDate = selectedDate === dk ? '' : dk;
+            renderCalendar();
+          });
+        });
+
+        renderDetail(selectedDate);
+      };
+
+      const jumpToMonth = (ym: string, autoSelectFirst = false) => {
+        const [yStr, mStr] = ym.split('-');
+        const y = Number(yStr);
+        const m = Number(mStr);
+        if (!y || !m) return;
+        viewY = y;
+        viewM = m;
+        if (autoSelectFirst) {
+          const firstInMonth = posts.find((p) => p.date.startsWith(`${ym}-`));
+          selectedDate = firstInMonth ? firstInMonth.date : '';
+        } else {
+          selectedDate = '';
+        }
+        renderCalendar();
+      };
+
+      btnPrev?.addEventListener('click', () => {
+        viewM -= 1;
+        if (viewM < 1) {
+          viewM = 12;
+          viewY -= 1;
+        }
+        selectedDate = '';
+        renderCalendar();
+      });
+
+      btnNext?.addEventListener('click', () => {
+        viewM += 1;
+        if (viewM > 12) {
+          viewM = 1;
+          viewY += 1;
+        }
+        selectedDate = '';
+        renderCalendar();
+      });
+
+      btnToday?.addEventListener('click', () => {
+        viewY = todayY;
+        viewM = todayM;
+        selectedDate = postsByDate.has(todayKey) ? todayKey : '';
+        renderCalendar();
+      });
+
+      btnLatest?.addEventListener('click', () => {
+        if (activeMonths.length === 0) return;
+        const curYm = `${viewY}-${pad2(viewM)}`;
+        if (activeMonths[activeMonthCursor] === curYm) {
+          activeMonthCursor = (activeMonthCursor + 1) % activeMonths.length;
+        } else {
+          activeMonthCursor = 0;
+        }
+        jumpToMonth(activeMonths[activeMonthCursor], false);
+      });
+
+      renderCalendar();
+    }
+
+    // 4. Random Fragment Widget (隨機斷章)
+    const btnRandom = document.getElementById('btn-random-frag');
+    const randLink = document.getElementById('random-frag-link') as HTMLAnchorElement | null;
+    const randQuote = document.getElementById('random-frag-quote');
+    const randMeta = document.getElementById('random-frag-meta');
+    const randTitle = document.getElementById('random-frag-title');
+
+    if (btnRandom && randLink && randQuote && randMeta && randTitle && posts.length > 0) {
+      let currentUrl = randLink.getAttribute('href') || '';
+      const pickRandom = () => {
+        let candidate = posts[Math.floor(Math.random() * posts.length)];
+        if (posts.length > 1) {
+          let guard = 0;
+          while (candidate.url === currentUrl && guard < 8) {
+            candidate = posts[Math.floor(Math.random() * posts.length)];
+            guard++;
+          }
+        }
+        currentUrl = candidate.url;
+        randLink.href = candidate.url;
+        randQuote.textContent = `「${candidate.fragment}」`;
+        randMeta.innerHTML = `<span>${escHtml(candidate.episodeNo)}</span><span>·</span><span>${escHtml(candidate.category)}</span><span>·</span><span>${escHtml(candidate.date)}</span>`;
+        randTitle.textContent = candidate.title;
+      };
+      btnRandom.addEventListener('click', pickRandom);
+    }
+  }
+
+  document.addEventListener('astro:before-swap', cleanupStickySidebar);
+  document.addEventListener('astro:page-load', initBlogSidebar);
+</script>
+
+<style>
+  .blog-sidebar {
+    position: sticky;
+    top: var(--sidebar-sticky-top, calc(var(--nav-height) + 1.2rem));
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .side-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    padding: 1.15rem 1.2rem;
+  }
+
+  .side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .side-more {
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .side-more:hover {
+    color: var(--shaft-crimson);
+  }
+
+  /* Author Card */
+  .author-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .author-avatar {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border: 1.5px solid var(--hitagi-purple);
+    flex-shrink: 0;
+  }
+
+  .author-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .author-name {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.12rem;
+  }
+
+  .author-quote {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .author-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px dashed var(--border-hairline);
+    border-bottom: 1px dashed var(--border-hairline);
+    padding: 0.7rem 0;
+    margin-bottom: 0.95rem;
+  }
+
+  .astat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    transition: color 0.18s;
+  }
+
+  .astat:hover .astat-num {
+    color: var(--shaft-crimson);
+  }
+
+  .astat-num {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--hitagi-purple);
+  }
+
+  .astat-label {
+    font-family: var(--font-serif);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .follow-btn {
+    display: block;
+    text-align: center;
+    padding: 0.5rem 0.9rem;
+    background: var(--hitagi-purple);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    transition: background-color 0.2s;
+  }
+
+  .follow-btn:hover {
+    background: var(--shaft-crimson);
+  }
+
+  .author-sub-links {
+    margin-top: 0.65rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .author-sub-links a:hover {
+    color: var(--hitagi-purple);
+  }
+
+  /* Recent Posts */
+  .recent-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .recent-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .recent-thumb {
+    width: 56px;
+    height: 38px;
+    object-fit: cover;
+    border: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .recent-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .recent-title {
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    line-height: 1.38;
+    color: var(--ink-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.18s;
+  }
+
+  .recent-item:hover .recent-title {
+    color: var(--hitagi-purple);
+  }
+
+  .recent-date {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  /* Category List */
+  .cat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .cat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.38rem 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    transition: background-color 0.16s, color 0.16s, padding-left 0.2s var(--ease-shaft);
+  }
+
+  .cat-row:hover {
+    background: var(--hitagi-purple-soft);
+    color: var(--hitagi-purple);
+    padding-left: 0.7rem;
+  }
+
+  .cat-row-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cat-mini-seal {
+    width: 20px;
+    height: 20px;
+    border: 1px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+
+  .cat-row-num {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  /* Tags */
+  .side-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .side-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.16rem 0.48rem;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    transition: all 0.18s;
+  }
+
+  .side-tag:hover {
+    border-color: var(--shaft-crimson);
+    color: var(--shaft-crimson);
+    background: var(--shaft-crimson-soft);
+  }
+
+  /* Calendar Widget (物語月曆) */
+  .cal-quick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .cal-quick-btn {
+    font-family: var(--font-serif);
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--ink-muted);
+    padding: 0.1rem 0.36rem;
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.16s, color 0.16s, background-color 0.16s;
+  }
+
+  .cal-quick-btn:hover {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+    background: var(--hitagi-purple-soft);
+  }
+
+  .cal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+  }
+
+  .cal-month-label {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-primary);
+  }
+
+  .cal-nav-btn {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+    line-height: 1;
+    transition: border-color 0.16s, color 0.16s;
+  }
+
+  .cal-nav-btn:hover {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    padding-bottom: 0.35rem;
+    border-bottom: 1px dashed var(--border-hairline);
+    margin-bottom: 0.35rem;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  :global(.cal-cell) {
+    height: 28px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    border: 1px solid transparent;
+  }
+
+  :global(.cal-day.is-today) {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+    font-weight: 700;
+  }
+
+  :global(.cal-day.has-post) {
+    color: var(--ink-primary);
+    font-weight: 700;
+    background: var(--bg-paper);
+    border-color: var(--border-hairline);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  :global(.cal-day.has-post:hover) {
+    border-color: var(--shaft-crimson);
+    color: var(--shaft-crimson);
+  }
+
+  :global(.cal-day.has-post.is-selected) {
+    background: var(--shaft-crimson);
+    border-color: var(--shaft-crimson);
+    color: #fff;
+  }
+
+  :global(.cal-dot) {
+    position: absolute;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--shaft-crimson);
+  }
+
+  :global(.cal-day.has-post.is-selected .cal-dot) {
+    background: #fff;
+  }
+
+  .cal-detail {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--border-hairline);
+  }
+
+  .cal-detail[hidden] {
+    display: none;
+  }
+
+  :global(.cal-detail-date) {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--shaft-crimson);
+    margin-bottom: 0.35rem;
+  }
+
+  :global(.cal-detail-list) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  :global(.cal-detail-link) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    color: var(--ink-primary);
+    padding: 0.28rem 0.42rem;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.16s, color 0.16s;
+  }
+
+  :global(.cal-detail-link:hover) {
+    border-color: var(--hitagi-purple);
+    color: var(--hitagi-purple);
+  }
+
+  :global(.cal-detail-title) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Random Fragment Widget (隨機斷章) */
+  .random-shuffle-btn {
+    padding: 0.08rem 0.35rem;
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.16s, color 0.16s;
+  }
+
+  .random-shuffle-btn:hover {
+    border-color: var(--shaft-crimson);
+    color: var(--shaft-crimson);
+  }
+
+  .random-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .random-quote {
+    margin: 0;
+    padding-left: 0.7rem;
+    border-left: 2.5px solid var(--shaft-crimson);
+    font-family: var(--font-serif);
+    font-size: 0.83rem;
+    line-height: 1.65;
+    color: var(--ink-primary);
+  }
+
+  .random-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  .random-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.45rem;
+    border-top: 1px dashed var(--border-hairline);
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--hitagi-purple);
+  }
+
+  .random-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .random-body:hover .random-title-row {
+    color: var(--shaft-crimson);
+  }
+
+  /* Webinfo */
+  .webinfo-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    padding: 0.28rem 0;
+  }
+
+  .webinfo-val {
+    font-family: var(--font-mono);
+    color: var(--ink-primary);
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 1024px) {
+    .blog-sidebar {
+      position: static;
+      top: auto;
+      gap: 1rem;
+    }
+  }
+</style>

@@ -4,9 +4,11 @@ db.json
 *.log
 node_modules/
 public/
+dist/
+.astro/
 .deploy*/
-_multiconfig.yml
-.obsidian/
-.vscode/
-.idea/
-*.sublime-project
+themes/monogatari-astro/.astro/
+themes/monogatari-astro/.synced-public/
+themes/monogatari-astro/dist/
+.env
+.env.*

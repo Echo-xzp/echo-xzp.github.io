@@ -1,9 +1,18 @@
 ---
 title: 浅谈Redis的HyperLogLog
-keywords: [Redis, UV统计, HyperLogLog, 伯努利试验]
-date: 2024-10-20 18:57:06
-tags: [Redis, UV统计, HyperLogLog, 伯努利试验]
+keywords:
+  - Redis
+  - UV统计
+  - HyperLogLog
+  - 伯努利试验
+tags:
+  - Redis
+  - UV统计
+  - HyperLogLog
+  - 伯努利试验
 categories: 杂项
+abbrlink: 397032af
+date: 2024-10-20 18:57:06
 ---
 
 # 前言

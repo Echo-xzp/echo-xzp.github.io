@@ -1,11 +1,30 @@
 ---
 title: 离线编译syslog踩坑记录
-keywords: [Linux,syslog,glib,pcre,离线编译,syslog-ng]
-date: 2024-09-02 21:21:57
-tags: [Linux,syslog,glib,pcre,离线编译,syslog-ng]
+keywords:
+  - Linux
+  - syslog
+  - glib
+  - pcre
+  - 离线编译
+  - syslog-ng
+tags:
+  - Linux
+  - syslog
+  - glib
+  - pcre
+  - 离线编译
+  - syslog-ng
 categories: Linux
+description: >-
+  博主需要改动`syslog-ng`的源码，并重新编译`syslog-ng`。但是编译环境存在各种受限。首先是是在内网环境中，不能在线安装相关依赖，再者就是编译环境的`Linux`发行版是定制的，虽然应该是基于`CentOS`改过来的，但是系统上做了啥处理，不说`yum`和`dnf`，最基本的`rpm`都没有，通过下载`rpm`包再安装到本地的方法都不能实现了。最后就是编译环境的那些基础C库都老的很，编译`syslog-ng`达不到最低版本要求，因此啥依赖都得自己下载源码编译过来。`pkg-config`
+  是一个用于管理和查询已安装库的工具，特别是在编译和链接阶段。它简化了编译和链接过程中的配置工作，确保编译器和链接器能够找到和使用正确的库及其依赖项。GLib是一个通用的跨平台
+  C 语言库，主要用于提供基础设施功能和通用编程工具。它是 GNOME 桌面环境和 GTK+ 库的基础，广泛用于各种 C
+  语言程序中。报错：configure: error: Glib headers inconsistent with current compiler
+  setting. You might be using 32 bit Glib with a 64 bit compiler, check
+  PKG_CONFIG_PATH
+abbrlink: a90f73e4
+date: 2024-09-02 21:21:57
 cover:
-description: "博主需要改动`syslog-ng`的源码，并重新编译`syslog-ng`。但是编译环境存在各种受限。首先是是在内网环境中，不能在线安装相关依赖，再者就是编译环境的`Linux`发行版是定制的，虽然应该是基于`CentOS`改过来的，但是系统上做了啥处理，不说`yum`和`dnf`，最基本的`rpm`都没有，通过下载`rpm`包再安装到本地的方法都不能实现了。最后就是编译环境的那些基础C库都老的很，编译`syslog-ng`达不到最低版本要求，因此啥依赖都得自己下载源码编译过来。`pkg-config` 是一个用于管理和查询已安装库的工具，特别是在编译和链接阶段。它简化了编译和链接过程中的配置工作，确保编译器和链接器能够找到和使用正确的库及其依赖项。GLib是一个通用的跨平台 C 语言库，主要用于提供基础设施功能和通用编程工具。它是 GNOME 桌面环境和 GTK+ 库的基础，广泛用于各种 C 语言程序中。报错：configure: error: Glib headers inconsistent with current compiler setting. You might be using 32 bit Glib with a 64 bit compiler, check PKG_CONFIG_PATH"
 ---
 
 # 问题描述

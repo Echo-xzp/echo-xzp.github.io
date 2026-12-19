@@ -1,11 +1,21 @@
 ---
 title: 关于DNS的学习记录 其二
-keywords: [DNS,LDNS,NS,DNS服务器]
-date: 2025-02-23 19:28:45
-tags: [DNS,LDNS,NS,DNS服务器,linux]
+keywords:
+  - DNS
+  - LDNS
+  - NS
+  - DNS服务器
+tags:
+  - DNS
+  - LDNS
+  - NS
+  - DNS服务器
+  - linux
 categories: 计算机网络
+abbrlink: af54b3ce
+date: 2025-02-23 19:28:45
 cover:
-description: 
+description:
 ---
 
 # 问题引入

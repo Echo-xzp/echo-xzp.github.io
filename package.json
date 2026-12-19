@@ -1,16 +1,23 @@
 {
   "name": "hexo-site",
-  "version": "0.0.0",
+  "version": "2.0.0",
   "private": true,
+  "workspaces": [
+    "themes/monogatari-astro"
+  ],
   "scripts": {
-    "build": "hexo clean && hexo generate",
-    "clean": "hexo clean",
+    "dev": "node tools/theme-runner.mjs dev",
+    "start": "node tools/theme-runner.mjs dev",
+    "server": "node tools/theme-runner.mjs dev",
+    "build": "node tools/theme-runner.mjs build",
+    "preview": "node tools/theme-runner.mjs preview",
+    "clean": "node tools/theme-runner.mjs clean",
     "deploy": "hexo deploy",
-    "server": "hexo server",
-    "preview": "hexo clean && hexo g && hexo s"
+    "build:monogatari": "BLOG_THEME=monogatari node tools/theme-runner.mjs build",
+    "build:butterfly": "BLOG_THEME=butterfly node tools/theme-runner.mjs build"
   },
   "hexo": {
-    "version": "8.1.1"
+    "version": "8.1.2"
   },
   "dependencies": {
     "hexo": "^8.1.2",

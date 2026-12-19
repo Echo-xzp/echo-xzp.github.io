@@ -1,9 +1,20 @@
 ---
 title: 关于Netfilter的五个钩子的思考
-keywords: [Linux,iptables,conntrack,netfilter,hooks]
-date: 2025-05-14 19:56:58
-tags: [Linux,iptables,conntrack,netfilter,hooks]
+keywords:
+  - Linux
+  - iptables
+  - conntrack
+  - netfilter
+  - hooks
+tags:
+  - Linux
+  - iptables
+  - conntrack
+  - netfilter
+  - hooks
 categories: Linux
+abbrlink: 9d8590da
+date: 2025-05-14 19:56:58
 cover:
 description:
 ---
