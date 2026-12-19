@@ -27,6 +27,11 @@
       avatar: https://weavatar.com/avatar/795ce413eb6c7485954b78283ffa3e00
       descr: 人有悲欢离合 月有阴晴圆缺
       siteshot: https://vercel.yaria.top/img/siteshot.png
+    - name: 渡劫博客
+      link: https://www.520691.xyz
+      avatar: https://www.520691.xyz/images/16456faa-fdea-4a15-9d01-88efd5863791.jpg
+      descr: 个人全栈开发者，cf生态爱好者
+      rss: https://www.520691.xyz/rss.xml
 - class_name: 網站
   class_desc: 值得推薦的網站
   link_list:
