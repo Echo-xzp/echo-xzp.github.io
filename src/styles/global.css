@@ -829,13 +829,22 @@ button {
   scroll-margin-top: calc(var(--nav-height) + 1.5rem);
 }
 
+.prose h1,
 .prose h2 {
-  font-size: 1.5rem;
   padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--border-hairline);
   position: relative;
 }
 
+.prose h1 {
+  font-size: 1.56rem;
+}
+
+.prose h2 {
+  font-size: 1.38rem;
+}
+
+.prose h1::before,
 .prose h2::before {
   content: '§ ';
   color: var(--shaft-crimson);

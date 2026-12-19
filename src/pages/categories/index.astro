@@ -173,7 +173,11 @@ const PREVIEW_LIMIT = 5;
           const name = el.dataset.vol;
           if (name) history.replaceState(null, '', `#vol-${encodeURIComponent(name)}`);
           window.setTimeout(() => {
-            el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            if (window.innerWidth <= 900) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
           }, 120);
         }
       }
@@ -186,12 +190,32 @@ const PREVIEW_LIMIT = 5;
         if (icon) icon.textContent = isDetail ? '×' : '＋';
         if (isDetail) {
           window.setTimeout(() => {
-            el.querySelector('.works-series-details')?.scrollIntoView({
-              behavior: 'smooth',
-              inline: 'center',
-              block: 'nearest',
-            });
-          }, 160);
+            const detailBox = el.querySelector<HTMLElement>('.works-series-details');
+            if (!detailBox) return;
+            if (window.innerWidth <= 900) {
+              detailBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              return;
+            }
+            const moreBtn = el.querySelector<HTMLElement>('.works-series-more-btn');
+            const shelfRect = shelf.getBoundingClientRect();
+            const detailRect = detailBox.getBoundingClientRect();
+            const moreRect = moreBtn ? moreBtn.getBoundingClientRect() : detailRect;
+            // Prefer keeping the toggle bar ("篇目詳細 ×") and the start (right edge) of the detail box visible
+            const rightOverflow = moreRect.right - (shelfRect.right - 20);
+            const leftOverflow = (shelfRect.left + 20) - detailRect.left;
+            if (rightOverflow > 0) {
+              shelf.scrollBy({ left: rightOverflow, behavior: 'smooth' });
+            } else if (leftOverflow > 0) {
+              const maxLeftShift = Math.max(0, (shelfRect.right - 20) - moreRect.right);
+              const shift = Math.min(leftOverflow, maxLeftShift);
+              if (shift > 0) {
+                shelf.scrollBy({ left: -shift, behavior: 'smooth' });
+              } else {
+                // Detail box + toggle bar wider than viewport: pin toggle bar near right edge so first article & close button stay reachable
+                shelf.scrollBy({ left: moreRect.right - (shelfRect.right - 24), behavior: 'smooth' });
+              }
+            }
+          }, 220);
         }
       }
 
@@ -263,7 +287,7 @@ const PREVIEW_LIMIT = 5;
     display: flex;
     flex-direction: row-reverse;
     align-items: stretch;
-    justify-content: safe center;
+    justify-content: flex-start;
     gap: 2.2rem;
     padding: 0.6rem 3rem 1.4rem;
     overflow-x: auto;
@@ -277,6 +301,15 @@ const PREVIEW_LIMIT = 5;
     height: 496px;
     flex-shrink: 0;
     position: relative;
+  }
+
+  /* Center shelf when un-overflowed; pin right edge & scroll leftward cleanly when expanded */
+  .works-series:first-child {
+    margin-right: auto;
+  }
+
+  .works-series:last-child {
+    margin-left: auto;
   }
 
   /* 1. Black Spine with Vivid Colored Border (Exact ni.siois.in look) */
@@ -331,21 +364,25 @@ const PREVIEW_LIMIT = 5;
   }
 
   .works-series.is-open .works-series-summary {
-    width: 530px;
+    width: 550px;
     opacity: 1;
-    padding: 0 1.4rem 0 0;
+    padding: 0 2.65rem 0 0;
   }
 
   .summary-close {
     position: absolute;
-    top: 0.2rem;
-    right: 0.45rem;
-    width: 30px;
-    height: 30px;
+    top: 0.25rem;
+    right: 0.4rem;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 1.45rem;
     line-height: 1;
     color: var(--ink-muted);
     transition: color 0.18s;
+    z-index: 2;
   }
 
   .summary-close:hover {
@@ -582,6 +619,16 @@ const PREVIEW_LIMIT = 5;
     .works-series {
       flex-direction: column;
       height: auto;
+      scroll-margin-top: calc(var(--nav-height) + 0.75rem);
+    }
+    .works-series:first-child,
+    .works-series:last-child {
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .works-series-summary,
+    .works-series-details {
+      scroll-margin-top: calc(var(--nav-height) + 0.75rem);
     }
     .works-series-title {
       width: 100%;
@@ -601,6 +648,9 @@ const PREVIEW_LIMIT = 5;
       border: 1px solid var(--vol-accent);
       border-top: none;
       gap: 0.8rem;
+    }
+    .summary-catch {
+      padding-right: 2.2rem;
     }
     .summary-catch,
     .summary-desc,

@@ -45,6 +45,7 @@ interface NovelPassage {
     | 'sekai'
     | 'boukyaku';
   color: string;
+  inkColor: string;
   cover: string;
   dropWord: string;
   blogVolume: string;
@@ -111,7 +112,7 @@ const RAW_PASSAGES = [
   },
   {
     id: 'starry-sky',
-    text: '　抬起頭，滿天星斗傾瀉進眼簾。皮肉的是，今晚萬里無雲——那便是，我所擁有的全部了。',
+    text: '　抬起頭，滿天星斗傾瀉進眼簾。諷刺的是，今晚萬里無雲——那便是，我所擁有的全部了。',
     work: '化物語（下）',
     chapter: 'つばさキャット',
     speaker: '戰場原黑儀',
@@ -216,6 +217,17 @@ const RAW_PASSAGES = [
   },
 ];
 
+function inkOnAccent(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return '#ffffff';
+  const [r, g, b] = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.3 ? '#1b1521' : '#ffffff';
+}
+
 const NOVEL_PASSAGES: NovelPassage[] = RAW_PASSAGES.map((p) => ({
   id: p.id,
   text: p.text,
@@ -224,6 +236,7 @@ const NOVEL_PASSAGES: NovelPassage[] = RAW_PASSAGES.map((p) => ({
   speaker: p.speaker,
   effect: p.effect,
   color: p.color,
+  inkColor: inkOnAccent(p.color),
   cover: p.cover,
   dropWord: p.dropWord,
   blogVolume: p.blogVolume,
@@ -237,7 +250,8 @@ const NOVEL_PASSAGES: NovelPassage[] = RAW_PASSAGES.map((p) => ({
 // Authentic Japanese Genkō Yōshi: 18 rows per column, wide spread matching ni.siois.in Screenshot 1
 const CELLS_PER_COL = 18;
 const KINSOKU_HEAD = new Set(['。', '，', '、', '！', '？', '」', '』', '；', '：', '…', '—']);
-const VERT_PUNCT = new Set(['「', '」', '『', '』', '—', '…', '（', '）']);
+const VERT_PUNCT = new Set(['「', '」', '『', '』', '…', '（', '）']);
+const TR_PUNCT = new Set(['。', '，', '、']);
 
 function splitToColumns(text: string, maxCells = CELLS_PER_COL): string[][] {
   const chars = Array.from(text);
@@ -319,16 +333,33 @@ const endMarkChars = Array.from('End mark.');
                   tabindex="0"
                   data-passage-idx={idx}
                   data-effect={item.effect}
-                  style={`--p-color:${item.color};`}
+                  style={`--p-color:${item.color};--p-ink:${item.inkColor};`}
                 >
                   {cols.map((colChars) => (
                     <div class="genko-col">
                       {Array.from({ length: CELLS_PER_COL }).map((_, rIdx) => {
-                        const ch = colChars[rIdx] || '';
-                        const isVert = ch.length === 1 && VERT_PUNCT.has(ch);
+                        const raw = colChars[rIdx] || '';
+                        const chars = Array.from(raw);
+                        const mainCh = chars[0] || '';
+                        const hangCh = chars.length > 1 ? chars.slice(1).join('') : '';
+                        const isDash = mainCh === '—';
+                        const isVert = !isDash && VERT_PUNCT.has(mainCh);
+                        const isTrPunct = !isDash && TR_PUNCT.has(mainCh);
                         return (
-                          <span class:list={['g-cell', { 'g-cell-empty': !ch }]}>
-                            <span class:list={['g-ch', { 'g-ch-vert': isVert }]}>{ch}</span>
+                          <span class:list={['g-cell', { 'g-cell-empty': !raw, 'g-cell-dash': isDash }]}>
+                            <span
+                              class:list={[
+                                'g-ch',
+                                {
+                                  'g-ch-vert': isVert,
+                                  'g-ch-dash': isDash,
+                                  'g-ch-punct-tr': isTrPunct,
+                                },
+                              ]}
+                            >
+                              {mainCh}
+                            </span>
+                            {hangCh && <span class="g-kinsoku" aria-hidden="true">{hangCh}</span>}
                           </span>
                         );
                       })}
@@ -365,7 +396,7 @@ const endMarkChars = Array.from('End mark.');
         <span class="emblem-sep">;</span>
         <span class="emblem-word">MONOGATARI</span>
       </div>
-      <div class="emblem-sub">你所不知道的物語 — 萌之上，即爲蕩漾</div>
+      <div class="emblem-sub">{SITE.subtitle}</div>
       <a href="#blog-center" class="hero-scroll-cue" aria-label="向下瀏覽文章列表">
         <span class="cue-arrow">↓</span>
       </a>
@@ -470,6 +501,7 @@ const endMarkChars = Array.from('End mark.');
       speaker: string;
       effect: string;
       color: string;
+      inkColor: string;
       cover: string;
       dropWord: string;
       blogVolume: string;
@@ -502,9 +534,15 @@ const endMarkChars = Array.from('End mark.');
       let activeRunId = 0;
       let isPlaying = false;
 
+      function isMotionEnabled(): boolean {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+        return localStorage.getItem('hitagi-motion') !== 'off';
+      }
+
       function teardownTheatre() {
         activeRunId++;
         isPlaying = false;
+        stage!.classList.remove('is-theatre-active', 'is-theatre-act3');
         theatre!.innerHTML = '';
         theatre!.hidden = true;
         sheet!.style.visibility = '';
@@ -518,6 +556,7 @@ const endMarkChars = Array.from('End mark.');
         item: NovelPassage
       ) {
         if (runId !== activeRunId) return;
+        stage!.classList.add('is-theatre-act3');
 
         // 1. Background character artwork gliding in (index-background-show)
         const bg = document.createElement('div');
@@ -531,6 +570,7 @@ const endMarkChars = Array.from('End mark.');
         popup.href = item.blogCatUrl;
         popup.className = 'ni-vpopup';
         popup.style.background = item.color;
+        popup.style.color = item.inkColor;
 
         const hostRect = stageHost.getBoundingClientRect();
         const phraseRect = targetPhrase.getBoundingClientRect();
@@ -559,6 +599,7 @@ const endMarkChars = Array.from('End mark.');
         const folio = document.createElement('aside');
         folio.className = `ni-blog-folio${item.effect === 'bishonen' ? ' is-night-folio' : ''}`;
         folio.style.setProperty('--folio-accent', item.color);
+        folio.style.setProperty('--folio-ink', item.inkColor);
 
         const cardsHtml = item.relatedPosts
           .map(
@@ -645,6 +686,7 @@ const endMarkChars = Array.from('End mark.');
         if (!item || isPlaying) return;
         isPlaying = true;
         const runId = ++activeRunId;
+        stage!.classList.add('is-theatre-active');
 
         // Build exact clone of the manuscript sheet in the theatre overlay at pixel-identical coordinates
         const stageRect = stage!.getBoundingClientRect();
@@ -681,6 +723,24 @@ const endMarkChars = Array.from('End mark.');
 
         const moveX = computeSoloMoveX(targetPhrase, cloneSheet);
         const fx = item.effect;
+
+        // Respect top-bar Motion ("演出") toggle & prefers-reduced-motion:
+        // skip the 1.5s Act 1–2 choreography and go directly to the Act 3 Reading Folio + Bookmark
+        if (!isMotionEnabled()) {
+          otherCells.forEach((c) => (c.style.visibility = 'hidden'));
+          if (fx === 'bishonen') {
+            const night = document.createElement('div');
+            night.className = 'ni-bishonen-night show';
+            theatre!.prepend(night);
+            phraseCells.forEach((c) => {
+              c.style.color = '#fff8dc';
+              c.style.textShadow = '0 1px 10px rgba(9, 6, 20, 0.85)';
+            });
+          }
+          targetPhrase.style.transform = `translateX(${moveX}px)`;
+          showPopupAndBackground(runId, theatre!, targetPhrase, item);
+          return;
+        }
 
         // --- 1. MONOGATARI: All other characters explode & fly away across 3D space! ---
         if (fx === 'monogatari') {
@@ -738,20 +798,22 @@ const endMarkChars = Array.from('End mark.');
           await wait(480);
         }
 
-        // --- 3. BISHONEN: Midnight starlit sky with 48 glowing kanji stars + clicked text rains from top! ---
+        // --- 3. BISHONEN: Midnight starlit sky with glowing kanji stars (avoiding solo monologue band) + clicked text rains from top! ---
         else if (fx === 'bishonen') {
           const night = document.createElement('div');
           night.className = 'ni-bishonen-night';
-          for (let s = 0; s < 48; s++) {
+          for (let s = 0; s < 42; s++) {
             const star = document.createElement('span');
             star.className = 'ni-bishonen-star';
             const k = STAR_KANJI[s % STAR_KANJI.length];
             star.textContent = k;
-            star.style.left = `${Math.random() * 96}%`;
+            // Keep stars clear of the right-hand monologue band (~72%-94%) so background kanji never collide with foreground text
+            const leftPct = s < 36 ? 2 + Math.random() * 68 : 94 + Math.random() * 4;
+            star.style.left = `${leftPct.toFixed(1)}%`;
             star.style.top = `${Math.random() * 92}%`;
-            star.style.fontSize = `${Math.round(14 + Math.random() * 16)}px`;
+            star.style.fontSize = `${Math.round(13 + Math.random() * 14)}px`;
             star.style.animationDelay = `${(-Math.random() * 4).toFixed(2)}s`;
-            if (k === '赤') star.style.color = '#ff4d63';
+            if (k === '赤') star.style.color = 'rgba(255, 77, 99, 0.55)';
             night.appendChild(star);
           }
           theatre!.prepend(night);
@@ -766,6 +828,7 @@ const endMarkChars = Array.from('End mark.');
           phraseCells.forEach((c) => {
             c.style.transform = 'translateY(-760px)';
             c.style.color = '#fff8dc';
+            c.style.textShadow = '0 1px 10px rgba(9, 6, 20, 0.85)';
             c.style.borderColor = 'rgba(255,248,220,0.22)';
           });
           reflow(targetPhrase);
@@ -1131,6 +1194,7 @@ const endMarkChars = Array.from('End mark.');
   }
 
   :global(.g-cell) {
+    position: relative;
     width: var(--cell);
     height: var(--cell);
     display: inline-flex;
@@ -1154,6 +1218,33 @@ const endMarkChars = Array.from('End mark.');
   :global(.g-ch-vert) {
     writing-mode: vertical-rl;
     text-orientation: mixed;
+  }
+
+  :global(.g-cell-dash) {
+    overflow: visible;
+  }
+
+  :global(.g-ch-dash) {
+    writing-mode: vertical-rl;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: scaleY(1.68);
+    line-height: 1;
+  }
+
+  :global(.g-ch-punct-tr) {
+    display: inline-block;
+    transform: translate(0.22em, -0.22em);
+  }
+
+  :global(.g-kinsoku) {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    font-size: 0.56em;
+    line-height: 1;
+    pointer-events: none;
   }
 
   .g-cell-head {
@@ -1191,8 +1282,8 @@ const endMarkChars = Array.from('End mark.');
 
   .ni-phrase:hover .g-cell:not(.g-cell-empty),
   .ni-phrase:focus-visible .g-cell:not(.g-cell-empty) {
-    background: color-mix(in srgb, var(--p-color) 72%, transparent);
-    color: #fff;
+    background: color-mix(in srgb, var(--p-color) 76%, transparent);
+    color: var(--p-ink, #fff);
   }
 
   /* ==========================================================================
@@ -1359,13 +1450,25 @@ const endMarkChars = Array.from('End mark.');
   }
 
   :global(.ni-blog-folio.is-night-folio) {
-    background: rgba(16, 11, 28, 0.88);
+    background: rgba(16, 11, 28, 0.9);
     color: #efeaf5;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-head) {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-foot) {
+    border-top-color: rgba(255, 255, 255, 0.16);
   }
 
   :global(.ni-blog-folio.is-night-folio .ni-folio-card) {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-card:hover) {
+    background: rgba(212, 168, 0, 0.14);
   }
 
   :global(.ni-blog-folio.is-night-folio .ni-folio-post-title) {
@@ -1374,8 +1477,29 @@ const endMarkChars = Array.from('End mark.');
 
   :global(.ni-blog-folio.is-night-folio .ni-folio-post-quote),
   :global(.ni-blog-folio.is-night-folio .ni-folio-meta),
-  :global(.ni-blog-folio.is-night-folio .ni-folio-kicker) {
+  :global(.ni-blog-folio.is-night-folio .ni-folio-kicker),
+  :global(.ni-blog-folio.is-night-folio .ni-folio-arrow) {
     color: rgba(239, 234, 245, 0.78);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-close) {
+    color: rgba(239, 234, 245, 0.84);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-close:hover) {
+    color: #fff8dc;
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-back) {
+    color: #efeaf5;
+    border-color: rgba(255, 248, 220, 0.38);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  :global(.ni-blog-folio.is-night-folio .ni-folio-back:hover) {
+    border-color: #f0c832;
+    color: #fff8dc;
+    background: rgba(240, 200, 50, 0.16);
   }
 
   @keyframes folioSlideIn {
@@ -1424,7 +1548,7 @@ const endMarkChars = Array.from('End mark.');
     align-items: center;
     justify-content: center;
     background: var(--folio-accent, var(--hitagi-purple));
-    color: #fff;
+    color: var(--folio-ink, #fff);
     font-family: var(--font-serif);
     font-weight: 700;
     font-size: 1rem;
@@ -1575,6 +1699,11 @@ const endMarkChars = Array.from('End mark.');
   }
 
   @media (max-width: 960px) {
+    .ni-stage.is-theatre-act3 :global(.ni-clone-wrap) {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
     :global(.ni-blog-folio) {
       left: 1rem;
       right: 1rem;
@@ -1646,13 +1775,13 @@ const endMarkChars = Array.from('End mark.');
   :global(.ni-bishonen-star) {
     position: absolute;
     font-family: var(--font-serif);
-    color: rgba(255, 248, 220, 0.72);
-    animation: starTwinkle 2.6s ease-in-out infinite alternate;
+    color: rgba(255, 248, 220, 0.45);
+    animation: starTwinkle 2.8s ease-in-out infinite alternate;
   }
 
   @keyframes starTwinkle {
-    0% { opacity: 0.25; transform: translateY(8px); }
-    100% { opacity: 0.95; transform: translateY(-10px); }
+    0% { opacity: 0.08; transform: translateY(6px); }
+    100% { opacity: 0.32; transform: translateY(-8px); }
   }
 
   /* Bottom Centered Emblem */
@@ -1664,6 +1793,12 @@ const endMarkChars = Array.from('End mark.');
     flex-direction: column;
     align-items: center;
     gap: 0.36rem;
+    transition: opacity 0.28s ease;
+  }
+
+  .ni-stage.is-theatre-active .ni-stage-emblem {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .emblem-box {
@@ -1690,9 +1825,13 @@ const endMarkChars = Array.from('End mark.');
   }
 
   .hero-scroll-cue {
-    margin-top: 0.2rem;
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--ink-muted);
-    font-size: 0.92rem;
+    font-size: 1rem;
   }
 
   .hero-scroll-cue:hover { color: var(--shaft-crimson); }
@@ -1888,6 +2027,17 @@ const endMarkChars = Array.from('End mark.');
   }
 
   @media (max-width: 760px) {
+    .genko-wrapper::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      background: linear-gradient(to right, var(--bg-paper), transparent);
+      pointer-events: none;
+      z-index: 6;
+    }
     .genko-sheet {
       --cell: 21px;
       --col-gap: 3px;
