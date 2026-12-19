@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /posts/
+Allow: /about/
+Disallow: /page/
+Disallow: /tags/
+Disallow: /archives/
+Disallow: /categories/
+Disallow: /vendors/
+Disallow: /js/
+Disallow: /css/
+Disallow: /fonts/
+Disallow: /img/
+Disallow: /fancybox/
+Disallow: /static/
+Sitemap: https://www.hitagi.icu/sitemap.xml

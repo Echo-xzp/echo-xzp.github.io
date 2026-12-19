@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="zh-Hant" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>nacos面试总结 其二 | 你所不知道的物語;</title><meta name="description" content="为什么要有配置中心？ 配置中心是分布式系统中的一个重要组件，它的存在有多个关键原因和优势： 1. 集中化配置管理： 配置中心提供了一种集中化管理应用程序配置的方式。它允许您将所有配置信息集中存储在一个地方，而不是散布在各个应用程序中。这样可以更轻松地管理配…"><meta name="author" content="Hitagi"><meta name="google-site-verification" content="6WfdBOZ8Sr9V_IZT_sfj_zJMJeYq3Ws4sKkOJijP3d0"><meta name="bing-site-verification" content="B3C314E03131C0B2AC64292C8DB4FF87"><link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/atom+xml" title="你所不知道的物語;" href="/atom.xml"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint --><script>
+      (function () {
+        const applyPrefs = () => {
+          const saved = localStorage.getItem('hitagi-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+
+          const savedMotion = localStorage.getItem('hitagi-motion');
+          const motionAllowed =
+            savedMotion === 'on'
+              ? true
+              : savedMotion === 'off'
+                ? false
+                : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.setAttribute('data-motion', motionAllowed ? 'on' : 'off');
+          return motionAllowed;
+        };
+
+        if (applyPrefs()) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
+        document.addEventListener('astro:after-swap', applyPrefs);
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.C5egrBYs.css">
+<link rel="stylesheet" href="/_astro/_slug_.C4lAtufJ.css"></head> <body data-scene-kanji="斷章" data-scene-tone="kuro"> <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) --> <div id="shaft-curtain" aria-hidden="true" data-scene="kuro" data-astro-transition-persist="astro-lghwugw3-1"> <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span> <div class="curtain-frame"> <div class="curtain-kanji" id="curtain-kanji">斷章</div> <div class="curtain-meta" id="curtain-meta">你所不知道的物語;</div> </div> <span class="curtain-corner br">HITAGI.ICU</span> </div> <!-- Top Navigation Bar --> <header class="site-header"> <div class="header-inner"> <a href="/" class="brand" aria-label="你所不知道的物語;"> <span class="brand-mark" aria-hidden="true">物</span> <span>你所不知道的物語<span class="brand-semi">;</span></span> </a> <nav aria-label="主導航"> <ul class="nav-links"> <li class="nav-item"> <a href="/" class="nav-link">首頁</a> </li> <li class="nav-item"> <a href="/archives/" class="nav-link active" aria-haspopup="true">
+歸檔 <span style="font-size:0.7em;opacity:0.65;">▾</span> </a> <div class="nav-dropdown-menu" role="menu"> <a href="/archives/" role="menuitem"><span>時間軸</span><span>年譜</span></a> <a href="/categories/" role="menuitem"><span>分類</span><span>卷目</span></a> <a href="/tags/" role="menuitem"><span>標籤</span><span>索引</span></a> </div> </li> <li class="nav-item"> <a href="/link/" class="nav-link">友鏈</a> </li> <li class="nav-item"> <a href="/bangumis/" class="nav-link">追番</a> </li> <li class="nav-item"> <a href="/about/" class="nav-link">關於</a> </li> </ul> </nav> <div class="nav-tools"> <button type="button" class="tool-btn" id="btn-search" title="檢索文章 (Ctrl+K 或 /)" aria-label="檢索文章"> <span>檢索</span> <kbd class="tool-kbd">/</kbd> </button> <button type="button" class="tool-btn ignore-opencc" id="btn-script" title="簡繁轉換" aria-label="簡繁轉換"> <span id="script-label">簡</span> </button> <button type="button" class="tool-btn tool-hide-xs" id="btn-motion" title="切換物語過場演出" aria-label="切換物語過場演出"> <span class="tool-label-hide-sm">演出</span> <span id="motion-dot" style="color:var(--shaft-crimson);">●</span> </button> <button type="button" class="tool-btn" id="btn-theme" title="切換明暗模式 (原稿 / 黒幕)" aria-label="切換明暗模式"> <span id="theme-label">黒幕</span> </button> <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="打開導航菜單" aria-expanded="false">
+☰
+</button> </div> </div> </header> <!-- Mobile Navigation Drawer --> <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"> <ul class="mobile-drawer-list"> <li><a href="/"><span>首頁</span><span style="opacity:0.45;font-size:0.85rem;">物語原稿</span></a></li> <li><a href="/archives/"><span>時間軸</span><span style="opacity:0.45;font-size:0.85rem;">歸檔年譜</span></a></li> <li><a href="/categories/"><span>分類</span><span style="opacity:0.45;font-size:0.85rem;">物語卷目</span></a></li> <li><a href="/tags/"><span>標籤</span><span style="opacity:0.45;font-size:0.85rem;">關鍵索引</span></a></li> <li><a href="/link/"><span>友鏈</span><span style="opacity:0.45;font-size:0.85rem;">交遊名錄</span></a></li> <li><a href="/bangumis/"><span>追番</span><span style="opacity:0.45;font-size:0.85rem;">番劇畫廊</span></a></li> <li><a href="/about/"><span>關於</span><span style="opacity:0.45;font-size:0.85rem;">筆者檔案</span></a></li> </ul> <div class="mobile-drawer-controls"> <button type="button" class="tool-btn" id="btn-motion-mobile" style="width:100%;justify-content:space-between;height:40px;padding:0 0.85rem;"> <span>物語過場演出</span> <span id="motion-mobile-state">開啟 ●</span> </button> </div> </div> <!-- Main Page Content --> <main class="site-main">   <div class="read-progress-track" aria-hidden="true" data-astro-cid-gysqo7gh> <div class="read-progress-fill" id="read-progress-fill" data-astro-cid-gysqo7gh></div> </div>  <header class="post-hero manuscript-bg" data-astro-cid-gysqo7gh> <div class="post-hero-cover" aria-hidden="true" data-astro-cid-gysqo7gh> <img src="/img/cover5.png" alt="" data-astro-cid-gysqo7gh> </div> <div class="container post-hero-inner" data-astro-cid-gysqo7gh> <div class="post-hero-stamps" data-astro-cid-gysqo7gh> <span class="hanko-seal" data-astro-cid-gysqo7gh>爪</span> <span class="post-ep-chip" data-astro-cid-gysqo7gh>第三六話</span> <a href="/categories/Java/" class="post-cat-chip" data-astro-cid-gysqo7gh> Java </a> </div> <h1 class="post-main-title" data-astro-cid-gysqo7gh>nacos面试总结 其二</h1> <p class="post-lead-fragment" data-astro-cid-gysqo7gh>「配置中心是分布式系统中的一个重要组件，它的存在有多个关键原因和优势： 1……」</p> <div class="post-meta-row" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh><time datetime="2023-09-17T01:39:00.000Z" data-astro-cid-gysqo7gh>刊載 2023-09-17</time></span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>約 4540 字</span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>閱讀需 12 分鐘</span> </div> <div class="post-tags-row" data-astro-cid-gysqo7gh> <a href="/tags/Spring/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Spring </a><a href="/tags/Spring-Cloud-Alibaba/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Spring Cloud Alibaba </a><a href="/tags/Nacos/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Nacos </a><a href="/tags/nacos/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#nacos </a><a href="/tags/%E9%9D%A2%E8%AF%95/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#面试 </a> </div> </div> </header>  <div class="container reader-grid" data-astro-cid-gysqo7gh> <article class="reader-article" data-astro-cid-gysqo7gh> <div class="prose" id="article-prose" data-astro-cid-gysqo7gh> <h1 id="为什么要有配置中心">为什么要有配置中心？</h1>
+<p>配置中心是分布式系统中的一个重要组件，它的存在有多个关键原因和优势：</p>
+<ol>
+<li>
+<p><strong>集中化配置管理：</strong> 配置中心提供了一种集中化管理应用程序配置的方式。它允许您将所有配置信息集中存储在一个地方，而不是散布在各个应用程序中。这样可以更轻松地管理配置，确保一致性和可维护性。</p>
+</li>
+<li>
+<p><strong>动态配置更新：</strong> 配置中心允许在运行时动态更新应用程序的配置，而无需重新部署或重启应用程序。这意味着您可以在不中断服务的情况下修改配置，快速适应不同的环境和需求。</p>
+</li>
+<li>
+<p><strong>版本管理：</strong> 配置中心通常支持配置版本管理，允许您跟踪和恢复以前的配置版本。这对于诊断问题、回滚配置更改以及进行审计非常有用。</p>
+</li>
+<li>
+<p><strong>安全性和访问控制：</strong> 配置中心可以提供访问控制和安全性，以确保只有授权的用户或应用程序可以访问敏感配置信息。这有助于保护敏感数据和配置。</p>
+</li>
+<li>
+<p><strong>跨环境配置：</strong> 配置中心允许为不同的环境（例如开发、测试、生产）和不同的部署场景（例如云环境、本地环境）提供不同的配置。这可以确保应用程序在不同环境中具有正确的配置。</p>
+</li>
+<li>
+<p><strong>分布式应用程序支持：</strong> 对于分布式应用程序，配置管理变得更加复杂。配置中心可以提供一种统一的方式来管理分布式系统的配置，确保不同部分的应用程序使用相同的配置信息。</p>
+</li>
+<li>
+<p><strong>易于维护和变更：</strong> 通过将配置从应用程序代码中分离出来，配置中心使得配置更容易维护和更改。开发人员可以专注于应用程序逻辑，而不必担心配置的细节。</p>
+</li>
+<li>
+<p><strong>减少硬编码：</strong> 配置中心减少了硬编码配置的需要。相反，应用程序可以从配置中心获取所需的配置信息，从而降低了代码的耦合性。</p>
+</li>
+</ol>
+<p>总之，配置中心的存在有助于简化配置管理、提高配置的可维护性和灵活性，支持动态更新和版本控制，同时也增强了应用程序的安全性和可管理性。对于大型和分布式系统来说，配置中心是不可或缺的工具，有助于降低维护成本并提供更好的系统可靠性和可伸缩性。</p>
+<h1 id="nacos做配置中心时是ap还是cp">Nacos做配置中心时是AP还是CP？</h1>
+<p><code>Nacos</code>在作为配置中心时，通常是CP（一致性和分区容错）的系统。CP系统强调在网络分区或节点故障的情况下，保持一致性。这对于配置中心非常重要，因为配置数据的一致性是系统的关键要素，而配置变更需要被正确地传播到所有相关的服务实例中。</p>
+<p><code>Nacos</code>使用了Raft一致性协议来确保配置数据的一致性和可靠性。Raft是一种分布式一致性算法，能够在节点故障或网络分区的情况下保持数据的一致性。这意味着无论发生了什么故障或中断，<code>Nacos</code>都会努力保持配置数据的一致性，并确保配置更改得到正确的传播。</p>
+<p>总之，<code>Nacos</code>作为配置中心时倾向于CP系统，它注重配置数据的一致性和可靠性，以确保系统在面对故障或分区时仍然能够提供可靠的配置管理服务。这是配置中心的关键特性，因为配置数据对于应用程序的正确运行至关重要。</p>
+<h1 id="raft和distro有何区别">Raft和Distro有何区别？</h1>
+<p>Raft 和 Distro 是两种不同的分布式一致性协议，它们解决了不同类型的分布式系统问题，有以下区别：</p>
+<ol>
+<li>
+<p><strong>一致性问题：</strong></p>
+<ul>
+<li>Raft：Raft 协议主要用于解决分布式系统中的一致性问题，例如在复制日志系统中确保多个副本的一致性。Raft 强调领导者选举和日志复制，以确保数据的一致性。</li>
+<li>Distro：Distro（或称为Distributed Consistency Protocol）是用于解决分布式数据存储系统中的数据一致性问题的协议。它确保分布式系统中的数据副本保持一致性，以提供高可用性和容错性。</li>
+</ul>
+</li>
+<li>
+<p><strong>应用领域：</strong></p>
+<ul>
+<li>Raft：Raft 协议通常用于分布式存储系统，如分布式数据库或分布式日志系统，以确保数据一致性和可用性。</li>
+<li>Distro：Distro 协议主要用于分布式数据存储系统，例如键值存储、分布式文件系统等，以确保数据一致性和高可用性。</li>
+</ul>
+</li>
+<li>
+<p><strong>设计目标：</strong></p>
+<ul>
+<li>Raft：Raft 协议的设计目标是提供相对简单和容易理解的一致性算法，以便开发者更容易实现和维护分布式系统。</li>
+<li>Distro：Distro 协议的设计目标是在复杂的分布式数据存储系统中提供高一致性、高可用性和高性能的数据复制和分发。</li>
+</ul>
+</li>
+<li>
+<p><strong>性能和复杂性：</strong></p>
+<ul>
+<li>Raft：Raft 协议相对较简单，容易理解和实现，但在一些性能和吞吐量方面可能会有一些限制。</li>
+<li>Distro：Distro 协议通常更复杂，因为它需要处理更多的数据分发和一致性保证，但可以提供更高的性能和可用性。</li>
+</ul>
+</li>
+</ol>
+<p>总的来说，Raft 和 Distro 都是用于分布式系统的一致性协议，但它们关注的问题领域和设计目标不同。Raft 更适合解决一致性问题，而 Distro 更适合解决分布式数据存储系统的数据一致性和高可用性问题。选择使用哪个协议取决于您的系统需求和复杂性。</p>
+<h1 id="nacos作为配置中心宕机之后是不是意味着依赖这个配置中心的服务也读取不了配置进而下线呢">Nacos作为配置中心宕机之后，是不是意味着依赖这个配置中心的服务也读取不了配置进而下线呢？</h1>
+<p>Nacos作为配置中心宕机不会立即导致依赖该配置中心的服务下线，但它可能会对这些服务的运行产生一些影响，具体取决于服务的配置和设计。</p>
+<p>当Nacos配置中心宕机时，可能发生以下情况：</p>
+<ol>
+<li>
+<p><strong>已加载的配置数据仍然可用：</strong> 如果服务已经从Nacos配置中心加载了配置数据，并将其缓存在本地，那么即使Nacos宕机，服务仍然可以使用本地缓存的配置数据。这意味着已加载的配置在一定时间内仍然可用。</p>
+</li>
+<li>
+<p><strong>新配置无法获取：</strong> 如果服务需要获取新的配置或在Nacos宕机后尝试刷新配置，那么它将无法从Nacos获取新的配置。这可能会影响服务对于动态配置更改的感知。</p>
+</li>
+<li>
+<p><strong>服务启动和注册问题：</strong> 如果服务依赖Nacos进行服务注册和发现，Nacos宕机可能会影响新服务的注册和发现。现有的服务可能会继续运行，但新的服务可能无法注册，因为它们无法找到Nacos实例。</p>
+</li>
+<li>
+<p><strong>服务的健康检查和自我修复：</strong> 如果服务实现了自我修复机制，它们可能会尝试重新连接Nacos或在它恢复运行时重新注册自己。这取决于服务的设计和实现。</p>
+</li>
+</ol>
+<p>总的来说，Nacos配置中心的宕机通常不会立即导致依赖它的服务下线，但可能会对新配置的获取、服务注册和发现以及配置更新等方面产生影响。为了提高系统的可靠性，可以考虑在设计中采用适当的容错策略和缓存机制，以应对Nacos配置中心的宕机情况。此外，定期监控Nacos的健康状态并实施恢复措施也是重要的。</p>
+<h1 id="服务会主动更新已经从配置中心加载了的配置吗">服务会主动更新已经从配置中心加载了的配置吗？</h1>
+<p>一般情况下，服务不会主动更新已经从配置中心加载的配置。服务在启动时会从配置中心加载配置数据，然后使用这些数据来配置自身的行为。一旦配置数据被加载到服务中，它通常不会自动更新。</p>
+<p>如果您希望服务能够获取最新的配置数据并动态更新自身的行为，您需要实现配置的热加载或定期轮询配置中心以检查是否有新的配置变更。这可以通过以下方式来实现：</p>
+<ol>
+<li>
+<p><strong>定期轮询：</strong> 在服务中实现一个定时任务或线程，定期向配置中心查询是否有新的配置变更。如果检测到变更，服务可以重新加载配置并应用新的配置。</p>
+</li>
+<li>
+<p><strong>使用配置中心的通知机制：</strong> 许多配置中心提供了通知机制，允许服务订阅配置变更通知。当配置发生变化时，配置中心可以通知已注册的服务。服务在接收到通知后，可以主动获取新的配置并更新自身。</p>
+</li>
+<li>
+<p><strong>使用回调机制：</strong> 部分配置中心支持回调函数，允许您在配置发生变化时执行特定的回调操作。您可以将回调函数与配置绑定，以便在配置更改时触发相应的操作。</p>
+</li>
+</ol>
+<p>不同的配置中心提供不同的机制来支持配置的动态更新，具体取决于您使用的配置中心的特性和功能。无论采用哪种方法，都需要确保服务能够处理配置变更，并在需要时重新加载和应用新的配置，以实现配置的动态更新。这对于实现灵活性和可维护性的分布式系统非常重要。</p>
+<h1 id="针对nacos如何实现动态加载配置">针对Nacos,如何实现动态加载配置？</h1>
+<p>Nacos可以通过以下几种方式实现动态加载配置：</p>
+<ol>
+<li><strong>监听配置变更：</strong> Nacos提供了监听配置变更的机制。您可以注册一个监听器，当配置发生变化时，Nacos将通知您的应用程序。在Java客户端中，您可以使用Nacos SDK中的<code>Listener</code>接口来实现配置监听。以下是一个简单的示例：</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> com</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">alibaba</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">nacos</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">api</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">config</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">listener</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">Listener</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> com</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">alibaba</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">nacos</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">api</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">config</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">ConfigService</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> ConfigListenerExample</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> static</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> main</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">String</span><span style="color:#24292E;--shiki-dark:#89DDFF">[]</span><span style="color:#E36209;--shiki-dark:#E0AF68"> args</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> throws</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> Exception</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        String</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> dataId</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#032F62;--shiki-dark:#89DDFF"> "</span><span style="color:#032F62;--shiki-dark:#9ECE6A">your-data-id</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        String</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> group</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#032F62;--shiki-dark:#89DDFF"> "</span><span style="color:#032F62;--shiki-dark:#9ECE6A">your-group</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        String</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> namespace</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#032F62;--shiki-dark:#89DDFF"> "</span><span style="color:#032F62;--shiki-dark:#9ECE6A">your-namespace</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">        </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        ConfigService</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> configService</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> NacosFactory</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">createConfigService</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">properties</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">        </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">        configService</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">addListener</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">dataId</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> group</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> Listener</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#89DDFF">            @</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">            public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> receiveConfigInfo</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#BB9AF7">String</span><span style="color:#E36209;--shiki-dark:#E0AF68"> configInfo</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">                // 配置发生变化时的处理逻辑</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                System</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">out</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">println</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#032F62;--shiki-dark:#9ECE6A">Received updated config: </span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> +</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> configInfo</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        })</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">        </span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // 保持应用程序运行，以便继续监听配置变更</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">        Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">sleep</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">Long</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">MAX_VALUE</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<ol start="2">
+<li>
+<p><strong>定时轮询：</strong> 如果不使用监听机制，您还可以定期轮询Nacos以检查配置是否发生了变化。这是一种简单的方式，但效率可能较低，因为它需要定期发送请求来检查配置。</p>
+</li>
+<li>
+<p><strong>使用Spring Cloud的@RefreshScope：</strong> 如果您正在使用Spring Cloud，并且已将Nacos集成到Spring Cloud Config中，您可以使用<code>@RefreshScope</code>注解来标记需要动态刷新的bean。当配置发生变化时，通过调用Actuator的<code>/actuator/refresh</code>端点，可以刷新被<code>@RefreshScope</code>注解标记的bean。这将导致Spring重新加载配置并应用到相应的bean。</p>
+</li>
+</ol>
+<p>以上是几种常见的方式来实现Nacos配置的动态加载。您可以根据您的应用程序需求和技术栈选择最合适的方法。要注意，动态加载配置通常需要您的应用程序具备处理配置变更的逻辑，以确保新配置的正确应用。</p>
+<h1 id="如果此时动态加载配置而配置中心此时是下线状态会加载到空配置还是继续使用原来的已加载配置">如果此时动态加载配置，而配置中心此时是下线状态，会加载到空配置还是继续使用原来的已加载配置？</h1>
+<p>当配置中心（例如Nacos）处于下线状态时，动态加载配置的行为取决于具体的实现和配置。通常情况下，如果配置中心不可用，已加载的配置将保持不变，而不会被动态更新。</p>
+<p>以下是不同情况下的可能行为：</p>
+<ol>
+<li>
+<p><strong>已加载配置的保留：</strong> 大多数配置加载库和框架会保留已加载的配置，即使配置中心不可用。这意味着如果配置中心不可用，已加载的配置将继续被使用，而不会被替换为空配置。</p>
+</li>
+<li>
+<p><strong>失败安全机制：</strong> 一些配置加载库会实现失败安全机制，即使配置中心不可用，它们也会尝试保留已加载的配置，并在配置中心恢复可用时重新尝试获取新配置并应用。这可以提供一定程度的容错性。</p>
+</li>
+<li>
+<p><strong>配置缓存：</strong> 部分配置加载库和框架支持本地配置缓存，即使配置中心不可用，它们也可以从本地缓存中获取配置。这可以确保即使配置中心不可用，应用程序也可以继续使用缓存的配置。</p>
+</li>
+</ol>
+<p>请注意，上述行为可能会因使用的配置加载库或框架而有所不同。在使用特定的配置加载库时，建议查阅该库的文档，了解在配置中心不可用的情况下它的行为是如何的。</p>
+<p>为了提高系统的可靠性，通常建议在配置中心恢复可用之前继续使用已加载的配置，以确保应用程序的正常运行。一旦配置中心再次可用，系统可以尝试获取最新的配置并动态更新。这种方式可以避免配置中心的临时故障对应用程序的影响。</p>
+<h1 id="spring-cloud中配置文件加载顺序是怎么样的">Spring Cloud中配置文件加载顺序是怎么样的？</h1>
+<p>1、开发者工具 <code>Devtools</code> 全局配置参数；</p>
+<p>2、单元测试上的 <code>@TestPropertySource</code> 注解指定的参数；</p>
+<p>3、单元测试上的 <code>@SpringBootTest</code> 注解指定的参数；</p>
+<p>4、命令行指定的参数，如 <code>java -jar springboot.jar --name="Java技术栈"</code>；</p>
+<p>5、命令行中的 <code>SPRING_APPLICATION_JSONJSON</code> 指定参数, 如 <code>java -Dspring.application.json='{"name":"Java技术栈"}' -jar springboot.jar</code></p>
+<p>6、<code>ServletConfig</code> 初始化参数；</p>
+<p>7、<code>ServletContext</code> 初始化参数；</p>
+<p>8、JNDI参数（如 <code>java:comp/env/spring.application.json</code>）；</p>
+<p>9、Java系统参数（来源：<code>System.getProperties()</code>）；</p>
+<p>10、操作系统环境变量参数；</p>
+<p>11、<code>RandomValuePropertySource</code> 随机数，仅匹配：<code>ramdom.*</code>；</p>
+<p>12、JAR包外面的配置文件参数（<code>application-{profile}.properties（YAML）</code>）</p>
+<p>13、JAR包里面的配置文件参数（<code>application-{profile}.properties（YAML）</code>）</p>
+<p>14、JAR包外面的配置文件参数（<code>application.properties（YAML）</code>）</p>
+<p>15、JAR包里面的配置文件参数（<code>application.properties（YAML）</code>）</p>
+<p>16、<code>@Configuration</code>配置文件上 <code>@PropertySource</code> 注解加载的参数；</p>
+<p>17、默认参数（通过 <code>SpringApplication.setDefaultProperties</code> 指定）；</p>
+<p><em><strong>在Nacos中：</strong></em></p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. bootstrap.yaml</span></span>
+<span class="line"><span>2. bootstrap.properties</span></span>
+<span class="line"><span>3. bootstrap-{profile}.yaml</span></span>
+<span class="line"><span>4. bootstrap-{profile}.properties</span></span>
+<span class="line"><span>5. application.yaml</span></span>
+<span class="line"><span>6. application.properties</span></span>
+<span class="line"><span>7. application-{profile}.yaml</span></span>
+<span class="line"><span>8. application-{profile}.properties</span></span>
+<span class="line"><span>9. nacos配置中心共享配置（通过spring.cloud.nacos.config.shared-configs指定）</span></span>
+<span class="line"><span>10. Nacos配置中心该服务配置（通过spring.cloud.nacos.config.prefix和spring.cloud.nacos.config.file-extension指定）</span></span>
+<span class="line"><span>11. Nacos配置中心该服务-{profile}配置（通过spring.cloud.nacos.config.prefix和spring.cloud.nacos.config.file-extension、以及spring.profiles.active指定）</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>因此，配置生效覆盖关系：</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>对于key不同，则直接生效；</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>对于key相同的同名配置项，后加载会覆盖掉前加载，故而最终为后加载的配置项生效！</span></span></code></pre>
+<p>同时可以配置：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">spring</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">  cloud</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    config</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">      override-none</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">      allow-override</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">      override-system-properties</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> false</span><span style="color:#24292E;--shiki-dark:#A9B1D6">  </span></span></code></pre>
+<p>开启本地配置优先</p>
+<p>注意：<strong>一定要在 nacos上配置不然不生效</strong></p>
+<h1 id="配置中心的地址不配置在applicationyaml里面">配置中心的地址不配置在<code>application.yaml</code>里面？</h1>
+<p>配置中心的地址通常是配置在<code>bootstrap.properties</code>（或<code>bootstrap.yml</code>）中的，而不是<code>application.properties</code>（或<code>application.yml</code>）中。这是因为<code>bootstrap</code>配置文件在Spring Boot应用程序启动时最先加载，它用于配置应用程序上下文之前的一些基础设置，包括与配置中心的连接信息。</p>
+<p>比如数据库的配置配置在配置中心里面，如果把配置中心地址配置在<code>application.yaml</code>里面，当Spring加载到此处时，没有获取到注入<code>DataSource</code>所需的一些依赖，就会直接报错了。</p>
+<h1 id="bootstrap和application配置文件之间有何区别">bootstrap和application配置文件之间有何区别？</h1>
+<p>在Spring Boot应用程序中，<code>bootstrap.properties</code>（或<code>bootstrap.yml</code>）和<code>application.properties</code>（或<code>application.yml</code>）是两个不同的配置文件，它们之间有以下区别：</p>
+<ol>
+<li>
+<p><strong>加载顺序：</strong></p>
+<ul>
+<li><code>bootstrap</code>配置文件在Spring Boot应用程序启动时最先加载。它用于配置Spring Boot的应用上下文之前的一些基础设置，通常包括与配置中心的连接和一些系统属性的设置。</li>
+<li><code>application</code>配置文件是主要的应用程序配置文件，用于配置应用程序的各个组件，例如数据库连接、日志级别、Web服务器端口等。它在<code>bootstrap</code>配置文件加载后加载，但在应用程序上下文创建之前。</li>
+</ul>
+</li>
+<li>
+<p><strong>用途：</strong></p>
+<ul>
+<li><code>bootstrap</code>配置文件通常用于配置与应用程序启动相关的基础设置，例如配置中心的连接信息、加密算法、自定义属性解析等。它们在应用程序上下文创建之前加载，因此可以用于配置Spring Cloud Config Server、Nacos等配置中心的连接参数。</li>
+<li><code>application</code>配置文件用于配置应用程序的具体功能和组件。它包含了应用程序的业务逻辑所需的配置信息，例如数据库连接信息、缓存配置、日志设置等。</li>
+</ul>
+</li>
+<li>
+<p><strong>覆盖关系：</strong></p>
+<ul>
+<li><code>bootstrap</code>配置文件中的属性可以覆盖<code>application</code>配置文件中的同名属性。这意味着如果在<code>bootstrap</code>配置文件和<code>application</code>配置文件中都定义了相同的属性，那么<code>bootstrap</code>配置文件中的属性将具有更高的优先级。</li>
+<li>通常，<code>bootstrap</code>配置文件用于配置一些全局的、与环境无关的基础设置，而<code>application</code>配置文件用于配置应用程序的具体行为。</li>
+</ul>
+</li>
+<li>
+<p><strong>使用场景：</strong></p>
+<ul>
+<li><code>bootstrap</code>配置文件适用于配置与应用程序启动相关的内容，以及在应用程序上下文之前需要解析的配置。</li>
+<li><code>application</code>配置文件适用于配置应用程序的具体功能和组件，包括数据库、消息队列、Web服务器等。</li>
+</ul>
+</li>
+</ol>
+<p>总之，<code>bootstrap</code>配置文件和<code>application</code>配置文件在Spring Boot应用程序中具有不同的加载顺序和用途。了解它们之间的区别有助于您更好地组织和管理应用程序的配置。</p>
+<h1 id="nacos集群架构">Nacos集群架构</h1>
+<p><img src="https://gitlab.com/Echo-xzp/Resource/-/raw/main/img/2023/09/17_10_38_32_af431fa073fd560b873b2d261e9597a1.png" alt="img"></p> </div> <!-- Copyright Colophon (奥付) --> <aside class="post-colophon" data-astro-cid-gysqo7gh> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>物語筆者</span> <span data-astro-cid-gysqo7gh>Hitagi</span> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>原稿鏈接</span> <a href="https://www.hitagi.icu/posts/78051f18/" data-astro-cid-gysqo7gh>https://www.hitagi.icu/posts/78051f18/</a> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>版權聲明</span> <span data-astro-cid-gysqo7gh>
+本篇採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>CC BY-NC-SA 4.0</a> 許可協議，轉載請註明出處。
+</span> </div> </aside> <!-- Prev / Next Page Turners --> <nav class="post-pager" aria-label="上下篇導航" data-astro-cid-gysqo7gh> <a href="/posts/b08dcadb/" class="pager-card prev" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>← 較新一篇 · 第三七話</span> <span class="pager-title" data-astro-cid-gysqo7gh>ES面试总结 其一</span> </a> <a href="/posts/f0675bd9/" class="pager-card next" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>第三五話 · 較舊一篇 →</span> <span class="pager-title" data-astro-cid-gysqo7gh>招银网络一面总结</span> </a> </nav> <!-- Related Articles --> <section class="related-section" aria-label="相關篇目" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>相關物語・延伸閱讀</h2> <div class="related-grid" data-astro-cid-gysqo7gh> <a href="/posts/ff706a7f/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover9.png" alt="nacos面试总结(其一)" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第三二話 · 2023-09-05</span> <span class="related-title" data-astro-cid-gysqo7gh>nacos面试总结(其一)</span> </div> </a><a href="/posts/b7f3dd78/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover10.png" alt="解决nacos-v1.4.5由于未配置jwt签名令牌导致的无法登录问题" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第二一話 · 2023-05-30</span> <span class="related-title" data-astro-cid-gysqo7gh>解决nacos-v1.4.5由于未配置jwt签名令牌导致的无法登录问题</span> </div> </a><a href="/posts/c97b61c0/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover10.png" alt="解决ribborn未指定负载均衡策略造成的微服务无法访问的问题" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第一一話 · 2023-03-22</span> <span class="related-title" data-astro-cid-gysqo7gh>解决ribborn未指定负载均衡策略造成的微服务无法访问的问题</span> </div> </a><a href="/posts/507a0589/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover1.png" alt="EasyExcel项目部署Linux服务器上报错空指针异常" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五〇話 · 2024-04-19</span> <span class="related-title" data-astro-cid-gysqo7gh>EasyExcel项目部署Linux服务器上报错空指针异常</span> </div> </a> </div> </section> <!-- Comments Section (Gitalk / GitHub Discussions fallback) --> <section class="comments-section" aria-label="評論區" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>讀者批註・評論</h2> <div id="gitalk-container" data-client-id="c2e02f1625dd3048e2af" data-client-secret data-repo="echo-xzp.github.io" data-owner="echo-xzp" data-proxy="https://cors-server.hitagi.icu/github_access_token" data-gitalk-id="698ae505537504a70cfa49e98665a376" data-title="nacos面试总结 其二" data-astro-cid-gysqo7gh> <p class="comment-fallback" data-astro-cid-gysqo7gh>
+歡迎前往
+<a href="https://github.com/echo-xzp/echo-xzp.github.io/issues" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>
+GitHub Issues
+</a>
+留言交流。
+</p> </div> </section> </article> <!-- Sticky Sidebar: TOC + Author Slip --> <aside class="reader-aside" data-astro-cid-gysqo7gh> <div class="aside-card author-mini" data-astro-cid-gysqo7gh> <img src="/img/avatar.jpg" alt="Hitagi" class="author-mini-avatar" data-astro-cid-gysqo7gh> <div data-astro-cid-gysqo7gh> <div class="author-mini-name" data-astro-cid-gysqo7gh>Hitagi</div> <div class="author-mini-desc" data-astro-cid-gysqo7gh>遇到了我的話，請和我說話啊。</div> </div> </div> <nav class="aside-card toc-card" aria-label="文章目錄" data-astro-cid-gysqo7gh> <div class="toc-head" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh>目次・CONTENTS</span> <span id="toc-percent" class="toc-percent" data-astro-cid-gysqo7gh>0%</span> </div> <ul class="toc-list" id="toc-list" data-astro-cid-gysqo7gh> <li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#为什么要有配置中心" class="toc-link" data-target="为什么要有配置中心" data-astro-cid-gysqo7gh> 为什么要有配置中心？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#nacos做配置中心时是ap还是cp" class="toc-link" data-target="nacos做配置中心时是ap还是cp" data-astro-cid-gysqo7gh> Nacos做配置中心时是AP还是CP？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#raft和distro有何区别" class="toc-link" data-target="raft和distro有何区别" data-astro-cid-gysqo7gh> Raft和Distro有何区别？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#nacos作为配置中心宕机之后是不是意味着依赖这个配置中心的服务也读取不了配置进而下线呢" class="toc-link" data-target="nacos作为配置中心宕机之后是不是意味着依赖这个配置中心的服务也读取不了配置进而下线呢" data-astro-cid-gysqo7gh> Nacos作为配置中心宕机之后，是不是意味着依赖这个配置中心的服务也读取不了配置进而下线呢？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#服务会主动更新已经从配置中心加载了的配置吗" class="toc-link" data-target="服务会主动更新已经从配置中心加载了的配置吗" data-astro-cid-gysqo7gh> 服务会主动更新已经从配置中心加载了的配置吗？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#针对nacos如何实现动态加载配置" class="toc-link" data-target="针对nacos如何实现动态加载配置" data-astro-cid-gysqo7gh> 针对Nacos,如何实现动态加载配置？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#如果此时动态加载配置而配置中心此时是下线状态会加载到空配置还是继续使用原来的已加载配置" class="toc-link" data-target="如果此时动态加载配置而配置中心此时是下线状态会加载到空配置还是继续使用原来的已加载配置" data-astro-cid-gysqo7gh> 如果此时动态加载配置，而配置中心此时是下线状态，会加载到空配置还是继续使用原来的已加载配置？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#spring-cloud中配置文件加载顺序是怎么样的" class="toc-link" data-target="spring-cloud中配置文件加载顺序是怎么样的" data-astro-cid-gysqo7gh> Spring Cloud中配置文件加载顺序是怎么样的？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#配置中心的地址不配置在applicationyaml里面" class="toc-link" data-target="配置中心的地址不配置在applicationyaml里面" data-astro-cid-gysqo7gh> 配置中心的地址不配置在application.yaml里面？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#bootstrap和application配置文件之间有何区别" class="toc-link" data-target="bootstrap和application配置文件之间有何区别" data-astro-cid-gysqo7gh> bootstrap和application配置文件之间有何区别？ </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#nacos集群架构" class="toc-link" data-target="nacos集群架构" data-astro-cid-gysqo7gh> Nacos集群架构 </a> </li> </ul> </nav> <div class="aside-card quick-return" data-astro-cid-gysqo7gh> <a href="/" class="quick-return-link" data-astro-cid-gysqo7gh>← 返回斷片原稿首頁</a> <a href="/archives/" class="quick-return-link" data-astro-cid-gysqo7gh>☰ 查閱全部年譜</a> </div> </aside> </div> <script type="module">function f(){const c=window.__hitagiReaderCleanup;typeof c=="function"&&(c(),window.__hitagiReaderCleanup=null)}function E(){f();const c=document.getElementById("read-progress-fill"),u=document.getElementById("toc-percent"),o=document.getElementById("toc-list"),r=document.getElementById("article-prose"),m=Array.from(document.querySelectorAll("#toc-list .toc-link"));if(r&&c){let a="";const i=()=>{const s=r.getBoundingClientRect(),g=Math.max(1,r.offsetHeight-window.innerHeight*.6),w=Math.min(g,Math.max(0,-s.top+window.innerHeight*.2)),h=Math.round(w/g*100);c.style.width=`${h}%`,u&&(u.textContent=`${h}%`);let d="";for(const l of m){const e=l.dataset.target;if(!e)continue;const n=document.getElementById(e);n&&n.getBoundingClientRect().top<=130&&(d=e)}if(d!==a){a=d;let l=null;if(m.forEach(e=>{const n=e.dataset.target===d;e.classList.toggle("active",n),n&&(l=e)}),l&&o&&o.scrollHeight>o.clientHeight){const e=l,n=o.getBoundingClientRect(),p=e.getBoundingClientRect();if(p.top<n.top+16||p.bottom>n.bottom-16){const k=o.scrollTop+(p.top-n.top)-o.clientHeight*.38;o.scrollTo({top:Math.max(0,k),behavior:"smooth"})}}}};window.addEventListener("scroll",i,{passive:!0}),window.__hitagiReaderCleanup=()=>{window.removeEventListener("scroll",i)},i()}const t=document.getElementById("gitalk-container");if(t&&t.dataset.clientSecret&&!t.dataset.loaded){t.dataset.loaded="1";const a=document.createElement("link");a.rel="stylesheet",a.href="https://unpkg.com/gitalk@1.8.0/dist/gitalk.css",document.head.appendChild(a);const i=document.createElement("script");i.src="https://unpkg.com/gitalk@1.8.0/dist/gitalk.min.js",i.onload=()=>{const s=window.Gitalk;if(!s)return;t.innerHTML="",new s({clientID:t.dataset.clientId,clientSecret:t.dataset.clientSecret,repo:t.dataset.repo,owner:t.dataset.owner,admin:[t.dataset.owner],id:t.dataset.gitalkId,title:t.dataset.title,proxy:t.dataset.proxy,distractionFreeMode:!1}).render("gitalk-container")},document.head.appendChild(i)}}document.addEventListener("astro:before-swap",f);document.addEventListener("astro:page-load",E);</script>  </main> <!-- Literary Colophon Footer (奥付) --> <footer class="site-footer"> <div class="footer-inner"> <div class="footer-colophon"> <span class="hanko-seal" aria-hidden="true">蕩</span> <div> <div style="font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);"> 你所不知道的物語; — 萌之上，即爲蕩漾 </div> <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">
+© 2020–2026 Hitagi · 建站已運行 <span id="site-runtime">--</span> 天
+</div> </div> </div> <div class="footer-links"> <a href="/archives/">ARCHIVES</a> <a href="/categories/">VOLUMES</a> <a href="/bangumis/">BANGUMI</a> <a href="/atom.xml">ATOM RSS</a> <a href="https://github.com/Echo-xzp" target="_blank" rel="noopener noreferrer">GITHUB</a> </div> </div> </footer> <!-- Local Search Modal --> <div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站內文章檢索"> <div class="search-dialog"> <div class="search-head"> <span class="hanko-seal" style="font-size:0.78rem;">索</span> <input type="search" id="search-input" class="search-input" placeholder="檢索物語……" autocomplete="off"> <button type="button" class="tool-btn" id="btn-search-close">ESC</button> </div> <div class="search-results" id="search-results"> <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。</div> </div> </div> </div> <!-- Image Lightbox Modal --> <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true"> <img id="lightbox-img" alt="預覽大圖"> </div> <!-- Client Controller: Theme, Shaft Transitions, Search, Lightbox, Traditional/Simplified --> <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bs92Kpg6.js"></script> </body> </html> 

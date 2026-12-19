@@ -1,0 +1,645 @@
+<!DOCTYPE html><html lang="zh-Hant" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>关于Netfilter的五个钩子的思考 | 你所不知道的物語;</title><meta name="description" content="前言 我是卖钩子起家的。 朱八八 近期项目有个需求，要修改之前的NAT规则，实现新的NPTv6转换协议（有空再写篇NPTv6转换器的博文吧），于是就是看之前的实现原理，过了一遍整个框架的大致处理逻辑，发现之前的实现上和Linux内核那套实际也差不多，也是在…"><meta name="author" content="Hitagi"><meta name="google-site-verification" content="6WfdBOZ8Sr9V_IZT_sfj_zJMJeYq3Ws4sKkOJijP3d0"><meta name="bing-site-verification" content="B3C314E03131C0B2AC64292C8DB4FF87"><link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/atom+xml" title="你所不知道的物語;" href="/atom.xml"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint --><script>
+      (function () {
+        const applyPrefs = () => {
+          const saved = localStorage.getItem('hitagi-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+
+          const savedMotion = localStorage.getItem('hitagi-motion');
+          const motionAllowed =
+            savedMotion === 'on'
+              ? true
+              : savedMotion === 'off'
+                ? false
+                : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.setAttribute('data-motion', motionAllowed ? 'on' : 'off');
+          return motionAllowed;
+        };
+
+        if (applyPrefs()) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
+        document.addEventListener('astro:after-swap', applyPrefs);
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.C5egrBYs.css">
+<link rel="stylesheet" href="/_astro/_slug_.C4lAtufJ.css"></head> <body data-scene-kanji="斷章" data-scene-tone="kuro"> <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) --> <div id="shaft-curtain" aria-hidden="true" data-scene="kuro" data-astro-transition-persist="astro-lghwugw3-1"> <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span> <div class="curtain-frame"> <div class="curtain-kanji" id="curtain-kanji">斷章</div> <div class="curtain-meta" id="curtain-meta">你所不知道的物語;</div> </div> <span class="curtain-corner br">HITAGI.ICU</span> </div> <!-- Top Navigation Bar --> <header class="site-header"> <div class="header-inner"> <a href="/" class="brand" aria-label="你所不知道的物語;"> <span class="brand-mark" aria-hidden="true">物</span> <span>你所不知道的物語<span class="brand-semi">;</span></span> </a> <nav aria-label="主導航"> <ul class="nav-links"> <li class="nav-item"> <a href="/" class="nav-link">首頁</a> </li> <li class="nav-item"> <a href="/archives/" class="nav-link active" aria-haspopup="true">
+歸檔 <span style="font-size:0.7em;opacity:0.65;">▾</span> </a> <div class="nav-dropdown-menu" role="menu"> <a href="/archives/" role="menuitem"><span>時間軸</span><span>年譜</span></a> <a href="/categories/" role="menuitem"><span>分類</span><span>卷目</span></a> <a href="/tags/" role="menuitem"><span>標籤</span><span>索引</span></a> </div> </li> <li class="nav-item"> <a href="/link/" class="nav-link">友鏈</a> </li> <li class="nav-item"> <a href="/bangumis/" class="nav-link">追番</a> </li> <li class="nav-item"> <a href="/about/" class="nav-link">關於</a> </li> </ul> </nav> <div class="nav-tools"> <button type="button" class="tool-btn" id="btn-search" title="檢索文章 (Ctrl+K 或 /)" aria-label="檢索文章"> <span>檢索</span> <kbd class="tool-kbd">/</kbd> </button> <button type="button" class="tool-btn ignore-opencc" id="btn-script" title="簡繁轉換" aria-label="簡繁轉換"> <span id="script-label">簡</span> </button> <button type="button" class="tool-btn tool-hide-xs" id="btn-motion" title="切換物語過場演出" aria-label="切換物語過場演出"> <span class="tool-label-hide-sm">演出</span> <span id="motion-dot" style="color:var(--shaft-crimson);">●</span> </button> <button type="button" class="tool-btn" id="btn-theme" title="切換明暗模式 (原稿 / 黒幕)" aria-label="切換明暗模式"> <span id="theme-label">黒幕</span> </button> <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="打開導航菜單" aria-expanded="false">
+☰
+</button> </div> </div> </header> <!-- Mobile Navigation Drawer --> <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"> <ul class="mobile-drawer-list"> <li><a href="/"><span>首頁</span><span style="opacity:0.45;font-size:0.85rem;">物語原稿</span></a></li> <li><a href="/archives/"><span>時間軸</span><span style="opacity:0.45;font-size:0.85rem;">歸檔年譜</span></a></li> <li><a href="/categories/"><span>分類</span><span style="opacity:0.45;font-size:0.85rem;">物語卷目</span></a></li> <li><a href="/tags/"><span>標籤</span><span style="opacity:0.45;font-size:0.85rem;">關鍵索引</span></a></li> <li><a href="/link/"><span>友鏈</span><span style="opacity:0.45;font-size:0.85rem;">交遊名錄</span></a></li> <li><a href="/bangumis/"><span>追番</span><span style="opacity:0.45;font-size:0.85rem;">番劇畫廊</span></a></li> <li><a href="/about/"><span>關於</span><span style="opacity:0.45;font-size:0.85rem;">筆者檔案</span></a></li> </ul> <div class="mobile-drawer-controls"> <button type="button" class="tool-btn" id="btn-motion-mobile" style="width:100%;justify-content:space-between;height:40px;padding:0 0.85rem;"> <span>物語過場演出</span> <span id="motion-mobile-state">開啟 ●</span> </button> </div> </div> <!-- Main Page Content --> <main class="site-main">   <div class="read-progress-track" aria-hidden="true" data-astro-cid-gysqo7gh> <div class="read-progress-fill" id="read-progress-fill" data-astro-cid-gysqo7gh></div> </div>  <header class="post-hero manuscript-bg" data-astro-cid-gysqo7gh> <div class="post-hero-cover" aria-hidden="true" data-astro-cid-gysqo7gh> <img src="/img/cover8.png" alt="" data-astro-cid-gysqo7gh> </div> <div class="container post-hero-inner" data-astro-cid-gysqo7gh> <div class="post-hero-stamps" data-astro-cid-gysqo7gh> <span class="hanko-seal" data-astro-cid-gysqo7gh>核</span> <span class="post-ep-chip" data-astro-cid-gysqo7gh>第六三話</span> <a href="/categories/Linux/" class="post-cat-chip" data-astro-cid-gysqo7gh> Linux </a> </div> <h1 class="post-main-title" data-astro-cid-gysqo7gh>关于Netfilter的五个钩子的思考</h1> <p class="post-lead-fragment" data-astro-cid-gysqo7gh>「每一個數據包穿行內核的旅途，都要經過五道無聲的審判之門。」</p> <div class="post-meta-row" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh><time datetime="2025-05-14T11:56:58.000Z" data-astro-cid-gysqo7gh>刊載 2025-05-14</time></span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>約 4355 字</span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>閱讀需 12 分鐘</span> </div> <div class="post-tags-row" data-astro-cid-gysqo7gh> <a href="/tags/Linux/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Linux </a><a href="/tags/iptables/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#iptables </a><a href="/tags/conntrack/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#conntrack </a><a href="/tags/netfilter/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#netfilter </a><a href="/tags/hooks/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#hooks </a> </div> </div> </header>  <div class="container reader-grid" data-astro-cid-gysqo7gh> <article class="reader-article" data-astro-cid-gysqo7gh> <div class="prose" id="article-prose" data-astro-cid-gysqo7gh> <h1 id="前言">前言</h1>
+<blockquote>
+<p>我是卖钩子起家的。 ---朱八八</p>
+</blockquote>
+<p>近期项目有个需求，要修改之前的<code>NAT</code>规则，实现新的<code>NPTv6</code>转换协议（有空再写篇NPTv6转换器的博文吧），于是就是看之前的实现原理，过了一遍整个框架的大致处理逻辑，发现之前的实现上和<code>Linux</code>内核那套实际也差不多，也是在项目自己实现的<code>netfilter</code>上处理的，而自己实现的这个<code>netfilter</code>感觉和内核的实现也是大差不差，实际一些细节上可能有所出入，但是基本的几个钩子过程上的处理好像都差不多了。</p>
+<h1 id="netfilter">Netfilter</h1>
+<p>之前就知道<code>netfilter</code>，也知道有钩子（hooks）这个东西，但是它具体是干什么的却不是很清楚。</p>
+<p>定义：<code>netfilter</code> 是 Linux 内核中一套用于处理网络数据包的“<strong>框架</strong>”。</p>
+<h2 id="netfilter-框架体现">Netfilter 框架体现</h2>
+<table>
+<thead>
+<tr>
+<th>组成部分</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>钩子点定义</td>
+<td>内核中明确了协议栈的关键位置插入处理逻辑的位置（5 个）</td>
+</tr>
+<tr>
+<td><code>nf_hook_ops</code></td>
+<td>提供注册钩子函数的标准接口</td>
+</tr>
+<tr>
+<td>链式处理机制</td>
+<td>所有注册函数被串联执行，每个函数可决定包的命运</td>
+</tr>
+<tr>
+<td>内核模块（如 ip_tables）</td>
+<td>实现具体的逻辑、策略规则（如 NAT、防火墙）</td>
+</tr>
+</tbody>
+</table>
+<p><code>Netfilter</code> 是内核网络协议栈中的钩子机制框架，它在数据包流经的关键路径埋设了钩子点（锚点），开发者或用户通过内核模块（如 <code>iptables</code>、<code>nftables</code>）在这些点上注册处理逻辑，用户空间工具通过规则配置间接控制这些逻辑，实现包过滤、NAT、流控等功能。</p>
+<blockquote>
+<p>可以把协议栈想象成一条流水线，而 Netfilter 就是在流水线上开了几个窗口（锚点），你可以通过这几个窗口：</p>
+<ul>
+<li><strong>观察</strong>包（LOG）</li>
+<li><strong>拦截</strong>包（DROP）</li>
+<li><strong>放行</strong>包（ACCEPT）</li>
+<li><strong>修改</strong>包（SNAT/DNAT）</li>
+<li><strong>标记</strong>包（MARK）</li>
+</ul>
+<p>用户态可以告诉这些窗口要干啥（规则），而真正干活的是挂在窗口上的内核模块（处理逻辑）</p>
+</blockquote>
+<h2 id="钩子点">钩子点</h2>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>                    用户态应用</span></span>
+<span class="line"><span>                          ▲</span></span>
+<span class="line"><span>       ┌──────────────────┼──────────────────┐</span></span>
+<span class="line"><span>       │                  │                  │</span></span>
+<span class="line"><span> PRE_ROUTING → ROUTING → LOCAL_IN           LOCAL_OUT</span></span>
+<span class="line"><span>       │                  │                  │</span></span>
+<span class="line"><span> FORWARD             LOCAL_PROCESS         POST_ROUTING</span></span>
+<span class="line"><span>       ▼                  ▼                  ▼</span></span>
+<span class="line"><span>                   ─────内核协议栈─────</span></span>
+<span class="line"><span></span></span></code></pre>
+<p>内核里的钩子定义<code>include/linux/netfilter_ipv4.h</code></p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">enum</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> nf_inet_hooks </span><span style="color:#24292E;--shiki-dark:#9ABDF5">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    NF_INET_PRE_ROUTING</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">   // 0</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    NF_INET_LOCAL_IN</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">      // 1</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    NF_INET_FORWARD</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">       // 2</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    NF_INET_LOCAL_OUT</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     // 3</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    NF_INET_POST_ROUTING</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  // 4</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    NF_INET_NUMHOOKS</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">       // 5, 非钩子，只表示数量</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span></code></pre>
+<h3 id="-nf_inet_pre_routing0">① <code>NF_INET_PRE_ROUTING</code>（0）</h3>
+<p><strong>时机</strong>：数据包<strong>刚到达网络接口</strong>，在进入本地协议栈、做路由判断之前。</p>
+<p><strong>用途</strong>：</p>
+<ul>
+<li>修改目标地址（<strong>DNAT</strong>）</li>
+<li>早期丢包</li>
+<li>检查来源合法性（如源地址过滤）</li>
+</ul>
+<p><strong>常用表/链</strong>：</p>
+<ul>
+<li><code>raw</code> 表</li>
+<li><code>nat</code> 表中的 <code>PREROUTING</code> 链</li>
+<li><code>mangle</code> 表的 <code>PREROUTING</code></li>
+</ul>
+<hr>
+<h3 id="-nf_inet_local_in1">② <code>NF_INET_LOCAL_IN</code>（1）</h3>
+<p><strong>时机</strong>：数据包已经确认是要发往本机的，准备进入用户空间处理前。</p>
+<p><strong>用途</strong>：</p>
+<ul>
+<li>本地防火墙过滤（例如允许某些端口）</li>
+<li>最后机会拦截入站包</li>
+</ul>
+<p><strong>常用表/链</strong>：</p>
+<ul>
+<li><code>filter</code> 表的 <code>INPUT</code> 链</li>
+<li><code>mangle</code> 表的 <code>INPUT</code></li>
+</ul>
+<hr>
+<h3 id="-nf_inet_forward2">③ <code>NF_INET_FORWARD</code>（2）</h3>
+<p><strong>时机</strong>：包不是发往本地，而是要转发出去，比如路由器场景。</p>
+<p><strong>用途</strong>：</p>
+<ul>
+<li>转发规则控制（启用路由功能时）</li>
+<li>防火墙控制通过主机的转发流量</li>
+</ul>
+<p><strong>常用表/链</strong>：</p>
+<ul>
+<li><code>filter</code> 表的 <code>FORWARD</code></li>
+<li><code>mangle</code> 表的 <code>FORWARD</code></li>
+</ul>
+<hr>
+<h3 id="-nf_inet_local_out3">④ <code>NF_INET_LOCAL_OUT</code>（3）</h3>
+<p><strong>时机</strong>：包是本机用户进程生成的，还没经过路由判定。</p>
+<p><strong>用途</strong>：</p>
+<ul>
+<li>修改或拦截本机发出的数据包</li>
+<li>阻止某些进程发送数据</li>
+</ul>
+<p><strong>常用表/链</strong>：</p>
+<ul>
+<li><code>raw</code> 表的 <code>OUTPUT</code></li>
+<li><code>filter</code> 表的 <code>OUTPUT</code></li>
+<li><code>nat</code> 表的 <code>OUTPUT</code></li>
+</ul>
+<hr>
+<h3 id="-nf_inet_post_routing4">⑤ <code>NF_INET_POST_ROUTING</code>（4）</h3>
+<p><strong>时机</strong>：包已经确定路由（无论来自本地还是转发），马上要发出去了。</p>
+<p><strong>用途</strong>：</p>
+<ul>
+<li>修改源地址（<strong>SNAT</strong>）</li>
+<li>最后阶段处理出站包</li>
+</ul>
+<p><strong>常用表/链</strong>：</p>
+<ul>
+<li><code>nat</code> 表的 <code>POSTROUTING</code></li>
+<li><code>mangle</code> 表的 <code>POSTROUTING</code></li>
+</ul>
+<h3 id="总结表格">总结表格</h3>
+<table>
+<thead>
+<tr>
+<th>钩子点名</th>
+<th>时机</th>
+<th>典型用途</th>
+<th>涉及表/链</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRE_ROUTING (0)</td>
+<td>包一到就触发</td>
+<td>DNAT、防火墙、QoS</td>
+<td><code>raw</code>, <code>mangle</code>, <code>nat</code></td>
+</tr>
+<tr>
+<td>LOCAL_IN (1)</td>
+<td>确定是发往本机</td>
+<td>防火墙过滤入站流量</td>
+<td><code>filter</code>, <code>mangle</code></td>
+</tr>
+<tr>
+<td>FORWARD (2)</td>
+<td>包需要转发</td>
+<td>控制路由流量</td>
+<td><code>filter</code>, <code>mangle</code></td>
+</tr>
+<tr>
+<td>LOCAL_OUT (3)</td>
+<td>本机发出的包</td>
+<td>本地防火墙、拦截</td>
+<td><code>raw</code>, <code>filter</code>, <code>nat</code></td>
+</tr>
+<tr>
+<td>POST_ROUTING (4)</td>
+<td>发出去前最后一步</td>
+<td>SNAT、标记出站包</td>
+<td><code>mangle</code>, <code>nat</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="钩子与协议栈">钩子与协议栈</h2>
+<p>有个问题，钩子和协议栈有啥关系呢？是属于协议栈里面的东西？还是剥离出协议栈的？</p>
+<h3 id="实现角度">实现角度</h3>
+<p><strong>Netfilter 是嵌入在协议栈中的“钩子机制”</strong></p>
+<p>✅ 钩子点<strong>确实是协议栈中的一部分</strong>，嵌在协议栈各个关键函数中。</p>
+<p>举个真实例子（来自内核源码，以 IPv4 为例）：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">c复制编辑</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">// linux/net/ipv4/ip_input.c</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">int</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> ip_rcv</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">struct</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> sk_buff </span><span style="color:#D73A49;--shiki-dark:#89DDFF">*</span><span style="color:#E36209;--shiki-dark:#E0AF68">skb</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> struct</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> net_device </span><span style="color:#D73A49;--shiki-dark:#89DDFF">*</span><span style="color:#E36209;--shiki-dark:#E0AF68">dev</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#89DDFF"> ...</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    ...</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    if</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">nf_hook</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">NFPROTO_IPV4</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> NF_INET_PRE_ROUTING</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> skb</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> ...</span><span style="color:#24292E;--shiki-dark:#9ABDF5">))</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        return</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  // 如果 Netfilter 拦截处理了，就不往下走</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    ...</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    return</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> ip_rcv_finish</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">skb</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<p>这说明：</p>
+<ul>
+<li>数据包刚到内核，就先走了 <code>NF_INET_PRE_ROUTING</code> 钩子（这一步属于 Netfilter）。</li>
+<li>如果没有被丢弃/处理掉，再继续走 <code>ip_rcv_finish()</code> 进入协议栈真正的 IP 层处理。</li>
+</ul>
+<p>类似的钩子在 <code>ip_forward()</code>、<code>ip_output()</code>、<code>ip_local_deliver()</code> 等函数中也有嵌入。</p>
+<p>👉 所以这些钩子是 <strong>直接嵌入在协议栈处理流程里的函数调用点</strong>。</p>
+<h3 id="架构设计">架构设计</h3>
+<p><strong>Netfilter 是“协议栈的扩展机制”</strong></p>
+<p>虽然代码嵌在协议栈中，但从架构上，Linux 把 Netfilter 视作一个<strong>插件式的包处理框架</strong> —— 类似于协议栈的“扩展点”。</p>
+<p>这有几个关键特性：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>协议无关设计</td>
+<td>Netfilter 支持 IPv4、IPv6、桥接、甚至子系统如 Bluetooth</td>
+</tr>
+<tr>
+<td>插件式钩子注册机制</td>
+<td>外部模块（如 iptables）通过 <code>nf_register_net_hook()</code> 动态插入逻辑</td>
+</tr>
+<tr>
+<td>可以不使用</td>
+<td>若未加载 <code>ip_tables</code> 或未配置规则，这些钩子点不会做任何事，性能无损</td>
+</tr>
+<tr>
+<td>与协议实现解耦</td>
+<td>钩子点与核心协议处理逻辑（如 TCP/IP stack）互不干扰，遵循 SRP（单一职责）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="总结">总结</h3>
+<table>
+<thead>
+<tr>
+<th>类比</th>
+<th>协议栈</th>
+<th>Netfilter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高速公路</td>
+<td>网络协议栈</td>
+<td>是道路上的“收费站/监控卡口”</td>
+</tr>
+<tr>
+<td>主干函数</td>
+<td><code>ip_rcv()</code>、<code>ip_forward()</code> 等</td>
+<td>在中间插入了 <code>nf_hook()</code> 调用</td>
+</tr>
+<tr>
+<td>是否属于协议栈</td>
+<td>✅ 是</td>
+<td>✅ 属于，是内核网络协议处理逻辑的一部分</td>
+</tr>
+</tbody>
+</table>
+<p>Netfilter 的钩子点本质上属于协议栈的组成部分，嵌在网络协议栈的数据路径中，但它通过模块化的机制把协议栈处理“开放出来”，让其他模块可以动态插入处理逻辑。</p>
+<h2 id="内核态">内核态</h2>
+<p>从之前与协议栈的关系其实也能看出<code>netfilter</code>其实是属于内核态的东西了。</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>所属空间</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Netfilter 本身</strong></td>
+<td>✅ 内核态</td>
+<td>在协议栈中嵌入，C 语言实现，运行在 Ring 0</td>
+</tr>
+<tr>
+<td><strong>iptables/nftables 工具</strong></td>
+<td>❎ 用户态</td>
+<td>控制命令/规则编辑器，用于设置规则</td>
+</tr>
+<tr>
+<td><strong>netlink/socket 接口</strong></td>
+<td>通信桥梁</td>
+<td>用户态和内核态之间的数据通道</td>
+</tr>
+</tbody>
+</table>
+<h1 id="iptables">iptables</h1>
+<h2 id="定义">定义</h2>
+<p><strong><code>iptables</code> 是一个用户态命令行工具，用来配置 Linux 内核中的 Netfilter 子系统。</strong></p>
+<p>你可以用它来定义防火墙规则，例如：</p>
+<ul>
+<li>放行/拦截某个端口的包</li>
+<li>做 NAT 转换</li>
+<li>标记流量</li>
+<li>日志记录等</li>
+</ul>
+<p>⚠️ 注意：<strong>iptables 自身不处理包，它只是告诉内核该怎么处理包。</strong></p>
+<h2 id="四表五链">四表五链</h2>
+<h3 id="-表tables定义你要做什么类型的操作">🔷 表（tables）：定义<strong>你要做什么类型的操作</strong></h3>
+<table>
+<thead>
+<tr>
+<th>表名</th>
+<th>用途</th>
+<th>常见链</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter</code></td>
+<td>默认表，做<strong>包过滤</strong></td>
+<td><code>INPUT</code>, <code>OUTPUT</code>, <code>FORWARD</code></td>
+</tr>
+<tr>
+<td><code>nat</code></td>
+<td>做 NAT（SNAT, DNAT）</td>
+<td><code>PREROUTING</code>, <code>POSTROUTING</code>, <code>OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>mangle</code></td>
+<td>修改包（TTL, TOS, MARK）</td>
+<td>所有 5 条链都支持</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td>跳过连接跟踪（conntrack）等</td>
+<td><code>PREROUTING</code>, <code>OUTPUT</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="-链chains对应-netfilter-的钩子点">🔗 链（chains）：对应 Netfilter 的<strong>钩子点</strong></h3>
+<table>
+<thead>
+<tr>
+<th>链名</th>
+<th>时机</th>
+<th>对应钩子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PREROUTING</code></td>
+<td>包刚到达接口</td>
+<td><code>NF_INET_PRE_ROUTING</code></td>
+</tr>
+<tr>
+<td><code>INPUT</code></td>
+<td>发往本机</td>
+<td><code>NF_INET_LOCAL_IN</code></td>
+</tr>
+<tr>
+<td><code>FORWARD</code></td>
+<td>要转发的包</td>
+<td><code>NF_INET_FORWARD</code></td>
+</tr>
+<tr>
+<td><code>OUTPUT</code></td>
+<td>本机发出的包</td>
+<td><code>NF_INET_LOCAL_OUT</code></td>
+</tr>
+<tr>
+<td><code>POSTROUTING</code></td>
+<td>包要发出去了</td>
+<td><code>NF_INET_POST_ROUTING</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="nftables">nftables</h1>
+<h2 id="定义-1">定义</h2>
+<p><code>nftables</code>（简称 <strong><code>nft</code></strong>）——这是 <code>iptables</code> 的“继任者”，也是 <strong>Linux 网络包过滤的现代工具</strong>。</p>
+<blockquote>
+<p><code>nft</code> 是 Linux 防火墙的新一代用户态工具，配置内核中的 Netfilter 子系统，替代 <code>iptables</code>、<code>ip6tables</code>、<code>arptables</code> 和 <code>ebtables</code>。</p>
+</blockquote>
+<h2 id="对比">对比</h2>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th><code>iptables</code></th>
+<th><code>nftables</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配置工具</td>
+<td><code>iptables</code>、<code>ip6tables</code></td>
+<td>一个统一的：<code>nft</code></td>
+</tr>
+<tr>
+<td>表和链结构</td>
+<td>每种功能一套表</td>
+<td>所有功能合一，结构更统一</td>
+</tr>
+<tr>
+<td>表达式语法</td>
+<td>基于命令行参数拼接</td>
+<td>类似脚本语言，结构清晰</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>较低，线性匹配规则</td>
+<td>内核中是<strong>状态机匹配</strong>，效率高</td>
+</tr>
+<tr>
+<td>可扩展性</td>
+<td>差，新功能要补模块</td>
+<td>高，很多特性通过扩展字段即可支持</td>
+</tr>
+<tr>
+<td>状态和计数支持</td>
+<td>有限</td>
+<td>强大，可组合条件、使用映射等</td>
+</tr>
+<tr>
+<td>支持 IPv4+IPv6 合并规则</td>
+<td>❌</td>
+<td>✅ 一条规则支持两者</td>
+</tr>
+</tbody>
+</table>
+<h2 id="状态机与性能优化">状态机与性能优化</h2>
+<p>nft 在内核中用的是 BPF-style 的规则状态机（不像 iptables 的链式匹配），这意味着：</p>
+<ul>
+<li>规则可跳转、组合、复用，性能更高</li>
+<li>支持高级数据结构：<strong>集合、映射、计数器</strong></li>
+<li>动态添加规则不会阻塞主规则集，适合高并发环境</li>
+</ul>
+<h2 id="使用">使用</h2>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#C0CAF5">sudo</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> nft</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> list</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> ruleset</span></span></code></pre>
+<p>示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="toml"><code><span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">table inet my_table {</span></span>
+<span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">  chain input {</span></span>
+<span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">    type filter hook input priority 0;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">    tcp dport 22 accept     </span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"># 允许 SSH</span></span>
+<span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">    ip saddr 192.168.1.0/24 drop   </span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"># 拒绝内网段</span></span>
+<span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">  }</span></span>
+<span class="line"><span style="color:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF5370;--shiki-dark-font-style:inherit">}</span></span></code></pre>
+<p>从现实来看它的表规则也更加清楚了</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>一个命名空间：</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>[table] 表：网络协议（inet/ip/ip6/arp）</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>[chain] 链：hook 点（input/output/...）</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>[rules] 规则：表达式（packet match → action）</span></span></code></pre>
+<h1 id="ufw与firewalld">UFW与firewalld</h1>
+<h2 id="往事重提">往事重提</h2>
+<p>其实认识<code>iptable</code>最初是通过<code>firewalld</code>认识的，相信每个人用红帽系的云服务都会遇到服务不通然后研究如何用<code>firewalld</code>开放端口的经历吧。换到<code>ubuntu</code>上面，想用命令<code>firewalld</code>的命令开放端口，结果又发现没这个东西了，研究一下才知道<code>ubuntu</code>是用<code>ufw</code>，当时好像是搜索的时候才知道原来<code>ufw</code>也就是<code>iptables</code>的一个前端，按照这个思路再一搜，果然<code>firwalld</code>也是基于<code>iptables</code>实现的啊。</p>
+<h2 id="ufw">ufw</h2>
+<h3 id="-ufw-的核心功能">✅ <strong><code>ufw</code> 的核心功能</strong></h3>
+<p><code>ufw</code> 是一个简化的命令行防火墙工具，旨在使防火墙配置更加简单，尤其适合不熟悉 <code>iptables</code> 或 <code>nftables</code> 的用户。它默认使用 <code>iptables</code>（或在支持的系统中，<code>nft</code>）来管理网络规则。</p>
+<ul>
+<li><strong>简化规则管理</strong>：<code>ufw</code> 提供了非常简单的命令来添加、删除、列出和管理规则。</li>
+<li><strong>适用于桌面和服务器</strong>：尤其适合桌面环境，但也可以用于服务器。</li>
+</ul>
+<h3 id="-ufw-与-iptables-的关系">✅ <strong><code>ufw</code> 与 <code>iptables</code> 的关系</strong></h3>
+<ul>
+<li><code>ufw</code> 实际上是 <code>iptables</code> 的一个<strong>前端工具</strong>，通过简单的命令来配置复杂的防火墙规则。</li>
+<li><code>ufw</code> 会生成相应的 <code>iptables</code> 规则并将它们添加到 <code>iptables</code> 中，因此所有的规则最终都是由 <code>iptables</code>（或 <code>nft</code>）来执行。</li>
+</ul>
+<p>例如，当你运行 <code>ufw allow 22</code> 时，<code>ufw</code> 会在后台生成类似于以下的 <code>iptables</code> 规则：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#C0CAF5">iptables</span><span style="color:#005CC5;--shiki-dark:#E0AF68"> -A</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> INPUT</span><span style="color:#005CC5;--shiki-dark:#E0AF68"> -p</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> tcp</span><span style="color:#005CC5;--shiki-dark:#E0AF68"> --dport</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 22</span><span style="color:#005CC5;--shiki-dark:#E0AF68"> -j</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> ACCEPT</span></span></code></pre>
+<h3 id="-ufw-与-nft-的关系">✅ <strong><code>ufw</code> 与 <code>nft</code> 的关系</strong></h3>
+<ul>
+<li>在支持 <code>nftables</code> 的系统上，<code>ufw</code> 会自动切换到 <code>nft</code>，并使用 <code>nft</code> 来配置防火墙规则。</li>
+<li>在现代的 Linux 发行版上，<code>ufw</code> 会检测系统是否支持 <code>nftables</code>，如果支持，它将自动使用 <code>nft</code> 进行管理。</li>
+</ul>
+<h2 id="firewalld">firewalld</h2>
+<h3 id="-firewalld-的核心功能">✅ <strong><code>firewalld</code> 的核心功能</strong></h3>
+<p><code>firewalld</code> 是一个动态管理防火墙规则的工具，广泛用于 <strong>CentOS</strong>、<strong>RHEL</strong>、<strong>Fedora</strong> 等发行版中。它提供了一种区域化（zone-based）防火墙策略，并且能通过命令行或图形界面进行动态配置。</p>
+<ul>
+<li><strong>区域管理</strong>：<code>firewalld</code> 将网络接口和服务划分为不同的区域，每个区域有不同的防火墙规则。</li>
+<li><strong>动态调整</strong>：不同于 <code>iptables</code>，<code>firewalld</code> 支持实时更改防火墙规则而不需要重启防火墙服务。</li>
+</ul>
+<h3 id="-firewalld-与-iptables-的关系">✅ <strong><code>firewalld</code> 与 <code>iptables</code> 的关系</strong></h3>
+<ul>
+<li><strong><code>firewalld</code> 是 <code>iptables</code> 的封装器</strong>，提供了一个更友好的界面来操作 <code>iptables</code> 规则。</li>
+<li><code>firewalld</code> 内部使用 <strong><code>nftables</code>（如果系统支持）</strong> 或 <strong><code>iptables</code></strong> 来实际执行规则配置，依赖于系统的内核模块。</li>
+<li>在 <code>firewalld</code> 配置的背后，实际上运行的是 <code>iptables</code> 或 <code>nft</code>，因此最终的规则是通过这些工具来应用的。</li>
+</ul>
+<h3 id="-firewalld-与-nft-的关系">✅ <strong><code>firewalld</code> 与 <code>nft</code> 的关系</strong></h3>
+<ul>
+<li><strong><code>firewalld</code> 在支持 <code>nft</code> 的系统中</strong>，默认会使用 <code>nft</code> 来配置和管理规则。</li>
+<li><code>firewalld</code> 通过对 <code>nftables</code>（或 <code>iptables</code>）的封装来动态管理防火墙规则。</li>
+</ul>
+<h2 id="对比-1">对比</h2>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th><code>ufw</code></th>
+<th><code>firewalld</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标用户</td>
+<td>简单易用，面向桌面和服务器</td>
+<td>更适合服务器，支持动态管理</td>
+</tr>
+<tr>
+<td>配置方式</td>
+<td>简单命令行，适合快速设置</td>
+<td>动态管理，支持区域化配置</td>
+</tr>
+<tr>
+<td>底层实现</td>
+<td>依赖 <code>iptables</code> 或 <code>nft</code></td>
+<td>依赖 <code>iptables</code> 或 <code>nft</code></td>
+</tr>
+<tr>
+<td>动态规则支持</td>
+<td>不支持动态修改</td>
+<td>支持动态修改规则</td>
+</tr>
+<tr>
+<td>配置语言</td>
+<td>无（只需简单命令）</td>
+<td>基于区域/服务的配置系统</td>
+</tr>
+<tr>
+<td>典型命令</td>
+<td><code>ufw allow</code>, <code>ufw deny</code></td>
+<td><code>firewall-cmd --zone=public --add-port=22/tcp</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="conntrack">conntrack</h1>
+<p><strong>连接追踪（<code>conntrack</code>）</strong> 是在 <strong>Netfilter</strong> 框架内实现的，并且它的创建和销毁<strong>并不是单纯地发生在某个特定的钩子过程中</strong>。它的工作是依赖于 <code>Netfilter</code> 的各个钩子点，但<strong>连接的状态管理和生命周期是与协议栈的处理过程紧密相连的</strong>。</p>
+<h2 id="连接追踪的基本工作流程">连接追踪的基本工作流程</h2>
+<ol>
+<li><strong>连接追踪的创建</strong>：当一个新的网络连接（例如，TCP 建立三次握手的初始 SYN 包）进入 <code>Netfilter</code> 时，连接追踪会在 <strong><code>NF_INET_PRE_ROUTING</code></strong> 钩子点的早期阶段创建一个新的连接跟踪条目。它会基于包的元数据（源IP、目标IP、端口号、协议类型等）来判断是否需要建立新的连接条目。如果没有找到现有的条目，就会创建一个新的连接条目。</li>
+<li><strong>连接状态管理</strong>：
+<ul>
+<li>每当一个数据包通过 <code>Netfilter</code> 时，<code>conntrack</code> 会检查该数据包是否属于已知连接，或者是否需要为其创建一个新的连接追踪条目。</li>
+<li>每个数据包在经过 <code>Netfilter</code> 处理时，都会被分配一个连接的“状态”，这些状态包括：
+<ul>
+<li><code>NEW</code>：新的连接。</li>
+<li><code>ESTABLISHED</code>：已经建立的连接。</li>
+<li><code>RELATED</code>：与某个已存在连接相关联的流量。</li>
+<li><code>INVALID</code>：无效连接（如反向的 SYN 包）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>连接追踪的销毁</strong>：当连接的生命周期结束（如 TCP 会话的四次挥手结束或连接超时），连接追踪条目会被删除或标记为超时。在 <strong><code>NF_INET_POST_ROUTING</code></strong> 钩子阶段，某些数据包离开时，连接追踪可能会被更新或销毁。</li>
+</ol>
+<hr>
+<h2 id="具体的钩子点与连接追踪的关系">具体的钩子点与连接追踪的关系</h2>
+<ol>
+<li><strong><code>NF_INET_PRE_ROUTING</code></strong>（数据包刚进入协议栈前）
+<ul>
+<li>在这个阶段，连接追踪模块会检查数据包是否属于已有的连接，如果没有，且数据包是发起连接的第一个包（例如 TCP SYN），则会创建新的连接追踪条目。</li>
+</ul>
+</li>
+<li><strong><code>NF_INET_LOCAL_IN</code></strong>（本机接收的数据包）
+<ul>
+<li>如果数据包是发往本机的，连接追踪会更新该数据包的连接状态。若是响应包（如 TCP ACK 包），连接追踪将确认该包属于已建立的连接。</li>
+</ul>
+</li>
+<li><strong><code>NF_INET_FORWARD</code></strong>（转发的数据包）
+<ul>
+<li>如果数据包是转发的，连接追踪会根据原始源和目标地址判断该包是否属于已有连接，更新连接状态。</li>
+</ul>
+</li>
+<li><strong><code>NF_INET_LOCAL_OUT</code></strong>（本机发送的包）
+<ul>
+<li>在这里，连接追踪会检查本机发出的包是否已经有对应的连接条目，若是响应包，则状态会更新。</li>
+</ul>
+</li>
+<li><strong><code>NF_INET_POST_ROUTING</code></strong>（包即将离开协议栈）
+<ul>
+<li>当包离开系统时，连接追踪会完成最终的状态更新，若连接终止（如 TCP 四次挥手），对应的连接追踪条目会被销毁。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="连接追踪与协议栈的关系">连接追踪与协议栈的关系</h2>
+<ul>
+<li><strong>协议栈和连接追踪协作</strong>：虽然连接追踪是在 <code>Netfilter</code> 中实现的，它和协议栈是密切协作的。在协议栈处理过程中，<strong>连接的状态变化</strong>（如从 <code>SYN</code> 到 <code>ESTABLISHED</code>）是由协议栈本身决定的，而连接追踪通过监控数据包流动来实时更新其连接条目。</li>
+<li><strong>协议栈层面上的连接</strong>：协议栈层面上的连接（如 TCP 连接）与连接追踪是紧密关联的。当协议栈处理连接（例如，TCP 握手时），它会向 <code>Netfilter</code> 注册状态，<code>Netfilter</code> 使用这些信息来维护连接追踪条目。因此，连接追踪是对协议栈连接状态的一种<strong>外部管理</strong>。</li>
+</ul>
+<hr>
+<h2 id="总结-1">总结</h2>
+<ul>
+<li>连接追踪（<code>conntrack</code>）是在 <strong><code>Netfilter</code> 的钩子过程中创建和管理的</strong>，但它的生命周期和状态变化与协议栈的连接状态密切相关。</li>
+<li>在每个钩子点，<code>Netfilter</code> 都会查询或更新 <code>conntrack</code> 条目，但<strong>连接的具体生命周期管理是与协议栈的状态机协作的</strong>。</li>
+<li><strong>连接追踪条目</strong>在包到达协议栈时创建，并在协议栈连接结束（例如 TCP 连接关闭）或超时后销毁。</li>
+</ul>
+<h2 id="conntrack工具">conntrack工具</h2>
+<p><strong><code>conntrack</code></strong> 工具是用于查看和管理 Linux 系统中 <strong>连接追踪表</strong>（Connection Tracking Table，简称 <strong>conntrack table</strong>）的工具。它是一个非常有用的工具，可以帮助我们诊断和调试网络连接，并且在 <code>Netfilter</code> 框架下提供连接追踪的管理和查询功能。</p>
+<ul>
+<li><strong><code>conntrack</code> 工具</strong> 是 <strong>Netfilter</strong> 的一部分，用来查看和管理 <strong>连接追踪表</strong>（<code>conntrack table</code>），这些表是由 Netfilter 在内核中维护的。</li>
+<li><strong><code>conntrack</code></strong> 工具与 <strong><code>iptables</code></strong> 和 <strong><code>nftables</code></strong> 配合，提供连接状态跟踪和管理功能。<code>iptables</code> 和 <code>nftables</code> 使用连接追踪表来决定是否允许数据包进入、离开或被拒绝。</li>
+</ul>
+<h1 id="总结-2">总结</h1>
+<p>做点实际项目还是有提升自己对内核上的一些机制的了解，起码有个了解的契机和窗口了。但是感觉还是停在表面上，比如钩子具体在哪里起作用的，钩子是如何工作的，在协议栈上又是什么的行为，这些自己也就只有个大概印象，感觉还是要深入看一下内核源码，才能有些具体的了解。也要看工作上有没有这方面的安排了，有空闲时间更想看看<code>Service Mesh</code>的东西，这个感觉还是感兴趣点，但是有点协议栈的知识的话对分布式网络也会有更好的认识吧/。</p> </div> <!-- Copyright Colophon (奥付) --> <aside class="post-colophon" data-astro-cid-gysqo7gh> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>物語筆者</span> <span data-astro-cid-gysqo7gh>Hitagi</span> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>原稿鏈接</span> <a href="https://www.hitagi.icu/posts/9d8590da/" data-astro-cid-gysqo7gh>https://www.hitagi.icu/posts/9d8590da/</a> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>版權聲明</span> <span data-astro-cid-gysqo7gh>
+本篇採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>CC BY-NC-SA 4.0</a> 許可協議，轉載請註明出處。
+</span> </div> </aside> <!-- Prev / Next Page Turners --> <nav class="post-pager" aria-label="上下篇導航" data-astro-cid-gysqo7gh> <a href="/posts/860d40c1/" class="pager-card prev" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>← 較新一篇 · 第六四話</span> <span class="pager-title" data-astro-cid-gysqo7gh>ARP代理的业务实现</span> </a> <a href="/posts/f99377a0/" class="pager-card next" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>第六二話 · 較舊一篇 →</span> <span class="pager-title" data-astro-cid-gysqo7gh>WSL中安装ArchLinux与Minikube</span> </a> </nav> <!-- Related Articles --> <section class="related-section" aria-label="相關篇目" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>相關物語・延伸閱讀</h2> <div class="related-grid" data-astro-cid-gysqo7gh> <a href="/posts/1c41b939/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover1.png" alt="DPDK获取光模块信息" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第七〇話 · 2026-06-14</span> <span class="related-title" data-astro-cid-gysqo7gh>DPDK获取光模块信息</span> </div> </a><a href="/posts/98591088/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover3.png" alt="记自旋触发内核看门狗导致系统重启的思考" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五八話 · 2024-11-16</span> <span class="related-title" data-astro-cid-gysqo7gh>记自旋触发内核看门狗导致系统重启的思考</span> </div> </a><a href="/posts/a90f73e4/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover6.png" alt="离线编译syslog踩坑记录" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五五話 · 2024-09-02</span> <span class="related-title" data-astro-cid-gysqo7gh>离线编译syslog踩坑记录</span> </div> </a><a href="/posts/ec44b35f/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover8.png" alt="Linux中Cron定时任务的踩坑" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五三話 · 2024-07-28</span> <span class="related-title" data-astro-cid-gysqo7gh>Linux中Cron定时任务的踩坑</span> </div> </a> </div> </section> <!-- Comments Section (Gitalk / GitHub Discussions fallback) --> <section class="comments-section" aria-label="評論區" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>讀者批註・評論</h2> <div id="gitalk-container" data-client-id="c2e02f1625dd3048e2af" data-client-secret data-repo="echo-xzp.github.io" data-owner="echo-xzp" data-proxy="https://cors-server.hitagi.icu/github_access_token" data-gitalk-id="3bdea32e4a7f0046198186029cff20ac" data-title="关于Netfilter的五个钩子的思考" data-astro-cid-gysqo7gh> <p class="comment-fallback" data-astro-cid-gysqo7gh>
+歡迎前往
+<a href="https://github.com/echo-xzp/echo-xzp.github.io/issues" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>
+GitHub Issues
+</a>
+留言交流。
+</p> </div> </section> </article> <!-- Sticky Sidebar: TOC + Author Slip --> <aside class="reader-aside" data-astro-cid-gysqo7gh> <div class="aside-card author-mini" data-astro-cid-gysqo7gh> <img src="/img/avatar.jpg" alt="Hitagi" class="author-mini-avatar" data-astro-cid-gysqo7gh> <div data-astro-cid-gysqo7gh> <div class="author-mini-name" data-astro-cid-gysqo7gh>Hitagi</div> <div class="author-mini-desc" data-astro-cid-gysqo7gh>遇到了我的話，請和我說話啊。</div> </div> </div> <nav class="aside-card toc-card" aria-label="文章目錄" data-astro-cid-gysqo7gh> <div class="toc-head" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh>目次・CONTENTS</span> <span id="toc-percent" class="toc-percent" data-astro-cid-gysqo7gh>0%</span> </div> <ul class="toc-list" id="toc-list" data-astro-cid-gysqo7gh> <li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#前言" class="toc-link" data-target="前言" data-astro-cid-gysqo7gh> 前言 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#netfilter" class="toc-link" data-target="netfilter" data-astro-cid-gysqo7gh> Netfilter </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#netfilter-框架体现" class="toc-link" data-target="netfilter-框架体现" data-astro-cid-gysqo7gh> Netfilter 框架体现 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#钩子点" class="toc-link" data-target="钩子点" data-astro-cid-gysqo7gh> 钩子点 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#钩子与协议栈" class="toc-link" data-target="钩子与协议栈" data-astro-cid-gysqo7gh> 钩子与协议栈 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#内核态" class="toc-link" data-target="内核态" data-astro-cid-gysqo7gh> 内核态 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#iptables" class="toc-link" data-target="iptables" data-astro-cid-gysqo7gh> iptables </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#定义" class="toc-link" data-target="定义" data-astro-cid-gysqo7gh> 定义 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#四表五链" class="toc-link" data-target="四表五链" data-astro-cid-gysqo7gh> 四表五链 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#nftables" class="toc-link" data-target="nftables" data-astro-cid-gysqo7gh> nftables </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#定义-1" class="toc-link" data-target="定义-1" data-astro-cid-gysqo7gh> 定义 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#对比" class="toc-link" data-target="对比" data-astro-cid-gysqo7gh> 对比 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#状态机与性能优化" class="toc-link" data-target="状态机与性能优化" data-astro-cid-gysqo7gh> 状态机与性能优化 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#使用" class="toc-link" data-target="使用" data-astro-cid-gysqo7gh> 使用 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#ufw与firewalld" class="toc-link" data-target="ufw与firewalld" data-astro-cid-gysqo7gh> UFW与firewalld </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#往事重提" class="toc-link" data-target="往事重提" data-astro-cid-gysqo7gh> 往事重提 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#ufw" class="toc-link" data-target="ufw" data-astro-cid-gysqo7gh> ufw </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#firewalld" class="toc-link" data-target="firewalld" data-astro-cid-gysqo7gh> firewalld </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#对比-1" class="toc-link" data-target="对比-1" data-astro-cid-gysqo7gh> 对比 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#conntrack" class="toc-link" data-target="conntrack" data-astro-cid-gysqo7gh> conntrack </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#连接追踪的基本工作流程" class="toc-link" data-target="连接追踪的基本工作流程" data-astro-cid-gysqo7gh> 连接追踪的基本工作流程 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#具体的钩子点与连接追踪的关系" class="toc-link" data-target="具体的钩子点与连接追踪的关系" data-astro-cid-gysqo7gh> 具体的钩子点与连接追踪的关系 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#连接追踪与协议栈的关系" class="toc-link" data-target="连接追踪与协议栈的关系" data-astro-cid-gysqo7gh> 连接追踪与协议栈的关系 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#总结-1" class="toc-link" data-target="总结-1" data-astro-cid-gysqo7gh> 总结 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#conntrack工具" class="toc-link" data-target="conntrack工具" data-astro-cid-gysqo7gh> conntrack工具 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#总结-2" class="toc-link" data-target="总结-2" data-astro-cid-gysqo7gh> 总结 </a> </li> </ul> </nav> <div class="aside-card quick-return" data-astro-cid-gysqo7gh> <a href="/" class="quick-return-link" data-astro-cid-gysqo7gh>← 返回斷片原稿首頁</a> <a href="/archives/" class="quick-return-link" data-astro-cid-gysqo7gh>☰ 查閱全部年譜</a> </div> </aside> </div> <script type="module">function f(){const c=window.__hitagiReaderCleanup;typeof c=="function"&&(c(),window.__hitagiReaderCleanup=null)}function E(){f();const c=document.getElementById("read-progress-fill"),u=document.getElementById("toc-percent"),o=document.getElementById("toc-list"),r=document.getElementById("article-prose"),m=Array.from(document.querySelectorAll("#toc-list .toc-link"));if(r&&c){let a="";const i=()=>{const s=r.getBoundingClientRect(),g=Math.max(1,r.offsetHeight-window.innerHeight*.6),w=Math.min(g,Math.max(0,-s.top+window.innerHeight*.2)),h=Math.round(w/g*100);c.style.width=`${h}%`,u&&(u.textContent=`${h}%`);let d="";for(const l of m){const e=l.dataset.target;if(!e)continue;const n=document.getElementById(e);n&&n.getBoundingClientRect().top<=130&&(d=e)}if(d!==a){a=d;let l=null;if(m.forEach(e=>{const n=e.dataset.target===d;e.classList.toggle("active",n),n&&(l=e)}),l&&o&&o.scrollHeight>o.clientHeight){const e=l,n=o.getBoundingClientRect(),p=e.getBoundingClientRect();if(p.top<n.top+16||p.bottom>n.bottom-16){const k=o.scrollTop+(p.top-n.top)-o.clientHeight*.38;o.scrollTo({top:Math.max(0,k),behavior:"smooth"})}}}};window.addEventListener("scroll",i,{passive:!0}),window.__hitagiReaderCleanup=()=>{window.removeEventListener("scroll",i)},i()}const t=document.getElementById("gitalk-container");if(t&&t.dataset.clientSecret&&!t.dataset.loaded){t.dataset.loaded="1";const a=document.createElement("link");a.rel="stylesheet",a.href="https://unpkg.com/gitalk@1.8.0/dist/gitalk.css",document.head.appendChild(a);const i=document.createElement("script");i.src="https://unpkg.com/gitalk@1.8.0/dist/gitalk.min.js",i.onload=()=>{const s=window.Gitalk;if(!s)return;t.innerHTML="",new s({clientID:t.dataset.clientId,clientSecret:t.dataset.clientSecret,repo:t.dataset.repo,owner:t.dataset.owner,admin:[t.dataset.owner],id:t.dataset.gitalkId,title:t.dataset.title,proxy:t.dataset.proxy,distractionFreeMode:!1}).render("gitalk-container")},document.head.appendChild(i)}}document.addEventListener("astro:before-swap",f);document.addEventListener("astro:page-load",E);</script>  </main> <!-- Literary Colophon Footer (奥付) --> <footer class="site-footer"> <div class="footer-inner"> <div class="footer-colophon"> <span class="hanko-seal" aria-hidden="true">蕩</span> <div> <div style="font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);"> 你所不知道的物語; — 萌之上，即爲蕩漾 </div> <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">
+© 2020–2026 Hitagi · 建站已運行 <span id="site-runtime">--</span> 天
+</div> </div> </div> <div class="footer-links"> <a href="/archives/">ARCHIVES</a> <a href="/categories/">VOLUMES</a> <a href="/bangumis/">BANGUMI</a> <a href="/atom.xml">ATOM RSS</a> <a href="https://github.com/Echo-xzp" target="_blank" rel="noopener noreferrer">GITHUB</a> </div> </div> </footer> <!-- Local Search Modal --> <div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站內文章檢索"> <div class="search-dialog"> <div class="search-head"> <span class="hanko-seal" style="font-size:0.78rem;">索</span> <input type="search" id="search-input" class="search-input" placeholder="檢索物語……" autocomplete="off"> <button type="button" class="tool-btn" id="btn-search-close">ESC</button> </div> <div class="search-results" id="search-results"> <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。</div> </div> </div> </div> <!-- Image Lightbox Modal --> <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true"> <img id="lightbox-img" alt="預覽大圖"> </div> <!-- Client Controller: Theme, Shaft Transitions, Search, Lightbox, Traditional/Simplified --> <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bs92Kpg6.js"></script> </body> </html> 

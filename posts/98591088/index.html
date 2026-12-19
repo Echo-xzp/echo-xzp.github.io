@@ -1,0 +1,616 @@
+<!DOCTYPE html><html lang="zh-Hant" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>记自旋触发内核看门狗导致系统重启的思考 | 你所不知道的物語;</title><meta name="description" content="问题描述 业务中有用到一个驱动，但是加载这个驱动并使用他的一些功能时，会导致设备宕机重启。查看内核日志和转储宕机日志，发现时触发了内核软狗。 查看当前系统的看门狗超时时间，发现是5S，这个值一般默认是10S，直接改大这个超时时间到30S后成功解决问题： 至…"><meta name="author" content="Hitagi"><meta name="google-site-verification" content="6WfdBOZ8Sr9V_IZT_sfj_zJMJeYq3Ws4sKkOJijP3d0"><meta name="bing-site-verification" content="B3C314E03131C0B2AC64292C8DB4FF87"><link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/atom+xml" title="你所不知道的物語;" href="/atom.xml"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint --><script>
+      (function () {
+        const applyPrefs = () => {
+          const saved = localStorage.getItem('hitagi-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+
+          const savedMotion = localStorage.getItem('hitagi-motion');
+          const motionAllowed =
+            savedMotion === 'on'
+              ? true
+              : savedMotion === 'off'
+                ? false
+                : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.setAttribute('data-motion', motionAllowed ? 'on' : 'off');
+          return motionAllowed;
+        };
+
+        if (applyPrefs()) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
+        document.addEventListener('astro:after-swap', applyPrefs);
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.C5egrBYs.css">
+<link rel="stylesheet" href="/_astro/_slug_.C4lAtufJ.css"></head> <body data-scene-kanji="斷章" data-scene-tone="kuro"> <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) --> <div id="shaft-curtain" aria-hidden="true" data-scene="kuro" data-astro-transition-persist="astro-lghwugw3-1"> <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span> <div class="curtain-frame"> <div class="curtain-kanji" id="curtain-kanji">斷章</div> <div class="curtain-meta" id="curtain-meta">你所不知道的物語;</div> </div> <span class="curtain-corner br">HITAGI.ICU</span> </div> <!-- Top Navigation Bar --> <header class="site-header"> <div class="header-inner"> <a href="/" class="brand" aria-label="你所不知道的物語;"> <span class="brand-mark" aria-hidden="true">物</span> <span>你所不知道的物語<span class="brand-semi">;</span></span> </a> <nav aria-label="主導航"> <ul class="nav-links"> <li class="nav-item"> <a href="/" class="nav-link">首頁</a> </li> <li class="nav-item"> <a href="/archives/" class="nav-link active" aria-haspopup="true">
+歸檔 <span style="font-size:0.7em;opacity:0.65;">▾</span> </a> <div class="nav-dropdown-menu" role="menu"> <a href="/archives/" role="menuitem"><span>時間軸</span><span>年譜</span></a> <a href="/categories/" role="menuitem"><span>分類</span><span>卷目</span></a> <a href="/tags/" role="menuitem"><span>標籤</span><span>索引</span></a> </div> </li> <li class="nav-item"> <a href="/link/" class="nav-link">友鏈</a> </li> <li class="nav-item"> <a href="/bangumis/" class="nav-link">追番</a> </li> <li class="nav-item"> <a href="/about/" class="nav-link">關於</a> </li> </ul> </nav> <div class="nav-tools"> <button type="button" class="tool-btn" id="btn-search" title="檢索文章 (Ctrl+K 或 /)" aria-label="檢索文章"> <span>檢索</span> <kbd class="tool-kbd">/</kbd> </button> <button type="button" class="tool-btn ignore-opencc" id="btn-script" title="簡繁轉換" aria-label="簡繁轉換"> <span id="script-label">簡</span> </button> <button type="button" class="tool-btn tool-hide-xs" id="btn-motion" title="切換物語過場演出" aria-label="切換物語過場演出"> <span class="tool-label-hide-sm">演出</span> <span id="motion-dot" style="color:var(--shaft-crimson);">●</span> </button> <button type="button" class="tool-btn" id="btn-theme" title="切換明暗模式 (原稿 / 黒幕)" aria-label="切換明暗模式"> <span id="theme-label">黒幕</span> </button> <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="打開導航菜單" aria-expanded="false">
+☰
+</button> </div> </div> </header> <!-- Mobile Navigation Drawer --> <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"> <ul class="mobile-drawer-list"> <li><a href="/"><span>首頁</span><span style="opacity:0.45;font-size:0.85rem;">物語原稿</span></a></li> <li><a href="/archives/"><span>時間軸</span><span style="opacity:0.45;font-size:0.85rem;">歸檔年譜</span></a></li> <li><a href="/categories/"><span>分類</span><span style="opacity:0.45;font-size:0.85rem;">物語卷目</span></a></li> <li><a href="/tags/"><span>標籤</span><span style="opacity:0.45;font-size:0.85rem;">關鍵索引</span></a></li> <li><a href="/link/"><span>友鏈</span><span style="opacity:0.45;font-size:0.85rem;">交遊名錄</span></a></li> <li><a href="/bangumis/"><span>追番</span><span style="opacity:0.45;font-size:0.85rem;">番劇畫廊</span></a></li> <li><a href="/about/"><span>關於</span><span style="opacity:0.45;font-size:0.85rem;">筆者檔案</span></a></li> </ul> <div class="mobile-drawer-controls"> <button type="button" class="tool-btn" id="btn-motion-mobile" style="width:100%;justify-content:space-between;height:40px;padding:0 0.85rem;"> <span>物語過場演出</span> <span id="motion-mobile-state">開啟 ●</span> </button> </div> </div> <!-- Main Page Content --> <main class="site-main">   <div class="read-progress-track" aria-hidden="true" data-astro-cid-gysqo7gh> <div class="read-progress-fill" id="read-progress-fill" data-astro-cid-gysqo7gh></div> </div>  <header class="post-hero manuscript-bg" data-astro-cid-gysqo7gh> <div class="post-hero-cover" aria-hidden="true" data-astro-cid-gysqo7gh> <img src="/img/cover3.png" alt="" data-astro-cid-gysqo7gh> </div> <div class="container post-hero-inner" data-astro-cid-gysqo7gh> <div class="post-hero-stamps" data-astro-cid-gysqo7gh> <span class="hanko-seal" data-astro-cid-gysqo7gh>核</span> <span class="post-ep-chip" data-astro-cid-gysqo7gh>第五八話</span> <a href="/categories/Linux/" class="post-cat-chip" data-astro-cid-gysqo7gh> Linux </a> </div> <h1 class="post-main-title" data-astro-cid-gysqo7gh>记自旋触发内核看门狗导致系统重启的思考</h1> <p class="post-lead-fragment" data-astro-cid-gysqo7gh>「死循環鎖死了時間本身，直到內核看門狗敲響重啟的鐘聲。」</p> <div class="post-meta-row" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh><time datetime="2024-11-16T14:15:46.000Z" data-astro-cid-gysqo7gh>刊載 2024-11-16</time></span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>約 3454 字</span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>閱讀需 10 分鐘</span> </div> <div class="post-tags-row" data-astro-cid-gysqo7gh> <a href="/tags/Linux/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Linux </a><a href="/tags/mm-pause/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#mm_pause </a><a href="/tags/%E8%87%AA%E6%97%8B/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#自旋 </a><a href="/tags/%E5%BF%99%E7%AD%89%E5%BE%85/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#忙等待 </a><a href="/tags/%E5%86%85%E6%A0%B8%E7%9C%8B%E9%97%A8%E7%8B%97/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#内核看门狗 </a><a href="/tags/watchdog/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#watchdog </a><a href="/tags/watchdog-thresh/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#watchdog_thresh </a><a href="/tags/%E5%AE%95%E6%9C%BA/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#宕机 </a><a href="/tags/cpu-relax/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#cpu_relax </a> </div> </div> </header>  <div class="container reader-grid" data-astro-cid-gysqo7gh> <article class="reader-article" data-astro-cid-gysqo7gh> <div class="prose" id="article-prose" data-astro-cid-gysqo7gh> <h1 id="问题描述">问题描述</h1>
+<p>业务中有用到一个驱动，但是加载这个驱动并使用他的一些功能时，会导致设备宕机重启。查看内核日志和转储宕机日志，发现时触发了内核软狗。</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#C0CAF5">cat</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> /var/log/messages</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#C0CAF5">cat</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> /var/crash/crash.txt</span></span></code></pre>
+<p>查看当前系统的看门狗超时时间，发现是5S，这个值一般默认是10S，直接改大这个超时时间到30S后成功解决问题：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"># 查看看门狗时间</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#C0CAF5">cat</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> /proc/sys/kernel/watchdog_thresh</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"># 改大</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#0DB9D7">echo</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 30</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> ></span><span style="color:#032F62;--shiki-dark:#9ECE6A"> /proc/sys/kernel/watchdog_thresh</span></span></code></pre>
+<p>至于这个参数，其实该参数控制的是 <strong>看门狗超时阈值</strong>，即在系统没有发送内核心跳信号（或者系统处于“无响应”状态）超过此时间时，会触发看门狗机制。这个参数的值通常是以秒为单位，表示系统多久没有响应后，触发看门狗行为。</p>
+<p>再次使用驱动，执行相关命令，并监视CPU占用，发现CPU有个核心在一段时间内占用达到了100%，分析确定是驱动存在相关问题。</p>
+<h1 id="问题分析">问题分析</h1>
+<p>驱动上加了一些内核日志，最终定位到是有段代码存在问题：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">// .......</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">long</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> err_timeout </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> jiffies </span><span style="color:#D73A49;--shiki-dark:#89DDFF">+</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> HZ</span><span style="color:#D73A49;--shiki-dark:#89DDFF">*</span><span style="color:#005CC5;--shiki-dark:#FF9E64">60</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">long</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> spin_timeout </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> jiffies </span><span style="color:#D73A49;--shiki-dark:#89DDFF">+</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> HZ</span><span style="color:#D73A49;--shiki-dark:#89DDFF">*</span><span style="color:#005CC5;--shiki-dark:#FF9E64">5</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">do</span><span style="color:#24292E;--shiki-dark:#9ABDF5">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">  	int</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> status </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> get_status</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">  	if</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(status </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> OK){</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        return</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    if</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">is_after</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">jiffies</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> err_timeout</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)){</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">        printk</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#032F62;--shiki-dark:#9ECE6A">ERROR.....</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        return</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> ERROR</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#24292E;--shiki-dark:#9ABDF5">     </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">is_after</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">jiffies</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> spin_timeout</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)){</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">        msleep</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">100</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">else</span><span style="color:#24292E;--shiki-dark:#9ABDF5">{</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">        _mm_pause</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">1</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">// ....</span></span></code></pre>
+<p>这段代码逻辑很清楚，就是有两个超时时间，在<code>spin_timeout</code>内，<strong>不释放</strong>CPU，自旋的获取状态，超过时间后就进入阻塞式获取状态，最终还不行就超时报错。</p>
+<p>逻辑确实没问题，但是坏就坏在<strong>自旋</strong>的<strong>超时时间</strong>设置的太大了！自旋的适合并不会释放CPU，而这里有没有阻塞的IO操作,于是导致CPU被占用到100，进而触发了内核软狗，导致系统重启！</p>
+<p>那么解决其实就很好解决了，直接把自旋的时间缩小就行了。至于缩小到什么程度，还是要看你的业务实现，太短了自旋没啥意义，太大了导致你CPU被冗余占用。</p>
+<h1 id="问题发散">问题发散</h1>
+<p>这个问题让我想起前两个月写的关于CPU加压的那篇文章，现在反过来同样有几个思考。</p>
+<h2 id="忙等待与自旋">忙等待与自旋</h2>
+<h3 id="忙等待busy-waiting"><strong>忙等待（Busy Waiting）</strong></h3>
+<p><strong>忙等待</strong>是指程序在等待某个条件满足时，通过不断检查条件的状态来决定是否继续执行。这种等待方式没有让出 CPU 的控制权，而是一直占用 CPU，导致资源的浪费。</p>
+<h4 id="特征"><strong>特征</strong></h4>
+<ol>
+<li>程序在循环中反复检查条件。</li>
+<li>不会主动放弃 CPU 资源。</li>
+<li>会导致 CPU 使用率升高，即使没有实际的任务在执行。</li>
+</ol>
+<h4 id="示例"><strong>示例</strong></h4>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#A9B1D6">condition</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    // 什么都不做，只检查条件</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<p>在上述代码中，程序会持续循环检查 <code>condition</code>，直到条件满足。期间 CPU 一直被占用。</p>
+<hr>
+<h3 id="自旋spin-waiting-或-spinning"><strong>自旋（Spin Waiting 或 Spinning）</strong></h3>
+<p><strong>自旋</strong>是忙等待的一种具体实现方式，通常在 <strong>多线程编程</strong>中用于尝试获取锁或其他共享资源。当一个线程尝试获取锁时，如果锁已经被其他线程占用，自旋线程会在循环中反复检查锁是否可用。</p>
+<h4 id="特征-1"><strong>特征</strong></h4>
+<ol>
+<li>类似于忙等待，但有更明确的目的（例如，获取锁）。</li>
+<li>自旋通常用于 <strong>短时间的等待</strong>，避免线程上下文切换的开销。</li>
+<li>常常在多核 CPU 系统中使用，因为其他核可能很快释放资源。</li>
+</ol>
+<h4 id="示例-1"><strong>示例</strong></h4>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">lock_is_taken</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    // 自旋等待锁释放</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    _mm_pause</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> // 用于减少对总线和缓存的占用</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<p>在这个例子中，线程会在 <code>lock_is_taken</code> 变为 <code>false</code> 时退出循环，获取锁。</p>
+<hr>
+<h3 id="忙等待与自旋的主要区别"><strong>忙等待与自旋的主要区别</strong></h3>
+<table>
+<thead>
+<tr>
+<th><strong>对比点</strong></th>
+<th><strong>忙等待</strong></th>
+<th><strong>自旋</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>目的</strong></td>
+<td>一般用于等待某个条件，无具体场景约束</td>
+<td>用于等待锁或资源，主要用于多线程场景</td>
+</tr>
+<tr>
+<td><strong>适用场景</strong></td>
+<td>无明确目的的循环等待</td>
+<td>资源预期很快释放的短时间等待</td>
+</tr>
+<tr>
+<td><strong>CPU 占用</strong></td>
+<td>持续占用 CPU，浪费资源</td>
+<td>设计更优化，比如使用 <code>_mm_pause</code> 等减轻 CPU 压力</td>
+</tr>
+<tr>
+<td><strong>是否主动让出 CPU</strong></td>
+<td>通常不会</td>
+<td>通常不会，但有些实现可能会结合让步策略</td>
+</tr>
+<tr>
+<td><strong>多核支持</strong></td>
+<td>适用性较低，可能浪费资源</td>
+<td>常在多核 CPU 上运行，多个线程分布在不同核心上</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="适用场景"><strong>适用场景</strong></h3>
+<h4 id="忙等待"><strong>忙等待</strong></h4>
+<ul>
+<li>一般不推荐使用，除非在一些非常特殊的场景下，比如某些嵌入式系统中没有多线程调度的支持。</li>
+</ul>
+<h4 id="自旋"><strong>自旋</strong></h4>
+<ul>
+<li><strong>多核场景</strong>：当资源预计很快释放时，用自旋可以避免线程上下文切换的开销。</li>
+<li><strong>短等待场景</strong>：如果锁的持有时间非常短，自旋更高效。</li>
+<li><strong>长等待场景</strong>：如果等待时间较长，自旋可能会浪费 CPU 资源，此时应考虑使用 <strong>阻塞</strong>。</li>
+</ul>
+<hr>
+<h3 id="优化措施"><strong>优化措施</strong></h3>
+<ul>
+<li>
+<p><strong>忙等待</strong>中尽量避免无意义的循环。例如，在等待时加入休眠或暂停（如 <code>sleep</code>、<code>sched_yield</code>、<code>_mm_pause</code>）。</p>
+<p>示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#A9B1D6">condition</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    sched_yield</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> // 暂时让出 CPU</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p><strong>自旋</strong>中可以使用专用指令（如 <code>_mm_pause</code>）降低资源占用：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#A9B1D6">condition</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    _mm_pause</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> // 减少总线和缓存占用</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+</ul>
+<hr>
+<h3 id="总结"><strong>总结</strong></h3>
+<ol>
+<li><strong>忙等待</strong>：更通用但浪费资源，适用性较低。</li>
+<li><strong>自旋</strong>：忙等待的优化版本，主要在短时间等待锁或资源的多核场景中使用。</li>
+<li>如果等待时间预计较长，应考虑通过 <strong>阻塞</strong> 机制（如 <code>mutex</code> 或 <code>condition variable</code>）来让出 CPU，减少资源浪费。</li>
+</ol>
+<h2 id="cpu密集型和io密集型运算">CPU密集型和IO密集型运算</h2>
+<p><strong>I/O密集型</strong>和<strong>CPU密集型</strong>是描述程序或任务执行时主要受限于哪类资源的术语。它们分别对应系统中两种主要的瓶颈：<strong>I/O操作</strong>（如磁盘、网络）和<strong>CPU运算</strong>（如数学计算、数据处理）。</p>
+<hr>
+<h3 id="1-io密集型"><strong>1. I/O密集型</strong></h3>
+<p>I/O密集型程序是指程序的大部分时间花在等待输入/输出设备完成操作上，而不是执行计算任务。</p>
+<h4 id="特点"><strong>特点</strong></h4>
+<ul>
+<li><strong>主要瓶颈</strong>：I/O设备的速度，例如磁盘读写、网络数据传输。</li>
+<li><strong>CPU使用率</strong>：通常较低，因为 CPU 大部分时间在等待 I/O 设备完成任务。</li>
+<li><strong>常见场景</strong>：
+<ul>
+<li>数据库操作</li>
+<li>文件读写</li>
+<li>网络请求（例如 Web 服务）</li>
+<li>日志处理</li>
+</ul>
+</li>
+</ul>
+<h4 id="优化策略"><strong>优化策略</strong></h4>
+<ul>
+<li><strong>异步 I/O</strong>：通过异步或非阻塞 I/O 减少等待时间，例如使用多线程或事件驱动模型。</li>
+<li><strong>并发处理</strong>：增加线程或进程数，提高对多个 I/O 操作的处理能力。</li>
+<li><strong>缓存优化</strong>：通过缓存减少对慢速 I/O 设备的访问。</li>
+<li><strong>负载均衡</strong>：对于网络 I/O，合理分配任务以避免单点过载。</li>
+</ul>
+<h4 id="示例-2"><strong>示例</strong></h4>
+<p>一个从网络上读取文件并保存到磁盘的程序：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> requests</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">def</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> download_file</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#E0AF68">url</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#E0AF68"> filename</span><span style="color:#24292E;--shiki-dark:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">    response </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> requests</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#7AA2F7">get</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">url</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  # 网络 I/O</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    with</span><span style="color:#005CC5;--shiki-dark:#0DB9D7"> open</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">filename</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#032F62;--shiki-dark:#89DDFF"> '</span><span style="color:#032F62;--shiki-dark:#9ECE6A">wb</span><span style="color:#032F62;--shiki-dark:#89DDFF">'</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> as</span><span style="color:#E36209;--shiki-dark:#C0CAF5"> file</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#C0CAF5">        file</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#7AA2F7">write</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">response</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">content</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  # 磁盘 I/O</span></span></code></pre>
+<hr>
+<h3 id="2-cpu密集型"><strong>2. CPU密集型</strong></h3>
+<p>CPU密集型程序是指程序的大部分时间花在执行计算任务上，而不是等待其他设备完成任务。</p>
+<h4 id="特点-1"><strong>特点</strong></h4>
+<ul>
+<li><strong>主要瓶颈</strong>：CPU 运算能力，例如复杂算法、大量数学计算、图像处理等。</li>
+<li><strong>CPU使用率</strong>：通常很高，因为 CPU 一直在执行计算任务。</li>
+<li><strong>常见场景</strong>：
+<ul>
+<li>加密解密</li>
+<li>视频/音频处理</li>
+<li>数据分析与机器学习模型训练</li>
+<li>物理模拟（例如计算流体动力学）</li>
+</ul>
+</li>
+</ul>
+<h4 id="优化策略-1"><strong>优化策略</strong></h4>
+<ul>
+<li><strong>多线程/多进程</strong>：在多核 CPU 上并行执行任务。</li>
+<li><strong>算法优化</strong>：优化算法复杂度，减少不必要的计算。</li>
+<li><strong>硬件加速</strong>：利用 GPU 或专用硬件（如 TPU、FPGA）加速计算。</li>
+<li><strong>代码优化</strong>：使用高效的编程语言或库（如 C++、NumPy）。</li>
+</ul>
+<h4 id="示例-3"><strong>示例</strong></h4>
+<p>计算斐波那契数列的程序（递归版本）：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">def</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> fibonacci</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#E0AF68">n</span><span style="color:#24292E;--shiki-dark:#9ABDF5">):</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    if</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> n </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">&#x3C;=</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        return</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> n</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    return</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> fibonacci</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">n</span><span style="color:#D73A49;--shiki-dark:#89DDFF">-</span><span style="color:#005CC5;--shiki-dark:#FF9E64">1</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> +</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> fibonacci</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">n</span><span style="color:#D73A49;--shiki-dark:#89DDFF">-</span><span style="color:#005CC5;--shiki-dark:#FF9E64">2</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  # CPU 密集型计算</span></span></code></pre>
+<hr>
+<h3 id="3-区别总结"><strong>3. 区别总结</strong></h3>
+<table>
+<thead>
+<tr>
+<th><strong>属性</strong></th>
+<th><strong>I/O密集型</strong></th>
+<th><strong>CPU密集型</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>主要瓶颈</strong></td>
+<td>I/O设备（磁盘、网络等）的速度</td>
+<td>CPU 的计算能力</td>
+</tr>
+<tr>
+<td><strong>CPU使用率</strong></td>
+<td>通常较低，大部分时间等待 I/O 操作完成</td>
+<td>通常较高，CPU 持续工作</td>
+</tr>
+<tr>
+<td><strong>线程并发</strong></td>
+<td>高并发有助于掩盖 I/O 等待</td>
+<td>高并发可能导致线程争夺 CPU（需限制线程数）</td>
+</tr>
+<tr>
+<td><strong>优化方向</strong></td>
+<td>异步 I/O、并发、缓存等</td>
+<td>算法优化、多线程、硬件加速</td>
+</tr>
+<tr>
+<td><strong>常见场景</strong></td>
+<td>文件操作、数据库访问、网络请求</td>
+<td>加密解密、数据分析、图像处理</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="4-综合场景"><strong>4. 综合场景</strong></h3>
+<p>许多应用程序是 <strong>I/O密集型</strong> 和 <strong>CPU密集型</strong> 的混合体。例如：</p>
+<ul>
+<li>一个大型 Web 应用可能在处理用户请求时需要进行数据库查询（I/O密集型），同时对返回的数据进行分析和格式化（CPU密集型）。</li>
+<li>视频编辑软件需要从磁盘加载视频数据（I/O密集型），同时对视频帧进行编码或滤波处理（CPU密集型）。</li>
+</ul>
+<p>对于这样的混合场景，需要同时优化 I/O 和 CPU 的使用效率，合理分配资源。</p>
+<hr>
+<h3 id="总结-1"><strong>总结</strong></h3>
+<ol>
+<li><strong>I/O密集型</strong>：主要受限于输入/输出设备的性能（网络、磁盘等）。</li>
+<li><strong>CPU密集型</strong>：主要受限于处理器的计算能力。</li>
+<li><strong>优化方法</strong>：针对不同的瓶颈采取相应的策略，避免资源浪费或系统瓶颈影响性能。</li>
+</ol>
+<h2 id="_mm_pausecpu_relax作用">_mm_pause/cpu_relax作用</h2>
+<p><code>_mm_pause</code> 和 <code>cpu_relax</code> 是用于优化自旋锁或者忙等待的指令或函数。它们的主要目的是<strong>降低忙等待过程中对系统的资源占用</strong>，同时提高性能和多核 CPU 的协作效率。</p>
+<hr>
+<h3 id="1-_mm_pause"><strong>1. <code>_mm_pause</code></strong></h3>
+<h4 id="概述"><strong>概述</strong></h4>
+<p><code>_mm_pause</code> 是 Intel 提供的一个内联函数，它本质上是对 <code>PAUSE</code> 汇编指令的封装。<code>PAUSE</code> 是一种提示指令，告诉 CPU 当前的循环是忙等待，让 CPU 优化其内部操作。</p>
+<h4 id="作用"><strong>作用</strong></h4>
+<ol>
+<li><strong>降低功耗</strong>：
+<ul>
+<li>在忙等待期间，CPU执行无意义的循环会浪费功耗，<code>_mm_pause</code> 指令可以减少这种浪费。</li>
+</ul>
+</li>
+<li><strong>减少总线争用</strong>：
+<ul>
+<li>在多核 CPU 系统中，忙等待可能导致缓存一致性协议占用大量总线带宽，<code>PAUSE</code> 可以减少这种影响。</li>
+</ul>
+</li>
+<li><strong>避免退化</strong>：
+<ul>
+<li>超标量 CPU 执行紧密循环时可能会发生管道退化（Pipeline Stall），<code>PAUSE</code> 指令可以提示 CPU 延迟循环，从而提高管道效率。</li>
+</ul>
+</li>
+</ol>
+<h4 id="示例-4"><strong>示例</strong></h4>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#89DDFF">#</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">include</span><span style="color:#032F62;--shiki-dark:#89DDFF"> &#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECE6A">emmintrin.h</span><span style="color:#032F62;--shiki-dark:#89DDFF">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> spin_lock</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">int</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> *</span><span style="color:#E36209;--shiki-dark:#E0AF68">lock</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">__sync_lock_test_and_set</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">lock</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // 自旋等待</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">        _mm_pause</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<h4 id="适用场景-1"><strong>适用场景</strong></h4>
+<ul>
+<li>多线程的自旋锁。</li>
+<li>短时间的忙等待。</li>
+<li>多核系统下避免不必要的资源争用。</li>
+</ul>
+<hr>
+<h3 id="2-cpu_relax"><strong>2. <code>cpu_relax</code></strong></h3>
+<h4 id="概述-1"><strong>概述</strong></h4>
+<p><code>cpu_relax</code> 是 Linux 内核中的一个宏，它在不同的架构下提供了统一的自旋等待优化方式：</p>
+<ul>
+<li>在 x86/x86_64 平台，它通常等价于 <code>_mm_pause</code>。</li>
+<li>在 ARM 平台，它可能对应 <code>yield</code> 或者其他低功耗的等待指令。</li>
+<li>在未提供特定实现的平台，它可能被定义为空操作（<code>nop</code>）。</li>
+</ul>
+<h4 id="作用-1"><strong>作用</strong></h4>
+<p><code>cpu_relax</code> 的功能与 <code>_mm_pause</code> 类似，其核心目的也是优化忙等待，具体包括：</p>
+<ol>
+<li><strong>减少功耗和资源争用</strong>：
+<ul>
+<li>提示 CPU 当前是一个低优先级循环，不需要激进执行。</li>
+</ul>
+</li>
+<li><strong>平台无关性</strong>：
+<ul>
+<li>提供统一的接口，屏蔽不同平台间的指令差异。</li>
+</ul>
+</li>
+</ol>
+<h4 id="示例-5"><strong>示例</strong></h4>
+<p>Linux 内核中的自旋锁实现：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">lock_is_held</span><span style="color:#24292E;--shiki-dark:#9ABDF5">())</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    cpu_relax</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> // 优化自旋等待</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<hr>
+<h3 id="3-_mm_pause-和-cpu_relax-的区别"><strong>3. <code>_mm_pause</code> 和 <code>cpu_relax</code> 的区别</strong></h3>
+<table>
+<thead>
+<tr>
+<th><strong>属性</strong></th>
+<th><strong>_mm_pause</strong></th>
+<th><strong>cpu_relax</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>适用范围</strong></td>
+<td>主要在 x86/x86_64 平台使用</td>
+<td>跨平台支持，多种 CPU 架构</td>
+</tr>
+<tr>
+<td><strong>实现方式</strong></td>
+<td>调用 Intel 的 <code>PAUSE</code> 指令</td>
+<td>由架构具体实现，可能是 <code>PAUSE</code> 或其他指令</td>
+</tr>
+<tr>
+<td><strong>库/环境</strong></td>
+<td>依赖 Intel SSE2 指令集</td>
+<td>Linux 内核通用宏</td>
+</tr>
+<tr>
+<td><strong>场景</strong></td>
+<td>用户态和内核态都可以使用</td>
+<td>主要在内核态使用</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="4-_mm_pause-的性能优势"><strong>4. <code>_mm_pause</code> 的性能优势</strong></h3>
+<h4 id="减少缓存争用"><strong>减少缓存争用</strong></h4>
+<p>当多个线程同时在等待一个共享资源（例如锁）时，频繁检查变量会导致缓存行冲突。<code>_mm_pause</code> 会降低对变量的反复访问频率，从而缓解这种冲突。</p>
+<h4 id="避免管道阻塞"><strong>避免管道阻塞</strong></h4>
+<p>CPU 的流水线机制在执行紧密循环时可能因分支预测错误或其他因素导致停顿。使用 <code>PAUSE</code> 指令会让流水线重新填充，提高执行效率。</p>
+<h4 id="优化功耗"><strong>优化功耗</strong></h4>
+<p>CPU 在执行 <code>PAUSE</code> 指令时会切换到一种低功耗模式，降低电量消耗，同时释放资源给其他线程。</p>
+<hr>
+<h3 id="5-示例对比"><strong>5. 示例对比</strong></h3>
+<h4 id="普通忙等待"><strong>普通忙等待</strong></h4>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">condition_not_met</span><span style="color:#24292E;--shiki-dark:#9ABDF5">())</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    // 空循环，无优化</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<ul>
+<li>高 CPU 占用。</li>
+<li>浪费电量和资源。</li>
+<li>导致缓存争用。</li>
+</ul>
+<h4 id="加入-_mm_pause-或-cpu_relax-的优化版本"><strong>加入 <code>_mm_pause</code> 或 <code>cpu_relax</code> 的优化版本</strong></h4>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">condition_not_met</span><span style="color:#24292E;--shiki-dark:#9ABDF5">())</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    _mm_pause</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  // x86/x86_64 平台</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    // 或者</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    cpu_relax</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  // 通用平台</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<ul>
+<li>降低对 CPU 资源的占用。</li>
+<li>缓解缓存争用和总线压力。</li>
+<li>提高系统多线程的协作效率。</li>
+</ul>
+<hr>
+<h3 id="6-注意事项"><strong>6. 注意事项</strong></h3>
+<ul>
+<li><strong>适用场景</strong>：仅适用于短时间的等待。例如资源即将释放的情况下。如果等待时间较长，应使用阻塞机制（如信号量、条件变量）。</li>
+<li><strong>硬件依赖</strong>：<code>_mm_pause</code> 依赖于支持 SSE2 指令集的 CPU，<code>cpu_relax</code> 则提供更广泛的兼容性。</li>
+<li><strong>滥用风险</strong>：如果滥用忙等待，即使使用 <code>_mm_pause</code> 或 <code>cpu_relax</code>，仍可能导致资源浪费。</li>
+</ul>
+<hr>
+<h3 id="7-总结"><strong>7. 总结</strong></h3>
+<ul>
+<li><code>_mm_pause</code> 和 <code>cpu_relax</code> 是忙等待优化的工具，特别适合多线程环境下的自旋锁或短期等待。</li>
+<li>它们通过提示 CPU 延迟循环，减少功耗、缓存争用和流水线退化，显著提高系统性能。</li>
+<li>在实际开发中，合理选择等待机制（自旋 vs 阻塞）和优化工具对于系统稳定性和性能至关重要。</li>
+</ul>
+<h2 id="java中的自旋锁">Java中的自旋锁</h2>
+<p>先说结论，Java没有直接提供能用的自旋的锁，但是有几点。</p>
+<ol>
+<li>
+<p>能够通过原子类提供的CAS自己显示简单的自旋锁</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> java</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">util</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">concurrent</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">atomic</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">AtomicBoolean</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> SpinLock</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    private</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> final</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> AtomicBoolean</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> lock</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> AtomicBoolean</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">false</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> lock</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        while</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#C0CAF5">lock</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">compareAndSet</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">false</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> true</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">yield</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> // 避免完全占用 CPU</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> unlock</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">        lock</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">set</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">false</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<p>实现可重入自旋锁</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> java</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">util</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">concurrent</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">atomic</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">AtomicReference</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> ReentrantSpinLock</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    private</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> final</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> AtomicReference</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">></span><span style="color:#24292E;--shiki-dark:#C0CAF5"> owner</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> AtomicReference</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    private</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> int</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> count</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> lock</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        Thread</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> current</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">currentThread</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">owner</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">get</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ==</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> current</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">            count</span><span style="color:#D73A49;--shiki-dark:#89DDFF">++</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            return</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        while</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#C0CAF5">owner</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">compareAndSet</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">null</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> current</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">yield</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> unlock</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        Thread</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> current</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">currentThread</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">owner</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">get</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ==</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> current</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">count </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">></span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">                count</span><span style="color:#D73A49;--shiki-dark:#89DDFF">--</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                owner</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">set</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">null</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p>可重入锁<code>ReentrantLock</code>存在自旋现象</p>
+<p>查看底层的<code>AQS</code>源码：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">/**</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * Main acquire method, invoked by all exported acquire methods.</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> *</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@param</span><span style="color:#E36209;--shiki-light-font-style:inherit;--shiki-dark:#E0AF68;--shiki-dark-font-style:italic"> node</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> null unless a reacquiring Condition</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@param</span><span style="color:#E36209;--shiki-light-font-style:inherit;--shiki-dark:#E0AF68;--shiki-dark-font-style:italic"> arg</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> the acquire argument</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@param</span><span style="color:#E36209;--shiki-light-font-style:inherit;--shiki-dark:#E0AF68;--shiki-dark-font-style:italic"> shared</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> true if shared mode else exclusive</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@param</span><span style="color:#E36209;--shiki-light-font-style:inherit;--shiki-dark:#E0AF68;--shiki-dark-font-style:italic"> interruptible</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> if abort and return negative on interrupt</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@param</span><span style="color:#E36209;--shiki-light-font-style:inherit;--shiki-dark:#E0AF68;--shiki-dark-font-style:italic"> timed</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> if true use timed waits</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@param</span><span style="color:#E36209;--shiki-light-font-style:inherit;--shiki-dark:#E0AF68;--shiki-dark-font-style:italic"> time</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> if timed, the System.nanoTime value to timeout</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> * </span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">@return</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> positive if acquired, 0 if timed out, negative if interrupted</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> */</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">final</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> int</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> acquire</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#BB9AF7">Node</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> node</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> int</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> arg</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> boolean</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> shared</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                  boolean</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> interruptible</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> boolean</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> timed</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> long</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> time</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">    Thread</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> current</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">currentThread</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    byte</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> spins</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> postSpins </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">   // retries upon unpark of first thread</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    boolean</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> interrupted</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> false</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> first </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> false</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">    Node</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> pred</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">               // predecessor of node when enqueued</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    /*</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     * Repeatedly:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  Check if node now first</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *    if so, ensure head stable, else ensure valid predecessor</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  if node is first or not yet enqueued, try acquiring</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  else if queue is not initialized, do so by attaching new header node</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *     resort to spinwait on OOME trying to create node</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  else if node not yet created, create it</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *     resort to spinwait on OOME trying to create node</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  else if not yet enqueued, try once to enqueue</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  else if woken from park, retry (up to postSpins times)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  else if WAITING status not set, set and retry</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     *  else park and clear WAITING status, and check cancellation</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">     */</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    for</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (;;)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#A9B1D6">first </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">&#x26;&#x26;</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">pred </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">node </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ?</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> :</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">prev</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> !=</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> &#x26;&#x26;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            !</span><span style="color:#24292E;--shiki-dark:#89DDFF">(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">first </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">head </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> pred</span><span style="color:#24292E;--shiki-dark:#89DDFF">)))</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">pred</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">status</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> &#x3C;</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">                cleanQueue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">           // predecessor cancelled</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                continue</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">pred</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">prev</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">onSpinWait</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    // ensure serialization</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                continue</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">first </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">||</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> pred </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            boolean</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> acquired</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            try</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">shared</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">                    acquired </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">tryAcquireShared</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">arg</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> >=</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                else</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">                    acquired </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> tryAcquire</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">arg</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> catch</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#24292E;--shiki-dark:#BB9AF7">Throwable</span><span style="color:#E36209;--shiki-dark:#E0AF68"> ex</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">                cancelAcquire</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">node</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> interrupted</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> false</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                throw</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> ex</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">acquired</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">first</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                    node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">prev</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">                    head </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> node</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                    pred</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">next</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                    node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">waiter</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                    if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">shared</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">                        signalNextIfShared</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">node</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                    if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">interrupted</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                        current</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">interrupt</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">                }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                return</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        Node</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> t</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> ((</span><span style="color:#24292E;--shiki-dark:#A9B1D6">t </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> tail</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">           // initialize queue</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">tryInitializeHead</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                return</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> acquireOnOOME</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">shared</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> arg</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">node </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">          // allocate; retry before enqueue</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            try</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">                node </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">shared</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ?</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> SharedNode</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> :</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> ExclusiveNode</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> catch</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> (</span><span style="color:#24292E;--shiki-dark:#BB9AF7">OutOfMemoryError</span><span style="color:#E36209;--shiki-dark:#E0AF68"> oome</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                return</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> acquireOnOOME</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">shared</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> arg</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">pred </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">          // try to enqueue</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">waiter</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> current</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">setPrevRelaxed</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">t</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">         // avoid unnecessary fence</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">casTail</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">t</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> node</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">setPrevRelaxed</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#FF9E64">null</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  // back out</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            else</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                t</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">next</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> node</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">first </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">&#x26;&#x26;</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> spins </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!=</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#89DDFF">            --</span><span style="color:#24292E;--shiki-dark:#A9B1D6">spins</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">                        // reduce unfairness on rewaits</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">onSpinWait</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">status</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">status</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> WAITING</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">          // enable signal and recheck</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            long</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> nanos</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">            spins </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> postSpins </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">byte</span><span style="color:#24292E;--shiki-dark:#89DDFF">)((</span><span style="color:#24292E;--shiki-dark:#A9B1D6">postSpins </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">&#x3C;&#x3C;</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> |</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">!</span><span style="color:#24292E;--shiki-dark:#A9B1D6">timed</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                LockSupport</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">park</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#F7768E">this</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            else</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> ((</span><span style="color:#24292E;--shiki-dark:#A9B1D6">nanos </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> time </span><span style="color:#D73A49;--shiki-dark:#89DDFF">-</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> System</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">nanoTime</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ></span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0L</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">                LockSupport</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">parkNanos</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#005CC5;--shiki-dark:#F7768E">this</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> nanos</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            else</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                break</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">            node</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">clearStatus</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> ((</span><span style="color:#24292E;--shiki-dark:#A9B1D6">interrupted </span><span style="color:#D73A49;--shiki-dark:#89DDFF">|=</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> Thread</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">interrupted</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> &#x26;&#x26;</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> interruptible</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">                break</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    return</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> cancelAcquire</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">node</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> interrupted</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#7AA2F7"> interruptible</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span>
+<span class="line"></span></code></pre>
+<p>可见在<code>AQS</code>中，在某些一些情况下，会优先进入自旋的状态而不是直接阻塞，同时在一轮的自旋后，还对自旋进行了时间增强(见<code>postSpins</code>逻辑)。至于<code>AQS</code>是如何具体进行自旋和阻塞切换的，以及如何具体唤醒线程取获取锁，讲起来又是一堆，下次有空再开一篇来说。</p>
+</li>
+</ol> </div> <!-- Copyright Colophon (奥付) --> <aside class="post-colophon" data-astro-cid-gysqo7gh> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>物語筆者</span> <span data-astro-cid-gysqo7gh>Hitagi</span> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>原稿鏈接</span> <a href="https://www.hitagi.icu/posts/98591088/" data-astro-cid-gysqo7gh>https://www.hitagi.icu/posts/98591088/</a> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>版權聲明</span> <span data-astro-cid-gysqo7gh>
+本篇採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>CC BY-NC-SA 4.0</a> 許可協議，轉載請註明出處。
+</span> </div> </aside> <!-- Prev / Next Page Turners --> <nav class="post-pager" aria-label="上下篇導航" data-astro-cid-gysqo7gh> <a href="/posts/a9dae222/" class="pager-card prev" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>← 較新一篇 · 第五九話</span> <span class="pager-title" data-astro-cid-gysqo7gh>虚拟线程尝鲜</span> </a> <a href="/posts/397032af/" class="pager-card next" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>第五七話 · 較舊一篇 →</span> <span class="pager-title" data-astro-cid-gysqo7gh>浅谈Redis的HyperLogLog</span> </a> </nav> <!-- Related Articles --> <section class="related-section" aria-label="相關篇目" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>相關物語・延伸閱讀</h2> <div class="related-grid" data-astro-cid-gysqo7gh> <a href="/posts/1c41b939/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover1.png" alt="DPDK获取光模块信息" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第七〇話 · 2026-06-14</span> <span class="related-title" data-astro-cid-gysqo7gh>DPDK获取光模块信息</span> </div> </a><a href="/posts/9d8590da/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover8.png" alt="关于Netfilter的五个钩子的思考" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第六三話 · 2025-05-14</span> <span class="related-title" data-astro-cid-gysqo7gh>关于Netfilter的五个钩子的思考</span> </div> </a><a href="/posts/a90f73e4/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover6.png" alt="离线编译syslog踩坑记录" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五五話 · 2024-09-02</span> <span class="related-title" data-astro-cid-gysqo7gh>离线编译syslog踩坑记录</span> </div> </a><a href="/posts/ec44b35f/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover8.png" alt="Linux中Cron定时任务的踩坑" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五三話 · 2024-07-28</span> <span class="related-title" data-astro-cid-gysqo7gh>Linux中Cron定时任务的踩坑</span> </div> </a> </div> </section> <!-- Comments Section (Gitalk / GitHub Discussions fallback) --> <section class="comments-section" aria-label="評論區" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>讀者批註・評論</h2> <div id="gitalk-container" data-client-id="c2e02f1625dd3048e2af" data-client-secret data-repo="echo-xzp.github.io" data-owner="echo-xzp" data-proxy="https://cors-server.hitagi.icu/github_access_token" data-gitalk-id="5cd6c8abfa4575ed4580f522796f114f" data-title="记自旋触发内核看门狗导致系统重启的思考" data-astro-cid-gysqo7gh> <p class="comment-fallback" data-astro-cid-gysqo7gh>
+歡迎前往
+<a href="https://github.com/echo-xzp/echo-xzp.github.io/issues" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>
+GitHub Issues
+</a>
+留言交流。
+</p> </div> </section> </article> <!-- Sticky Sidebar: TOC + Author Slip --> <aside class="reader-aside" data-astro-cid-gysqo7gh> <div class="aside-card author-mini" data-astro-cid-gysqo7gh> <img src="/img/avatar.jpg" alt="Hitagi" class="author-mini-avatar" data-astro-cid-gysqo7gh> <div data-astro-cid-gysqo7gh> <div class="author-mini-name" data-astro-cid-gysqo7gh>Hitagi</div> <div class="author-mini-desc" data-astro-cid-gysqo7gh>遇到了我的話，請和我說話啊。</div> </div> </div> <nav class="aside-card toc-card" aria-label="文章目錄" data-astro-cid-gysqo7gh> <div class="toc-head" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh>目次・CONTENTS</span> <span id="toc-percent" class="toc-percent" data-astro-cid-gysqo7gh>0%</span> </div> <ul class="toc-list" id="toc-list" data-astro-cid-gysqo7gh> <li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#问题描述" class="toc-link" data-target="问题描述" data-astro-cid-gysqo7gh> 问题描述 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#问题分析" class="toc-link" data-target="问题分析" data-astro-cid-gysqo7gh> 问题分析 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#问题发散" class="toc-link" data-target="问题发散" data-astro-cid-gysqo7gh> 问题发散 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#忙等待与自旋" class="toc-link" data-target="忙等待与自旋" data-astro-cid-gysqo7gh> 忙等待与自旋 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#cpu密集型和io密集型运算" class="toc-link" data-target="cpu密集型和io密集型运算" data-astro-cid-gysqo7gh> CPU密集型和IO密集型运算 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#_mm_pausecpu_relax作用" class="toc-link" data-target="_mm_pausecpu_relax作用" data-astro-cid-gysqo7gh> _mm_pause/cpu_relax作用 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#java中的自旋锁" class="toc-link" data-target="java中的自旋锁" data-astro-cid-gysqo7gh> Java中的自旋锁 </a> </li> </ul> </nav> <div class="aside-card quick-return" data-astro-cid-gysqo7gh> <a href="/" class="quick-return-link" data-astro-cid-gysqo7gh>← 返回斷片原稿首頁</a> <a href="/archives/" class="quick-return-link" data-astro-cid-gysqo7gh>☰ 查閱全部年譜</a> </div> </aside> </div> <script type="module">function f(){const c=window.__hitagiReaderCleanup;typeof c=="function"&&(c(),window.__hitagiReaderCleanup=null)}function E(){f();const c=document.getElementById("read-progress-fill"),u=document.getElementById("toc-percent"),o=document.getElementById("toc-list"),r=document.getElementById("article-prose"),m=Array.from(document.querySelectorAll("#toc-list .toc-link"));if(r&&c){let a="";const i=()=>{const s=r.getBoundingClientRect(),g=Math.max(1,r.offsetHeight-window.innerHeight*.6),w=Math.min(g,Math.max(0,-s.top+window.innerHeight*.2)),h=Math.round(w/g*100);c.style.width=`${h}%`,u&&(u.textContent=`${h}%`);let d="";for(const l of m){const e=l.dataset.target;if(!e)continue;const n=document.getElementById(e);n&&n.getBoundingClientRect().top<=130&&(d=e)}if(d!==a){a=d;let l=null;if(m.forEach(e=>{const n=e.dataset.target===d;e.classList.toggle("active",n),n&&(l=e)}),l&&o&&o.scrollHeight>o.clientHeight){const e=l,n=o.getBoundingClientRect(),p=e.getBoundingClientRect();if(p.top<n.top+16||p.bottom>n.bottom-16){const k=o.scrollTop+(p.top-n.top)-o.clientHeight*.38;o.scrollTo({top:Math.max(0,k),behavior:"smooth"})}}}};window.addEventListener("scroll",i,{passive:!0}),window.__hitagiReaderCleanup=()=>{window.removeEventListener("scroll",i)},i()}const t=document.getElementById("gitalk-container");if(t&&t.dataset.clientSecret&&!t.dataset.loaded){t.dataset.loaded="1";const a=document.createElement("link");a.rel="stylesheet",a.href="https://unpkg.com/gitalk@1.8.0/dist/gitalk.css",document.head.appendChild(a);const i=document.createElement("script");i.src="https://unpkg.com/gitalk@1.8.0/dist/gitalk.min.js",i.onload=()=>{const s=window.Gitalk;if(!s)return;t.innerHTML="",new s({clientID:t.dataset.clientId,clientSecret:t.dataset.clientSecret,repo:t.dataset.repo,owner:t.dataset.owner,admin:[t.dataset.owner],id:t.dataset.gitalkId,title:t.dataset.title,proxy:t.dataset.proxy,distractionFreeMode:!1}).render("gitalk-container")},document.head.appendChild(i)}}document.addEventListener("astro:before-swap",f);document.addEventListener("astro:page-load",E);</script>  </main> <!-- Literary Colophon Footer (奥付) --> <footer class="site-footer"> <div class="footer-inner"> <div class="footer-colophon"> <span class="hanko-seal" aria-hidden="true">蕩</span> <div> <div style="font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);"> 你所不知道的物語; — 萌之上，即爲蕩漾 </div> <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">
+© 2020–2026 Hitagi · 建站已運行 <span id="site-runtime">--</span> 天
+</div> </div> </div> <div class="footer-links"> <a href="/archives/">ARCHIVES</a> <a href="/categories/">VOLUMES</a> <a href="/bangumis/">BANGUMI</a> <a href="/atom.xml">ATOM RSS</a> <a href="https://github.com/Echo-xzp" target="_blank" rel="noopener noreferrer">GITHUB</a> </div> </div> </footer> <!-- Local Search Modal --> <div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站內文章檢索"> <div class="search-dialog"> <div class="search-head"> <span class="hanko-seal" style="font-size:0.78rem;">索</span> <input type="search" id="search-input" class="search-input" placeholder="檢索物語……" autocomplete="off"> <button type="button" class="tool-btn" id="btn-search-close">ESC</button> </div> <div class="search-results" id="search-results"> <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。</div> </div> </div> </div> <!-- Image Lightbox Modal --> <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true"> <img id="lightbox-img" alt="預覽大圖"> </div> <!-- Client Controller: Theme, Shaft Transitions, Search, Lightbox, Traditional/Simplified --> <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bs92Kpg6.js"></script> </body> </html> 

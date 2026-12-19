@@ -1,0 +1,1153 @@
+<!DOCTYPE html><html lang="zh-Hant" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>阿里面试记录 | 你所不知道的物語;</title><meta name="description" content="自我介绍 简单自我介绍 面试官自我简单介绍，介绍业务 项目 项目背景 承担任务 实现成果 服务发现 服务发现怎么做的？ 在Spring Cloud中使用Nacos实现服务发现的一般步骤： 1. 添加Nacos依赖 ： - 在Spring Boot项目的 p…"><meta name="author" content="Hitagi"><meta name="google-site-verification" content="6WfdBOZ8Sr9V_IZT_sfj_zJMJeYq3Ws4sKkOJijP3d0"><meta name="bing-site-verification" content="B3C314E03131C0B2AC64292C8DB4FF87"><link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/atom+xml" title="你所不知道的物語;" href="/atom.xml"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint --><script>
+      (function () {
+        const applyPrefs = () => {
+          const saved = localStorage.getItem('hitagi-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+
+          const savedMotion = localStorage.getItem('hitagi-motion');
+          const motionAllowed =
+            savedMotion === 'on'
+              ? true
+              : savedMotion === 'off'
+                ? false
+                : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.setAttribute('data-motion', motionAllowed ? 'on' : 'off');
+          return motionAllowed;
+        };
+
+        if (applyPrefs()) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
+        document.addEventListener('astro:after-swap', applyPrefs);
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.C5egrBYs.css">
+<link rel="stylesheet" href="/_astro/_slug_.C4lAtufJ.css"></head> <body data-scene-kanji="斷章" data-scene-tone="kuro"> <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) --> <div id="shaft-curtain" aria-hidden="true" data-scene="kuro" data-astro-transition-persist="astro-lghwugw3-1"> <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span> <div class="curtain-frame"> <div class="curtain-kanji" id="curtain-kanji">斷章</div> <div class="curtain-meta" id="curtain-meta">你所不知道的物語;</div> </div> <span class="curtain-corner br">HITAGI.ICU</span> </div> <!-- Top Navigation Bar --> <header class="site-header"> <div class="header-inner"> <a href="/" class="brand" aria-label="你所不知道的物語;"> <span class="brand-mark" aria-hidden="true">物</span> <span>你所不知道的物語<span class="brand-semi">;</span></span> </a> <nav aria-label="主導航"> <ul class="nav-links"> <li class="nav-item"> <a href="/" class="nav-link">首頁</a> </li> <li class="nav-item"> <a href="/archives/" class="nav-link active" aria-haspopup="true">
+歸檔 <span style="font-size:0.7em;opacity:0.65;">▾</span> </a> <div class="nav-dropdown-menu" role="menu"> <a href="/archives/" role="menuitem"><span>時間軸</span><span>年譜</span></a> <a href="/categories/" role="menuitem"><span>分類</span><span>卷目</span></a> <a href="/tags/" role="menuitem"><span>標籤</span><span>索引</span></a> </div> </li> <li class="nav-item"> <a href="/link/" class="nav-link">友鏈</a> </li> <li class="nav-item"> <a href="/bangumis/" class="nav-link">追番</a> </li> <li class="nav-item"> <a href="/about/" class="nav-link">關於</a> </li> </ul> </nav> <div class="nav-tools"> <button type="button" class="tool-btn" id="btn-search" title="檢索文章 (Ctrl+K 或 /)" aria-label="檢索文章"> <span>檢索</span> <kbd class="tool-kbd">/</kbd> </button> <button type="button" class="tool-btn ignore-opencc" id="btn-script" title="簡繁轉換" aria-label="簡繁轉換"> <span id="script-label">簡</span> </button> <button type="button" class="tool-btn tool-hide-xs" id="btn-motion" title="切換物語過場演出" aria-label="切換物語過場演出"> <span class="tool-label-hide-sm">演出</span> <span id="motion-dot" style="color:var(--shaft-crimson);">●</span> </button> <button type="button" class="tool-btn" id="btn-theme" title="切換明暗模式 (原稿 / 黒幕)" aria-label="切換明暗模式"> <span id="theme-label">黒幕</span> </button> <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="打開導航菜單" aria-expanded="false">
+☰
+</button> </div> </div> </header> <!-- Mobile Navigation Drawer --> <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"> <ul class="mobile-drawer-list"> <li><a href="/"><span>首頁</span><span style="opacity:0.45;font-size:0.85rem;">物語原稿</span></a></li> <li><a href="/archives/"><span>時間軸</span><span style="opacity:0.45;font-size:0.85rem;">歸檔年譜</span></a></li> <li><a href="/categories/"><span>分類</span><span style="opacity:0.45;font-size:0.85rem;">物語卷目</span></a></li> <li><a href="/tags/"><span>標籤</span><span style="opacity:0.45;font-size:0.85rem;">關鍵索引</span></a></li> <li><a href="/link/"><span>友鏈</span><span style="opacity:0.45;font-size:0.85rem;">交遊名錄</span></a></li> <li><a href="/bangumis/"><span>追番</span><span style="opacity:0.45;font-size:0.85rem;">番劇畫廊</span></a></li> <li><a href="/about/"><span>關於</span><span style="opacity:0.45;font-size:0.85rem;">筆者檔案</span></a></li> </ul> <div class="mobile-drawer-controls"> <button type="button" class="tool-btn" id="btn-motion-mobile" style="width:100%;justify-content:space-between;height:40px;padding:0 0.85rem;"> <span>物語過場演出</span> <span id="motion-mobile-state">開啟 ●</span> </button> </div> </div> <!-- Main Page Content --> <main class="site-main">   <div class="read-progress-track" aria-hidden="true" data-astro-cid-gysqo7gh> <div class="read-progress-fill" id="read-progress-fill" data-astro-cid-gysqo7gh></div> </div>  <header class="post-hero manuscript-bg" data-astro-cid-gysqo7gh> <div class="post-hero-cover" aria-hidden="true" data-astro-cid-gysqo7gh> <img src="/img/cover8.png" alt="" data-astro-cid-gysqo7gh> </div> <div class="container post-hero-inner" data-astro-cid-gysqo7gh> <div class="post-hero-stamps" data-astro-cid-gysqo7gh> <span class="hanko-seal" data-astro-cid-gysqo7gh>雜</span> <span class="post-ep-chip" data-astro-cid-gysqo7gh>第三三話</span> <a href="/categories/%E6%9D%82%E9%A1%B9/" class="post-cat-chip" data-astro-cid-gysqo7gh> 杂项 </a> </div> <h1 class="post-main-title" data-astro-cid-gysqo7gh>阿里面试记录</h1> <p class="post-lead-fragment" data-astro-cid-gysqo7gh>「一場高密度的技術對談，將零散的知識淬煉成完整的體系。」</p> <div class="post-meta-row" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh><time datetime="2023-09-07T11:23:17.000Z" data-astro-cid-gysqo7gh>刊載 2023-09-07</time></span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>約 15016 字</span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>閱讀需 40 分鐘</span> </div> <div class="post-tags-row" data-astro-cid-gysqo7gh> <a href="/tags/%E9%9D%A2%E8%AF%95/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#面试 </a><a href="/tags/%E9%98%BF%E9%87%8C/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#阿里 </a><a href="/tags/%E6%8B%B7%E6%89%93/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#拷打 </a> </div> </div> </header>  <div class="container reader-grid" data-astro-cid-gysqo7gh> <article class="reader-article" data-astro-cid-gysqo7gh> <div class="prose" id="article-prose" data-astro-cid-gysqo7gh> <h1 id="自我介绍">自我介绍</h1>
+<p>简单自我介绍</p>
+<p>面试官自我简单介绍，介绍业务</p>
+<h1 id="项目">项目</h1>
+<h2 id="项目背景">项目背景</h2>
+<h2 id="承担任务">承担任务</h2>
+<h2 id="实现成果">实现成果</h2>
+<h2 id="服务发现">服务发现</h2>
+<h3 id="服务发现怎么做的">服务发现怎么做的？</h3>
+<p>在Spring Cloud中使用<code>Nacos</code>实现服务发现的一般步骤：</p>
+<ol>
+<li>
+<p><strong>添加<code>Nacos</code>依赖</strong>：</p>
+<ul>
+<li>在Spring Boot项目的 <code>pom.xml</code> 文件中添加<code>Nacos</code>的依赖。</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="xml"><code><span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">dependency</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">    &#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">groupId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span><span style="color:#24292E;--shiki-dark:#A9B1D6">com.alibaba.cloud</span><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">groupId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">    &#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">artifactId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span><span style="color:#24292E;--shiki-dark:#A9B1D6">spring-cloud-starter-alibaba-nacos-discovery</span><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">artifactId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">dependency</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span></code></pre>
+</li>
+<li>
+<p><strong>配置<code>Nacos</code>连接</strong>：</p>
+<ul>
+<li>在应用程序的配置文件（通常是 <code>application.yml</code> 或 <code>application.properties</code>）中指定Nacos服务器的连接信息。</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">spring</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">  cloud</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    nacos</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">      discovery</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">        server-addr</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> nacos-server-host:8848</span></span></code></pre>
+<p>这里的 <code>nacos-server-host</code> 是您<code>Nacos</code>服务器的主机地址和端口。</p>
+</li>
+<li>
+<p><strong>配置服务信息</strong>：</p>
+<ul>
+<li>在应用程序的配置文件中指定您的服务信息，如应用程序名称。</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">spring</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">  application</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    name</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> my-service</span></span></code></pre>
+</li>
+<li>
+<p><strong>启用<code>Nacos</code>服务发现</strong>：</p>
+<ul>
+<li>在应用程序的主类上使用 <code>@EnableDiscoveryClient</code> 注解标记它作为<code>Nacos</code>服务发现的一部分。</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> org</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">springframework</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">cloud</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">client</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">discovery</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">EnableDiscoveryClient</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#89DDFF">@</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">SpringBootApplication</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#89DDFF">@</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">EnableDiscoveryClient</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> MyServiceApplication</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> static</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> main</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">String</span><span style="color:#24292E;--shiki-dark:#89DDFF">[]</span><span style="color:#E36209;--shiki-dark:#E0AF68"> args</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">        SpringApplication</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">run</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">MyServiceApplication</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#C0CAF5">class</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> args</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p><strong>启动应用程序</strong>：</p>
+<ul>
+<li>启动您的Spring Boot应用程序。它会自动注册到Nacos服务器上。</li>
+</ul>
+</li>
+<li>
+<p><strong>验证服务发现</strong>：</p>
+<ul>
+<li>访问<code>Nacos</code>的Web控制台，通常是 <code>http://nacos-server-host:8848/nacos</code>，您可以查看已注册的服务列表。</li>
+</ul>
+</li>
+<li>
+<p><strong>使用服务发现</strong>：</p>
+<ul>
+<li>在其他服务中，可以通过服务名来访问已注册的服务。Spring Cloud会自动处理负载均衡和服务发现。</li>
+</ul>
+</li>
+</ol>
+<p>这些步骤可以让您使用<code>Nacos</code>作为服务发现和注册中心，使您的微服务能够轻松地找到和访问彼此。与Eureka类似，<code>Nacos</code>也提供了集成Spring Cloud的功能，使得在微服务架构中实现服务注册和发现变得更加方便。</p>
+<h3 id="负载均衡在哪里做的">负载均衡在哪里做的？</h3>
+<p>都能做。本地缓存<code>ribborn</code>，<code>nacos</code>自身。</p>
+<h3 id="这样子做有什么好处">这样子做有什么好处？</h3>
+<ul>
+<li>可以根据服务器的性能差异，让性能好的服务器承担更多的用户请求，提高系统的效率和稳定性。</li>
+<li>可以在服务器进行维护或升级时，通过调整权重值，实现平滑的流量切换，避免对用户造成影响。</li>
+<li>可以根据业务需求，灵活地控制不同服务的访问频率和优先级，实现更合理的资源分配</li>
+</ul>
+<h2 id="熔断降级">熔断降级</h2>
+<h3 id="什么是熔断作用">什么是熔断，作用</h3>
+<p>熔断（Circuit Breaker）是一种用于构建稳定和可靠分布式系统的设计模式。它的主要作用是在分布式系统中防止连锁故障，提高系统的容错性和可用性。</p>
+<p>熔断的核心思想类似于电路中的断路器。在电路中，断路器用于在电流过大或电路故障时切断电源，防止电路元件受损。在分布式系统中，熔断器也有类似的作用。</p>
+<p>以下是熔断的主要作用：</p>
+<ol>
+<li>
+<p><strong>防止连锁故障</strong>：在分布式系统中，一个服务的故障可能会导致多个依赖该服务的其他服务也出现问题。熔断器通过监控服务的状态，当服务达到一定的故障阈值时，将服务的请求快速拒绝，而不是让请求继续失败，从而避免了连锁故障的发生。</p>
+</li>
+<li>
+<p><strong>提高系统的容错性</strong>：熔断器可以使系统更具容错性。当一个服务不可用或出现故障时，熔断器可以迅速将流量转移到备用服务或执行其他容错操作，以确保系统的可用性。</p>
+</li>
+<li>
+<p><strong>快速恢复</strong>：熔断器通常具有自动重试功能。当服务的状态改善时，熔断器可以逐渐恢复对服务的请求，而不是立即允许所有请求通过。这有助于减轻服务恢复时的压力，防止过载。</p>
+</li>
+<li>
+<p><strong>实时监控和告警</strong>：熔断器通常会记录服务的状态信息，包括成功和失败的请求数量，以及熔断器的开启和关闭状态。这些信息可用于实时监控和告警系统，帮助运维人员快速识别和解决问题。</p>
+</li>
+</ol>
+<p>总的来说，熔断器是一种强大的工具，用于提高分布式系统的稳定性和可用性。它允许系统快速适应故障，减少服务间的相互依赖性，防止故障蔓延，并提供实时监控和反馈机制，有助于及时发现和解决问题。</p>
+<h3 id="什么时候熔断哪些服务能够熔断">什么时候熔断，哪些服务能够熔断</h3>
+<p>熔断通常在以下情况下触发：</p>
+<ol>
+<li>
+<p><strong>连续的请求失败</strong>：如果一个服务的连续请求失败达到了一定的阈值，熔断器将启动。这意味着服务不再可用，请求将被快速拒绝，而不是继续尝试失败的请求。这可以防止向不可用的服务发出大量请求。</p>
+</li>
+<li>
+<p><strong>请求超时</strong>：如果大多数请求超时，熔断器可能会启动。这可能表明服务的响应时间变得非常长，或者服务已经停止响应。熔断可以防止等待时间过长的请求拖垮系统。</p>
+</li>
+<li>
+<p><strong>异常率过高</strong>：如果服务的异常率（如HTTP 500错误）达到一定的阈值，熔断器可能会启动。这表示服务出现了内部错误，需要进行修复。</p>
+</li>
+</ol>
+<p>哪些服务可以使用熔断器取决于您的系统架构和需求。通常，任何可能出现故障或不可用的服务都可以受益于熔断器的使用。这包括：</p>
+<ul>
+<li>
+<p><strong>外部依赖的服务</strong>：如果您的应用程序依赖于外部服务（例如，第三方API、数据库、消息队列等），那么这些外部服务的故障可能会影响到您的应用程序。使用熔断器可以减轻这种风险。</p>
+</li>
+<li>
+<p><strong>内部微服务</strong>：在微服务架构中，每个微服务都可能成为其他微服务的依赖。使用熔断器可以防止一个微服务的故障导致整个系统的故障。</p>
+</li>
+<li>
+<p><strong>资源密集型操作</strong>：如果您的服务执行资源密集型操作（如文件上传、图像处理等），那么使用熔断器可以防止这些操作导致系统过载。</p>
+</li>
+</ul>
+<h2 id="流量控制">流量控制</h2>
+<h3 id="如何管理">如何管理</h3>
+<p>Sentinel是一款开源的流量控制和服务保护工具，它可以帮助您管理和控制应用程序中的流量，以确保应用程序的稳定性和可用性。以下是使用Sentinel进行流量控制的一般步骤：</p>
+<ol>
+<li>
+<p><strong>引入Sentinel依赖</strong>：
+首先，您需要在您的项目中引入Sentinel的依赖。这可以通过Maven或Gradle等构建工具完成。</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="xml"><code><span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">dependency</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">    &#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">groupId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span><span style="color:#24292E;--shiki-dark:#A9B1D6">com.alibaba.csp</span><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">groupId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">    &#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">artifactId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span><span style="color:#24292E;--shiki-dark:#A9B1D6">sentinel-core</span><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">artifactId</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">    &#x3C;</span><span style="color:#22863A;--shiki-dark:#F7768E">version</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span><span style="color:#24292E;--shiki-dark:#A9B1D6">1.8.2</span><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">version</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BA3C97">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#F7768E">dependency</span><span style="color:#24292E;--shiki-dark:#BA3C97">></span></span></code></pre>
+</li>
+<li>
+<p><strong>配置资源规则</strong>：
+在应用程序中，您可以配置资源规则（Resource Rules），这些规则定义了哪些资源需要进行流量控制。资源可以是方法、接口、URL等。规则可以定义每个资源的流量控制策略，如限流阈值、限流模式等。</p>
+<p>以下是一个示例配置文件（sentinel.yaml）：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">rules</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">  -</span><span style="color:#22863A;--shiki-dark:#F7768E"> resource</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> your-resource-name</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    limitApp</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> default</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    grade</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> QPS</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    count</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 10</span></span></code></pre>
+<p>在这个示例中，我们定义了一个资源规则，指定了资源名称为<code>your-resource-name</code>，限制每秒的请求数（QPS）为10。</p>
+</li>
+<li>
+<p><strong>初始化Sentinel</strong>：
+在应用程序启动时，需要初始化Sentinel，以便它能够开始监控和控制流量。</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> com</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">alibaba</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">csp</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">sentinel</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">init</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">InitExecutor</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> Application</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> static</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> main</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">String</span><span style="color:#24292E;--shiki-dark:#89DDFF">[]</span><span style="color:#E36209;--shiki-dark:#E0AF68"> args</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // 初始化Sentinel</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">        InitExecutor</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">doInit</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // 启动应用程序</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // ...</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p><strong>使用注解配置流量控制</strong>（可选）：
+Sentinel还支持使用注解来配置流量控制。您可以在方法上添加<code>@SentinelResource</code>注解来定义资源名称和流量控制策略。这允许您更灵活地控制流量，而无需在配置文件中硬编码规则。</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">import</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> com</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">alibaba</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">csp</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">sentinel</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">annotation</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#89DDFF;--shiki-dark-font-style:italic">.</span><span style="color:#24292E;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">SentinelResource</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#89DDFF">@</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">Service</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic"> class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> MyService</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#89DDFF">    @</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">SentinelResource</span><span style="color:#24292E;--shiki-dark:#89DDFF">(</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#032F62;--shiki-dark:#9ECE6A">your-resource-name</span><span style="color:#032F62;--shiki-dark:#89DDFF">"</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> doSomething</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // Your code here</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p><strong>监控和管理流量</strong>：
+Sentinel提供了一个可视化的仪表板，可以用于监控流量、查看规则执行情况以及手动修改规则。您可以通过访问仪表板来实时监控应用程序的流量情况。</p>
+<p>默认仪表板地址：<code>http://localhost:8080</code>（可以在配置文件中进行配置）</p>
+</li>
+</ol>
+<p>通过以上步骤，您可以在应用程序中使用Sentinel进行流量控制。Sentinel不仅可以限制流量，还可以实时监控流量和规则执行情况，有助于保护应用程序免受潜在的流量峰值和故障的影响。此外，Sentinel还提供了丰富的配置选项和扩展功能，以满足不同场景下的流量控制需求。</p>
+<h3 id="处理策略">处理策略</h3>
+<p>Sentinel提供了多种流量控制策略，以满足不同应用场景的需求。以下是一些常见的Sentinel流量控制策略：</p>
+<ol>
+<li>
+<p><strong>QPS (每秒请求数)</strong>：这是最常见的流量控制策略之一。您可以限制每秒通过的请求数量。当QPS超过设定的阈值时，Sentinel将开始拒绝请求。</p>
+</li>
+<li>
+<p><strong>线程数 (并发线程数)</strong>：这种策略限制了同时执行的线程数量。当并发线程数超过设定的阈值时，Sentinel将开始拒绝请求。</p>
+</li>
+<li>
+<p><strong>关联资源（热点参数限流）</strong>：有时候，流量控制需要考虑多个关联资源的限制。Sentinel可以根据关联资源的情况来进行限流，以确保不同资源之间的协调。</p>
+</li>
+<li>
+<p><strong>排队等待</strong>：当流量达到限制时，您可以选择将请求放入队列中等待，而不是立即拒绝请求。这可以有效平滑流量峰值。</p>
+</li>
+<li>
+<p><strong>预热限流</strong>：允许在启动时限制流量，然后逐渐放宽流量限制，以避免启动时的流量峰值。</p>
+</li>
+<li>
+<p><strong>系统自适应流量控制</strong>：Sentinel还支持基于实际系统负载情况自动调整流量控制策略。这是一种自动调整限流阈值的策略，以适应不同负载水平。</p>
+</li>
+<li>
+<p><strong>熔断降级</strong>：虽然不是传统的流量控制策略，但熔断降级策略可以在服务不稳定或出现故障时停止请求的流量，以防止流量加重问题。</p>
+</li>
+<li>
+<p><strong>热点限流</strong>：这是一种用于应对热点资源的流量控制策略。例如，在秒杀活动中，通常会有一个热门商品，它的请求量远高于其他商品。热点限流可以对热门资源进行单独的流量控制。</p>
+</li>
+<li>
+<p><strong>自定义流量控制策略</strong>：Sentinel还支持自定义流量控制策略，您可以根据特定的业务需求实现自己的限流逻辑。</p>
+</li>
+</ol>
+<p>请注意，不同的流量控制策略适用于不同的场景和需求。选择适当的策略取决于您的应用程序架构和性能需求。Sentinel提供了丰富的配置选项，使您能够根据具体情况来配置和定制流量控制。</p>
+<h3 id="拒绝策略">拒绝策略</h3>
+<p>Sentinel提供了多种拒绝策略，用于在流量超出限制时如何处理请求。以下是一些常见的拒绝策略：</p>
+<ol>
+<li>
+<p><strong>直接拒绝（Default）</strong>：这是默认的拒绝策略。当请求超出流量限制时，Sentinel将直接拒绝请求，并返回相应的错误信息。</p>
+</li>
+<li>
+<p><strong>Warm Up（预热）</strong>：预热策略允许流量逐渐增加，而不是突然拒绝请求。它会在启动时限制流量，并随着时间的推移逐渐提高流量限制，直到达到设定的阈值。</p>
+</li>
+<li>
+<p><strong>排队等待（Request-Queueing）</strong>：排队等待策略会将请求放入队列中等待处理，而不是立即拒绝请求。这可以有效平滑流量峰值，但可能会导致延迟增加。</p>
+</li>
+<li>
+<p><strong>匀速排队（Reject）</strong>：这种策略会以恒定的速率拒绝请求，而不是将它们放入队列。这可以用于控制在高流量时不会有过多的排队请求。</p>
+</li>
+<li>
+<p><strong>自定义策略（Custom）</strong>：Sentinel允许您实现自定义的拒绝策略，以满足特定需求。您可以根据业务逻辑和性能需求来自定义如何拒绝请求。</p>
+</li>
+</ol>
+<p>这些拒绝策略允许您根据应用程序的需求来控制请求的处理方式。每种策略都有其适用的场景和权衡，您可以根据具体情况选择合适的策略。例如，如果您的应用程序需要严格的流量控制并能够快速失败，那么直接拒绝策略可能是合适的。如果您更关心平滑的流量控制和延迟增加，那么排队等待或预热策略可能更合适。自定义策略则允许您根据特定的应用场景进行更灵活的定制。</p>
+<h3 id="a调用b超过限制如何实现同步">A调用B，超过限制，如何实现同步</h3>
+<p>令牌桶实现。</p>
+<p>当服务A调用服务B并超过流量限制时，您可以实现同步调用等待策略，以确保A不会过度频繁地调用B。这可以通过使用排队等待拒绝策略来实现。</p>
+<p>以下是实现同步调用等待策略的一般步骤：</p>
+<ol>
+<li>
+<p><strong>配置排队等待策略</strong>：首先，在Sentinel的规则配置中，使用排队等待拒绝策略（Request-Queueing）来定义资源A对资源B的访问规则。您可以在配置文件或代码中进行配置。</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">rules</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">  -</span><span style="color:#22863A;--shiki-dark:#F7768E"> resource</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> resource-A</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    limitApp</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> default</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    grade</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#032F62;--shiki-dark:#9ECE6A"> QPS</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    count</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 10</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#F7768E">    strategy</span><span style="color:#24292E;--shiki-dark:#89DDFF">:</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">  # 1表示排队等待</span></span></code></pre>
+<p>在这个示例中，我们将资源A的流量限制配置为每秒10个请求，并采用排队等待策略。</p>
+</li>
+<li>
+<p><strong>在服务A中实现同步等待</strong>：在服务A的代码中，当需要调用服务B时，您可以使用类似以下的伪代码来实现同步等待：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">// 获取资源A的访问令牌</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">entryA</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">blockingEnter</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    try</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // 调用服务B</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">        response </span><span style="color:#D73A49;--shiki-dark:#89DDFF">=</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> callServiceB</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> finally</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">        // 释放资源A的访问令牌</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">        entryA</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">exit</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> else</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic">    // 资源A的访问令牌被拒绝，执行自定义的流量控制逻辑</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    handleRateLimitExceeded</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+<p>在上述伪代码中，<code>entryA</code> 是资源A的访问令牌控制器。<code>blockingEnter</code> 方法用于尝试获取资源A的访问令牌，如果被拒绝，表示已经超过了流量限制。在成功获取令牌后，您可以调用服务B，然后在调用结束后使用 <code>exit</code> 方法释放令牌。</p>
+</li>
+<li>
+<p><strong>自定义流量控制逻辑</strong>：如果资源A的访问令牌被拒绝，表示已经达到流量限制，您可以根据应用程序的需求执行自定义的流量控制逻辑。这可能包括等待一段时间后重试，返回错误响应，或执行其他适当的操作。</p>
+</li>
+</ol>
+<p>通过上述步骤，您可以实现同步等待策略，确保在服务A调用服务B时不会超过流量限制。这有助于平滑流量并减少服务B的负载。请注意，具体的代码实现可能会根据您的编程语言和框架而有所不同，但基本思路是相似的。</p>
+<h2 id="大众点评项目">大众点评项目</h2>
+<h3 id="关注的关系如何数据库存储">关注的关系如何数据库存储</h3>
+<p>用户表，关注关系表</p>
+<h3 id="秒杀超卖问题">秒杀超卖问题</h3>
+<p>秒杀系统中的超卖问题是指在短时间内（通常是秒级）出现多个用户同时购买某个商品，导致商品库存减少超过了实际库存数量的问题。这种情况可能会导致用户支付成功但实际上无法获得商品，从而损害用户体验和信誉。</p>
+<p>超卖问题通常出现在以下情况：</p>
+<ol>
+<li>
+<p><strong>竞争条件</strong>：当多个用户在秒杀活动开始的瞬间尝试购买同一件商品时，由于并发访问，系统可能无法实时更新库存，导致多个用户都认为自己购买成功，而实际上库存已经不足。</p>
+</li>
+<li>
+<p><strong>库存扣减不同步</strong>：在多个请求同时到达时，库存扣减操作可能不是原子性的，如果不进行适当的同步，就可能导致库存被重复扣减。</p>
+</li>
+</ol>
+<p>为了解决秒杀系统中的超卖问题，可以采取以下一些策略：</p>
+<ol>
+<li>
+<p><strong>乐观锁</strong>：使用乐观锁机制来保护库存数据。在用户购买时，首先查询库存，然后在更新库存时检查库存是否足够。如果库存足够，才执行库存扣减操作，否则放弃购买。</p>
+</li>
+<li>
+<p><strong>分布式锁</strong>：使用分布式锁来保护库存扣减操作，确保只有一个请求能够执行扣减操作。这可以避免多个请求同时扣减库存的问题。</p>
+</li>
+<li>
+<p><strong>预扣库存</strong>：在秒杀活动开始前，将库存预先扣减到一个足够小的值，然后在秒杀活动结束后再根据实际销量进行库存的最终扣减。这可以减小并发请求同时访问库存的机会。</p>
+</li>
+<li>
+<p><strong>限制购买频率</strong>：限制用户购买频率，例如，每个用户每秒只能购买一次。这可以减少竞争条件的出现。</p>
+</li>
+<li>
+<p><strong>队列和异步处理</strong>：将用户的购买请求放入队列中，然后使用异步处理来逐个处理请求。这可以确保每个请求都按顺序处理，避免了竞争条件。</p>
+</li>
+<li>
+<p><strong>缓存</strong>：使用缓存来存储库存信息，以减少数据库查询的压力，并确保缓存是原子性的。</p>
+</li>
+</ol>
+<p>以上策略可以根据具体的秒杀系统需求和架构来选择和组合使用，以确保系统在高并发情况下仍然能够保持库存的一致性，避免超卖问题。</p>
+<h3 id="一致性">一致性</h3>
+<p>领取成功，库存没有减。</p>
+<h1 id="java基础">Java基础</h1>
+<h2 id="事务四大特性">事务四大特性</h2>
+<p>数据库事务具有四个重要的特性，通常被称为ACID特性。这些特性确保了事务的可靠性和一致性，无论在什么情况下，事务都能够正确地执行和维护数据的完整性。</p>
+<ol>
+<li>
+<p><strong>原子性（Atomicity）</strong>：原子性是指事务是一个不可分割的操作单元，要么全部执行成功，要么全部执行失败。如果事务的任何部分失败，整个事务都将被回滚到之前的状态，没有部分提交的情况。这确保了数据库的一致性。</p>
+</li>
+<li>
+<p><strong>一致性（Consistency）</strong>：一致性确保了事务将数据库从一种一致性状态转换到另一种一致性状态。这意味着事务在执行前和执行后必须满足一组事务前提条件和事务后条件。如果违反了一致性规则，事务将被回滚。</p>
+</li>
+<li>
+<p><strong>隔离性（Isolation）</strong>：隔离性定义了多个事务之间的相互影响程度。每个事务都应该在不受其他事务影响的情况下执行，以防止数据混乱和不一致。数据库系统通常使用锁定机制来实现隔离性，以确保同时运行的事务不会相互干扰。</p>
+</li>
+<li>
+<p><strong>持久性（Durability）</strong>：持久性指的是一旦事务成功提交，其结果就会永久保存在数据库中，即使在系统故障的情况下也不会丢失。持久性通过将事务的变更写入磁盘来实现，以便在数据库重启后可以恢复数据。</p>
+</li>
+</ol>
+<p>这些ACID特性确保了事务的可靠性和一致性。在数据库中，事务是执行更改操作（例如插入、更新、删除等）的基本单位，通过满足这些特性，数据库可以确保数据的完整性和可靠性，即使在面对故障和并发访问的情况下也能保持数据的正确性。这对于许多应用程序非常关键，特别是那些需要高度可靠性和数据一致性的应用程序。</p>
+<h2 id="解释原子性">解释原子性</h2>
+<p>要么全部成功，要么全部失败</p>
+<h2 id="慢查询解决思路">慢查询解决思路</h2>
+<p>解决MySQL慢查询问题通常需要一系列的思路和步骤，以识别和改进数据库查询性能。以下是解决MySQL慢查询问题的一般思路：</p>
+<ol>
+<li>
+<p><strong>识别慢查询</strong>：</p>
+<ul>
+<li>使用MySQL的慢查询日志（slow query log）来捕获慢查询语句。慢查询日志记录了执行时间超过一定阈值的查询语句。</li>
+<li>使用数据库性能监控工具来实时监测查询性能，识别潜在的性能问题。</li>
+</ul>
+</li>
+<li>
+<p><strong>分析查询执行计划</strong>：</p>
+<ul>
+<li>对于慢查询，通过<code>EXPLAIN</code>语句来分析查询执行计划，了解MySQL是如何执行查询的。</li>
+<li>查看<code>EXPLAIN</code>的输出以确定是否正确使用了索引，是否进行了全表扫描等。</li>
+</ul>
+</li>
+<li>
+<p><strong>优化查询语句</strong>：</p>
+<ul>
+<li>根据<code>EXPLAIN</code>的输出和查询分析结果，对查询语句进行优化。优化包括但不限于：
+<ul>
+<li>确保查询语句中使用了正确的索引。</li>
+<li>避免使用<code>SELECT *</code>，只选择需要的列。</li>
+<li>使用合适的查询条件，以减少返回的行数。</li>
+<li>考虑拆分大查询为多个小查询。</li>
+<li>使用连接（JOIN）时确保连接条件有效。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>索引优化</strong>：</p>
+<ul>
+<li>确保表上的列有适当的索引，以加速查询。</li>
+<li>避免过多的索引，因为索引也需要维护。</li>
+<li>考虑使用复合索引，以满足多个查询条件。</li>
+<li>定期重新构建索引，以优化性能。</li>
+</ul>
+</li>
+<li>
+<p><strong>使用缓存</strong>：</p>
+<ul>
+<li>使用适当的缓存技术，如查询结果缓存（Query Cache）或内存缓存，以减轻数据库的负载。</li>
+<li>使用缓存可以避免频繁查询相同的数据。</li>
+</ul>
+</li>
+<li>
+<p><strong>升级硬件和优化配置</strong>：</p>
+<ul>
+<li>考虑升级硬件，如增加内存或更快的磁盘，以提高数据库性能。</li>
+<li>优化MySQL配置参数，如<code>innodb_buffer_pool_size</code>、<code>key_buffer_size</code>等，以适应系统需求。</li>
+</ul>
+</li>
+<li>
+<p><strong>分析和监控工具</strong>：</p>
+<ul>
+<li>使用性能分析工具（如Percona Toolkit、pt-query-digest等）来帮助识别和分析慢查询。</li>
+<li>使用监控工具（如Prometheus、Zabbix等）来实时监测数据库性能，以便及时发现问题。</li>
+</ul>
+</li>
+<li>
+<p><strong>定期维护</strong>：</p>
+<ul>
+<li>定期清理无用数据，删除不再需要的索引。</li>
+<li>确保数据库统计信息是最新的，以帮助优化查询执行计划。</li>
+</ul>
+</li>
+<li>
+<p><strong>垂直和水平分区</strong>：</p>
+<ul>
+<li>考虑将大表拆分为较小的表，以减少查询的数据量。</li>
+<li>考虑水平分区，将数据分布到多个物理服务器上，以平衡负载。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据库版本升级</strong>：</p>
+<ul>
+<li>考虑将MySQL数据库升级到最新版本，因为新版本通常具有更好的性能和优化。</li>
+</ul>
+</li>
+</ol>
+<h2 id="jvm内存结构">JVM内存结构</h2>
+<p>Java虚拟机（JVM）的内存结构是一个关键概念，它有助于理解Java程序在运行时如何管理内存。JVM的内存结构通常被分为以下几个主要部分：</p>
+<ol>
+<li>
+<p><strong>方法区（Method Area）</strong>：</p>
+<ul>
+<li>方法区是一块用于存储类信息、常量、静态变量和编译后的代码的内存区域。</li>
+<li>每个加载的类都有一个对应的类信息在方法区中存储，包括类的字段、方法、构造函数等信息。</li>
+<li>方法区也包括运行时常量池，用于存储编译时生成的字面量和符号引用。</li>
+</ul>
+</li>
+<li>
+<p><strong>堆（Heap）</strong>：</p>
+<ul>
+<li>堆是Java应用程序中的主要内存区域，用于存储对象实例。</li>
+<li>所有的对象都在堆中分配内存。</li>
+<li>堆内存由垃圾回收器（Garbage Collector）管理，自动回收不再被引用的对象，以释放内存空间。</li>
+</ul>
+</li>
+<li>
+<p><strong>Java栈（Java Stack）</strong>：</p>
+<ul>
+<li>每个线程都有一个私有的Java栈，用于存储方法调用和本地变量。</li>
+<li>每个方法在被调用时会创建一个栈帧，栈帧中包含方法的局部变量、操作数栈、方法出口等信息。</li>
+<li>栈帧在方法调用结束时被销毁，保证了局部变量的生命周期与方法的调用周期一致。</li>
+</ul>
+</li>
+<li>
+<p><strong>本地方法栈（Native Method Stack）</strong>：</p>
+<ul>
+<li>本地方法栈与Java栈类似，但用于执行本地（非Java）方法的调用。</li>
+<li>本地方法栈中的栈帧包含了本地方法的信息。</li>
+</ul>
+</li>
+<li>
+<p><strong>程序计数器（Program Counter Register）</strong>：</p>
+<ul>
+<li>每个线程都有一个程序计数器，用于存储当前线程执行的字节码指令地址。</li>
+<li>程序计数器在线程之间切换时保持线程独立。</li>
+</ul>
+</li>
+<li>
+<p><strong>直接内存（Direct Memory）</strong>：</p>
+<ul>
+<li>直接内存不是JVM的一部分，但是它与JVM密切相关，用于支持NIO（New I/O）操作。</li>
+<li>直接内存通过ByteBuffer来使用，允许Java程序直接与本地内存交互，提高了I/O操作的性能。</li>
+</ul>
+</li>
+</ol>
+<p>需要注意的是，JVM的内存结构在不同的JVM实现中可能会有所不同，也可以通过命令行参数来配置内存区域的大小。例如，可以通过<code>-Xmx</code>和<code>-Xms</code>参数来设置堆内存的最大和初始大小。</p>
+<h2 id="栈和堆">栈和堆</h2>
+<p>堆（Heap）和栈（Stack）是计算机内存中的两个主要区域，用于存储不同类型的数据和执行不同类型的操作。它们在数据存储、生命周期、访问速度和用途等方面有明显的区别和联系。</p>
+<p>以下是堆和栈的区别与联系：</p>
+<p><strong>区别</strong>：</p>
+<ol>
+<li>
+<p><strong>数据类型</strong>：</p>
+<ul>
+<li>堆：主要用于存储动态分配的数据，如对象、数组等。堆中的数据的大小和生命周期不固定，可以在运行时分配和释放。</li>
+<li>栈：主要用于存储程序执行过程中的局部变量和方法调用的信息。栈中的数据通常是具有固定大小和生命周期的。</li>
+</ul>
+</li>
+<li>
+<p><strong>生命周期</strong>：</p>
+<ul>
+<li>堆：数据的生命周期由程序员显式控制或垃圾回收器自动管理。数据在不再被引用时可以被回收。</li>
+<li>栈：数据的生命周期与其所在的方法或作用域的执行周期相同。当方法执行完毕或作用域结束时，栈上的数据被自动销毁。</li>
+</ul>
+</li>
+<li>
+<p><strong>访问速度</strong>：</p>
+<ul>
+<li>堆：堆上的数据访问通常较慢，因为需要动态分配和释放内存。</li>
+<li>栈：栈上的数据访问通常较快，因为数据的大小和位置是固定的，可以直接通过栈指针访问。</li>
+</ul>
+</li>
+<li>
+<p><strong>内存管理</strong>：</p>
+<ul>
+<li>堆：需要手动分配和释放内存，如果不正确使用可能导致内存泄漏或内存溢出。</li>
+<li>栈：内存管理是自动的，无需手动分配或释放内存。栈上的数据在作用域结束时自动销毁。</li>
+</ul>
+</li>
+</ol>
+<p><strong>联系</strong>：</p>
+<ol>
+<li>
+<p><strong>两者都是内存区域</strong>：堆和栈都是计算机内存的一部分，用于存储数据。</p>
+</li>
+<li>
+<p><strong>支持数据存储</strong>：无论是堆还是栈，都用于存储数据。堆用于存储动态分配的数据，而栈用于存储局部变量和方法调用的信息。</p>
+</li>
+<li>
+<p><strong>内存管理</strong>：堆和栈的内存管理方式不同，堆需要手动管理内存分配和释放，而栈的内存管理是自动的。</p>
+</li>
+<li>
+<p><strong>生命周期管理</strong>：堆和栈中的数据具有不同的生命周期，堆中的数据生命周期由程序员或垃圾回收器管理，而栈中的数据的生命周期与其所在的方法或作用域相关。</p>
+</li>
+</ol>
+<h2 id="如何创造oom">如何创造OOM</h2>
+<p>在Java编程中，可以通过不正确的内存管理或者分配大量内存来制造OutOfMemoryError（OOM）异常。OOM异常表示应用程序已经耗尽了可用的内存资源，无法继续执行。</p>
+<p>以下是一些制造OOM异常的常见方法：</p>
+<ol>
+<li>
+<p><strong>无限循环分配对象</strong>：编写一个循环，在每次迭代中创建一个大对象，并不断引用这些对象，直到内存耗尽。例如：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">List</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">byte</span><span style="color:#24292E;--shiki-dark:#89DDFF">[]></span><span style="color:#24292E;--shiki-dark:#C0CAF5"> list</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> ArrayList</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">while</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#005CC5;--shiki-dark:#FF9E64">true</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">    byte</span><span style="color:#24292E;--shiki-dark:#89DDFF">[]</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> data</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> byte</span><span style="color:#24292E;--shiki-dark:#89DDFF">[</span><span style="color:#005CC5;--shiki-dark:#FF9E64">1024</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> *</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1024</span><span style="color:#24292E;--shiki-dark:#89DDFF">];</span><span style="color:#6A737D;--shiki-light-font-style:inherit;--shiki-dark:#51597D;--shiki-dark-font-style:italic"> // 分配1MB的内存</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#C0CAF5">    list</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">add</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">data</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p><strong>递归调用</strong>：编写一个递归函数，使其不断调用自身，直到堆栈溢出。这通常导致StackOverflowError异常，但也可能导致OOM异常，因为堆栈也是一种内存资源。</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">public</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> void</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> recursiveMethod</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#7AA2F7">    recursiveMethod</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre>
+</li>
+<li>
+<p><strong>多线程内存泄漏</strong>：在多线程应用程序中，如果线程不正确地管理内存，可能会导致内存泄漏。例如，如果线程创建了大量的对象并没有正确释放它们，将最终导致OOM异常。</p>
+</li>
+<li>
+<p><strong>大数据集合</strong>：如果你在内存中加载了大型数据集合，如大型列表或映射，并且没有释放其中的对象，也可能导致OOM异常。</p>
+</li>
+<li>
+<p><strong>不断增加堆内存</strong>：通过将Java虚拟机的最大堆内存参数（-Xmx）设置为一个极大的值，然后不断分配大对象，也可以制造OOM异常。</p>
+</li>
+</ol>
+<p>需要注意的是，制造OOM异常通常是为了测试应用程序在内存不足情况下的行为，以及确保应用程序能够适当地处理内存不足的情况。在实际的应用程序中，应该尽量避免OOM异常，通过合理的内存管理和优化来确保应用程序的稳定性和性能。</p>
+<h2 id="垃圾回收器">垃圾回收器</h2>
+<p>Java拥有多种垃圾回收器（Garbage Collector），每种回收器都有不同的特点和适用场景。以下是一些常见的Java垃圾回收器：</p>
+<ol>
+<li><strong>Serial Garbage Collector</strong>：
+<ul>
+<li>也称为Serial Collector。</li>
+<li>单线程的回收器，适用于单线程应用或小型应用。</li>
+<li>使用“标记-复制”算法。</li>
+</ul>
+</li>
+<li><strong>Parallel Garbage Collector</strong>：
+<ul>
+<li>也称为Parallel Collector。</li>
+<li>多线程的回收器，适用于多核处理器和中型应用。</li>
+<li>使用“标记-复制”算法。</li>
+</ul>
+</li>
+<li><strong>Parallel Old Garbage Collector</strong>：
+<ul>
+<li>Parallel Collector的老年代版本，主要用于老年代的回收。</li>
+<li>适用于多核处理器和大型应用。</li>
+<li>使用“标记-整理”算法。</li>
+</ul>
+</li>
+<li><strong>Concurrent Mark-Sweep (CMS) Garbage Collector</strong>：
+<ul>
+<li>也称为CMS Collector。</li>
+<li>多线程的回收器，主要用于降低停顿时间的需求。</li>
+<li>使用“标记-清除”算法。</li>
+</ul>
+</li>
+<li><strong>G1 Garbage Collector</strong>：
+<ul>
+<li>也称为G1 Collector。</li>
+<li>多线程的回收器，设计用于大堆和低停顿时间。</li>
+<li>使用“标记-整理”算法。</li>
+<li>将堆分为多个区域，通过优先回收具有垃圾最多的区域来实现低停顿。</li>
+</ul>
+</li>
+<li><strong>Z Garbage Collector</strong>：
+<ul>
+<li>也称为ZGC。</li>
+<li>多线程的回收器，设计用于大堆和低停顿时间。</li>
+<li>使用“标记-整理”算法。</li>
+<li>目标是实现极低的停顿时间，适用于内存敏感的应用。</li>
+</ul>
+</li>
+<li><strong>Shenandoah Garbage Collector</strong>：
+<ul>
+<li>多线程的回收器，设计用于极低的停顿时间。</li>
+<li>使用“标记-整理”算法。</li>
+<li>适用于大型堆和对低延迟要求严格的应用。</li>
+</ul>
+</li>
+</ol>
+<p>每种垃圾回收器都有不同的特点和权衡，选择合适的回收器取决于应用程序的需求和硬件环境。通常，可以通过命令行参数来选择垃圾回收器，例如，使用<code>-XX:+UseSerialGC</code>来选择Serial Garbage Collector。优化垃圾回收器的配置和选择对于实现良好的Java应用程序性能至关重要。</p>
+<h2 id="什么对象应该被回收">什么对象应该被回收</h2>
+<p>在Java中，垃圾回收器（Garbage Collector）负责回收不再被引用的对象，以释放内存资源。对象应该被回收的条件通常是：</p>
+<ol>
+<li><strong>不再被引用</strong>：对象不再被任何活动的引用引用。这意味着没有指向该对象的引用变量，或者所有引用该对象的引用变量都已经超出了作用域。</li>
+<li><strong>无法通过引用链访问</strong>：对象无法通过任何引用链（从根对象开始的引用链）访问到。这意味着对象不再是可达的。</li>
+<li><strong>可达性分析</strong>：垃圾回收器通常使用可达性分析算法来确定哪些对象是可达的。从根对象（如线程栈帧中的局部变量、静态变量等）出发，垃圾回收器会追踪引用链，找出所有可达对象。不可达的对象会被标记为可回收。</li>
+<li><strong>内存不足</strong>：当Java虚拟机检测到内存不足时，会触发垃圾回收。在这种情况下，垃圾回收器会回收那些不再被引用的对象，以释放内存。</li>
+</ol>
+<h2 id="内存担保机制">内存担保机制</h2>
+<p><img src="https://gitlab.com/Echo-xzp/Resource/-/raw/main/img/2023/09/8_9_57_17_20200628121525850.png" alt="img"></p>
+<p>内存分配是在JVM在内存分配的时候，新生代内存不足时，把新生代的存活的对象搬到老生代，然后新生代腾出来的空间用于为分配给最新的对象。这里老生代是担保人。在不同的GC机制下，也就是不同垃圾回收器组合下，担保机制也略有不同。在Serial+Serial Old的情况下，发现放不下就直接启动担保机制；在Parallel Scavenge+Serial Old的情况下，却是先要去判断一下要分配的内存是不是**>=Eden区大小的一半**，如果是那么直接把该对象放入老生代，否则才会启动担保机制。</p>
+<p><img src="https://gitlab.com/Echo-xzp/Resource/-/raw/main/img/2023/09/8_10_13_58_image-20230908101355875.png" alt="image-20230908101355875"></p>
+<h2 id="多线程">多线程</h2>
+<h3 id="线程有哪些状态">线程有哪些状态</h3>
+<p>线程在Java中有多种状态，这些状态反映了线程在不同时间点的行为和状态。Java线程的状态通常包括以下几种：</p>
+<ol>
+<li>
+<p><strong>新建状态（New）</strong>：</p>
+<ul>
+<li>线程对象被创建后，处于新建状态。此时线程还没有被启动。</li>
+<li>可以通过创建一个Thread对象或其子类对象来进入新建状态。</li>
+</ul>
+</li>
+<li>
+<p><strong>就绪状态（Runnable）</strong>：</p>
+<ul>
+<li>线程被创建并启动后，进入就绪状态。此时线程已经准备好执行，但还没有分配到CPU时间片。</li>
+<li>处于就绪状态的线程可能正在等待CPU资源，等待调度器将其放入运行状态。</li>
+</ul>
+</li>
+<li>
+<p><strong>运行状态（Running）</strong>：</p>
+<ul>
+<li>当线程获得CPU时间片并开始执行时，处于运行状态。</li>
+<li>在某个时间点，只能有一个线程处于运行状态（单核处理器），或者有多个线程处于运行状态（多核处理器）。</li>
+</ul>
+</li>
+<li>
+<p><strong>阻塞状态（Blocked）</strong>：</p>
+<ul>
+<li>阻塞状态表示线程被暂停执行，通常是因为等待某个条件的满足或者在执行阻塞式I/O操作。</li>
+<li>当条件满足或I/O操作完成，线程将返回到就绪状态等待重新调度。</li>
+</ul>
+</li>
+<li>
+<p><strong>等待状态（Waiting）</strong>：</p>
+<ul>
+<li>等待状态表示线程主动地等待某个条件的满足，例如等待其他线程的通知。</li>
+<li>等待状态的线程可以通过<code>wait()</code>方法或类似的方法进入等待状态，只有其他线程的通知才能唤醒它。</li>
+</ul>
+</li>
+<li>
+<p><strong>计时等待状态（Timed Waiting）</strong>：</p>
+<ul>
+<li>类似于等待状态，但有一个超时时间。线程会在超时时间到达或者等待条件满足时被唤醒。</li>
+<li>例如，可以通过<code>sleep()</code>方法或带有超时参数的<code>wait()</code>方法使线程进入计时等待状态。</li>
+</ul>
+</li>
+<li>
+<p><strong>终止状态（Terminated）</strong>：</p>
+<ul>
+<li>终止状态表示线程执行完毕或者因异常而终止。</li>
+<li>一旦线程的<code>run()</code>方法执行完成，线程将进入终止状态。</li>
+</ul>
+</li>
+</ol>
+<p>这些线程状态反映了线程在不同阶段的行为和状态转换。线程的状态会随着时间的推移而变化，由Java虚拟机和操作系统的线程调度器来管理。程序员可以使用Java的多线程API来操作和控制线程的状态。</p>
+<h3 id="等待和阻塞区别">等待和阻塞区别</h3>
+<p>“阻塞”和”等待”是两个不同的线程状态，它们在多线程编程中有着不同的含义和用途：</p>
+<ol>
+<li>
+<p><strong>阻塞（Blocked）</strong>：</p>
+<ul>
+<li>阻塞状态表示线程被暂停执行，通常是因为线程正在等待某个外部事件的发生，例如等待文件I/O、网络I/O、锁的释放等。</li>
+<li>在阻塞状态下，线程不会占用CPU资源，因为它不会被调度执行，直到等待的条件满足或者外部事件发生。</li>
+</ul>
+</li>
+<li>
+<p><strong>等待（Waiting）</strong>：</p>
+<ul>
+<li>等待状态表示线程主动地等待某个条件的满足，例如等待其他线程的通知。</li>
+<li>等待状态的线程通常通过调用<code>wait()</code>方法或类似的方法进入等待状态，它们会放弃CPU的执行权并等待被唤醒。</li>
+<li>线程通常在等待条件满足时被唤醒，然后返回到就绪状态等待被调度执行。</li>
+</ul>
+</li>
+</ol>
+<p>关键区别：</p>
+<ul>
+<li>
+<p><strong>原因</strong>：阻塞是由于外部事件或条件导致的，线程被暂停执行；等待是线程主动等待某个条件的满足，线程自愿进入等待状态。</p>
+</li>
+<li>
+<p><strong>触发方式</strong>：阻塞通常由线程尝试获取锁或等待I/O等外部事件触发；等待通常由线程显式调用<code>wait()</code>等方法进入等待状态。</p>
+</li>
+<li>
+<p><strong>返回条件</strong>：阻塞线程通常会在外部事件发生后或锁可用后被唤醒；等待线程通常在其他线程调用相应的<code>notify()</code>或<code>notifyAll()</code>方法来唤醒它们。</p>
+</li>
+<li>
+<p><strong>用途</strong>：阻塞通常用于同步操作，例如等待锁的释放或等待I/O操作完成；等待通常用于线程间的协调和通信，等待某个线程通知其他线程可以继续执行。</p>
+</li>
+</ul>
+<p>需要注意的是，虽然阻塞和等待都暂停了线程的执行，但它们的使用场景和机制不同。了解这些状态的区别对于多线程编程非常重要，以确保正确地实现线程间的协作和同步。</p>
+<h3 id="限时等待和无线等待">限时等待和无线等待</h3>
+<p>“等待”和”限时等待”是两种不同的线程等待机制，它们在多线程编程中有着不同的用途和行为：</p>
+<ol>
+<li>
+<p><strong>等待（Waiting）</strong>：</p>
+<ul>
+<li>“等待”是一种线程等待机制，通常通过调用<code>wait()</code>方法或类似的方法来实现。</li>
+<li>在等待状态下，线程会进入无限期等待，直到其他线程显式地调用<code>notify()</code>或<code>notifyAll()</code>方法来唤醒它。</li>
+<li>等待通常用于线程间的协作和通信，一个线程等待其他线程的通知，以便执行特定的操作。</li>
+</ul>
+</li>
+<li>
+<p><strong>限时等待（Timed Waiting）</strong>：</p>
+<ul>
+<li>“限时等待”是一种具有超时限制的等待机制，通常通过调用带有超时参数的方法来实现，例如<code>wait(long timeout)</code>、<code>sleep(long millis)</code>等。</li>
+<li>在限时等待状态下，线程会等待一段指定的时间，如果超过了超时时间，线程会自动唤醒并返回到就绪状态，继续执行后续操作。</li>
+<li>限时等待通常用于需要等待一段时间但不想无限期等待的情况，例如等待某个条件满足或等待一段时间后执行某个操作。</li>
+</ul>
+</li>
+</ol>
+<p>关键区别：</p>
+<ul>
+<li><strong>等待</strong>是一种无限期等待的机制，线程会一直等待，直到其他线程显式唤醒它。</li>
+<li><strong>限时等待</strong>是一种具有超时限制的等待机制，线程会等待一段时间，如果超过了指定的超时时间，线程会自动返回到就绪状态。</li>
+<li>限时等待通常用于需要等待一段时间或者希望设置最大等待时间的情况，以避免线程永久地阻塞。</li>
+</ul>
+<h1 id="redis"><code>Redis</code></h1>
+<h2 id="redis数据结构"><code>Redis</code>数据结构</h2>
+<p>Redis是一款内存数据库，支持多种数据结构，每种结构都有不同的用途和优势。以下是Redis支持的主要数据结构：</p>
+<ol>
+<li>
+<p><strong>字符串（String）</strong>：字符串是最简单的数据结构，可以存储文本、整数或二进制数据。Redis的字符串是动态的，可以执行一系列的字符串操作，如拼接、截取、追加等。常用于缓存、计数器等场景。</p>
+</li>
+<li>
+<p><strong>哈希表（Hash）</strong>：哈希表是键值对的集合，类似于关联数组。每个哈希表可以存储多个字段和与之关联的值。适用于存储对象的属性或配置。</p>
+</li>
+<li>
+<p><strong>列表（List）</strong>：列表是一个有序的字符串元素集合，可以从两端进行插入和删除操作。适用于队列、消息队列等场景。</p>
+</li>
+<li>
+<p><strong>集合（Set）</strong>：集合是无序、唯一的字符串元素的集合，支持集合操作（交集、并集、差集等）。适用于存储不重复的元素。</p>
+</li>
+<li>
+<p><strong>有序集合（Sorted Set）</strong>：有序集合类似于集合，但每个元素都有一个分数，根据分数进行排序。适用于排行榜、范围查找等场景。</p>
+</li>
+<li>
+<p><strong>位图（Bitmap）</strong>：位图是一种特殊的字符串，它可以表示位的状态（0或1）。适用于记录用户在线状态、统计等。</p>
+</li>
+<li>
+<p><strong>超级日志（HyperLogLog）</strong>：超级日志是一种概率性的数据结构，用于估计一个集合中不重复元素的数量，而不需要存储每个元素。适用于基数统计场景。</p>
+</li>
+<li>
+<p><strong>地理位置（Geospatial）</strong>：Redis支持地理位置数据结构，可以存储地理坐标，并执行地理位置相关的操作，如计算距离、查找附近的位置等。</p>
+</li>
+</ol>
+<p>除了上述主要数据结构，Redis还支持一些其他数据结构和命令，如：</p>
+<ul>
+<li><strong>Bitfield</strong>：用于位操作的数据结构。</li>
+<li><strong>Stream</strong>：用于消息流处理的数据结构，支持消费者组、ACK等功能。</li>
+<li><strong>Lua脚本</strong>：Redis支持执行Lua脚本，可以在服务器端执行一系列操作。</li>
+</ul>
+<p>这些数据结构的多样性使得Redis非常灵活，适用于各种不同的应用场景，从缓存到计数器，再到消息队列和地理位置服务。开发人员可以根据需求选择适当的数据结构来存储和操作数据。</p>
+<h2 id="zset底层实现"><code>ZSet</code>底层实现</h2>
+<p>在Redis中，有序集合（Sorted Set，通常简称为ZSet）是一种特殊的数据结构，它具有以下特点：</p>
+<ol>
+<li>每个元素都有一个分数（score）。</li>
+<li>元素是唯一的，不允许重复。</li>
+<li>元素根据分数进行排序。</li>
+</ol>
+<p>ZSet的底层实现是通过使用跳表（Skip List）和哈希表（Hash Table）相结合的方式来实现的。这种设计使得ZSet在执行插入、删除、查找等操作时能够在O(log N)的复杂度内完成，同时允许高效地按分数进行排序。</p>
+<p>下面是ZSet底层实现的简要描述：</p>
+<ol>
+<li>
+<p><strong>跳表（Skip List）</strong>：跳表是一种有序数据结构，类似于链表，但具有多级索引。每个节点包含一个元素和多个指向下一级的指针。跳表允许快速查找、插入和删除元素，同时保持元素有序。在ZSet中，跳表用于存储元素，并根据元素的分数进行排序。</p>
+</li>
+<li>
+<p><strong>哈希表（Hash Table）</strong>：哈希表用于存储元素到分数的映射关系。它允许通过元素快速查找其对应的分数。在Redis的ZSet中，哈希表通常不会包含所有元素的映射，而是存储了一个部分元素的映射。这是为了节省内存，因为对于大型ZSet来说，不需要为每个元素都存储映射关系。</p>
+</li>
+<li>
+<p><strong>多级索引</strong>：跳表的多级索引允许高效地执行按分数排序的操作。通过跳表的索引，可以快速定位到某个分数范围内的元素，而无需遍历整个有序集合。</p>
+</li>
+<li>
+<p><strong>维护数据结构一致性</strong>：Redis通过在插入、删除、更新元素时同时更新跳表和哈希表来保持数据结构的一致性。这确保了ZSet的正确排序和快速查找。</p>
+</li>
+</ol>
+<p>总的来说，Redis的ZSet底层实现是一种高效的有序数据结构，它将跳表和哈希表结合在一起，以实现按分数有序存储元素，并支持高效的插入、删除和按分数范围查找操作。这使得ZSet非常适用于需要有序数据集合的场景，如排行榜、范围查找等。</p>
+<h2 id="redis大key问题">Redis大key问题</h2>
+<p>Redis中的“大key问题”指的是存储了大量数据的单个键（key）。这个问题可能会导致多种性能和管理上的挑战，包括：</p>
+<ol>
+<li>
+<p><strong>内存占用问题</strong>：大key占用大量内存。如果一个键的值非常大，那么在Redis中存储它会占用大量内存资源。这可能会导致内存不足，影响其他数据的存储和性能。</p>
+</li>
+<li>
+<p><strong>持久化问题</strong>：大key的持久化（如RDB快照或AOF日志）可能需要较长的时间，因为需要序列化和写入大量数据。这可能会影响Redis的快照备份和恢复性能。</p>
+</li>
+<li>
+<p><strong>数据传输问题</strong>：如果需要将数据从一个Redis实例传输到另一个实例（例如，进行数据迁移或复制），大key会导致传输过程变得更加耗时。</p>
+</li>
+<li>
+<p><strong>命令执行问题</strong>：对于大key的一些操作，如GET，可能会导致较长的延迟，因为Redis需要花费更多的时间来处理大的值。</p>
+</li>
+</ol>
+<p>为了解决大key问题，可以考虑以下策略：</p>
+<ol>
+<li>
+<p><strong>拆分数据</strong>：将大key拆分为多个较小的键值对。例如，如果您有一个包含大量子元素的集合，可以将它分为多个小集合，并使用命名约定来管理它们。</p>
+</li>
+<li>
+<p><strong>分页查询</strong>：如果可能的话，考虑将数据分为多个页面或块，以便按需加载和查询。这对于大型列表或有序集合很有用。</p>
+</li>
+<li>
+<p><strong>压缩数据</strong>：如果数据是文本或可压缩的二进制数据，您可以考虑使用压缩算法来减小数据的大小。Redis支持对值进行压缩，以减少内存占用。</p>
+</li>
+<li>
+<p><strong>数据迁移</strong>：如果大key导致性能问题，可以考虑将大key的数据迁移到一个单独的Redis实例中，以隔离性能问题。</p>
+</li>
+<li>
+<p><strong>定期清理</strong>：如果不再需要大key，定期清理它们以释放内存和减少持久化时间。但请谨慎操作，以免意外删除重要数据。</p>
+</li>
+</ol>
+<p>总之，解决大key问题需要综合考虑性能、内存占用和数据管理的需求。适当的数据拆分、压缩和迁移策略可以帮助有效地管理大数据。</p>
+<h2 id="为什么redis根据key能快速定位value">为什么redis根据key能快速定位value</h2>
+<p>Redis之所以能够根据键（key）快速定位到值（value），是因为它使用了一种高效的数据结构，即哈希表（Hash Table）。</p>
+<p>哈希表是一种非常常见的数据结构，它通过将键映射到一个固定大小的数组索引来存储数据。在Redis中，哈希表的实现被称为字典（Dictionary），每个键都被映射到字典的一个槽位（slot），这使得对于大多数操作，Redis能够在O(1)的时间复杂度内执行，即常数时间复杂度。</p>
+<p>以下是Redis如何根据键快速定位值的简要工作原理：</p>
+<ol>
+<li>
+<p><strong>键的哈希计算</strong>：当您存储一个键值对时，Redis会首先计算键的哈希值。这个哈希值是一个整数，它唯一地标识了该键。</p>
+</li>
+<li>
+<p><strong>哈希表索引</strong>：Redis将计算出的哈希值映射到哈希表（字典）的一个槽位，该槽位是一个固定大小的数组的索引。哈希表的每个槽位都存储了一个指向键值对的指针。</p>
+</li>
+<li>
+<p><strong>定位值</strong>：一旦Redis知道了槽位的索引，它可以在O(1)的时间内访问该槽位并获取对应的键值对。这就是为什么Redis能够根据键快速定位值的原因。</p>
+</li>
+</ol>
+<p>需要注意的是，虽然大多数情况下哈希表提供了常数时间复杂度的性能，但在某些情况下，哈希冲突可能会导致性能下降。哈希冲突是指多个键计算出相同的哈希值，因此它们会映射到同一个槽位。为了解决冲突，Redis使用了一种开放地址法（open addressing）的技术，即将多个键值对存储在同一个槽位中的链表中。在处理冲突时，Redis会遍历链表以查找特定的键。</p>
+<p>总之，Redis之所以能够根据键快速定位值，是因为它使用了高效的哈希表数据结构，该结构将键映射到内存中的特定位置，从而实现了快速的读取和存储操作。</p>
+<h2 id="如何用redis实现热门数据排行榜">如何用Redis实现热门数据排行榜</h2>
+<p>使用Redis实现热门数据排行榜是一个常见的应用场景，Redis的有序集合（Sorted Set）数据结构非常适合这个任务。以下是实现热门数据排行榜的基本步骤：</p>
+<ol>
+<li>
+<p><strong>数据结构设计</strong>：</p>
+<ul>
+<li>创建一个有序集合（Sorted Set）用于存储排行榜数据。</li>
+<li>每个元素表示一个数据项，分数（score）表示该数据项的热度或排名，可以是浏览次数、点赞数等。</li>
+<li>有序集合中的元素是唯一的，通常使用一个唯一标识符（如文章ID、商品ID）作为元素的成员。</li>
+</ul>
+</li>
+<li>
+<p><strong>添加数据</strong>：</p>
+<ul>
+<li>当有新的数据项需要记录时，使用<code>ZADD</code>命令将数据项添加到有序集合中，指定数据项的分数。</li>
+<li>例如，如果有一篇文章被浏览了100次，可以使用<code>ZADD</code>将文章ID添加到有序集合中，并将分数设置为100。</li>
+</ul>
+</li>
+<li>
+<p><strong>查询排行榜</strong>：</p>
+<ul>
+<li>要查询排行榜，使用<code>ZREVRANGE</code>命令按分数从高到低获取有序集合中的元素。</li>
+<li>你可以指定要获取的排名范围，例如，获取前10名的数据项。</li>
+</ul>
+</li>
+<li>
+<p><strong>更新数据</strong>：</p>
+<ul>
+<li>当数据项的热度发生变化时，可以使用<code>ZINCRBY</code>命令来增加或减少数据项的分数。</li>
+<li>例如，每次有新的浏览或点赞时，使用<code>ZINCRBY</code>增加分数。</li>
+</ul>
+</li>
+<li>
+<p><strong>定时清理</strong>：</p>
+<ul>
+<li>为了保持排行榜的大小，可以定期使用<code>ZREMRANGEBYRANK</code>或<code>ZREMRANGEBYSCORE</code>命令删除排名较低的数据项。</li>
+<li>你可以设置一个阈值，例如，只保留前100名的数据项。</li>
+</ul>
+</li>
+<li>
+<p><strong>缓存数据</strong>（可选）：</p>
+<ul>
+<li>为了提高性能，可以将排行榜数据缓存在Redis中，定期更新缓存。</li>
+<li>这可以减轻数据库的负载，提供更快的响应时间。</li>
+</ul>
+</li>
+</ol>
+<p>这些步骤可以让你在Redis中轻松实现热门数据排行榜。排行榜可以用于展示热门文章、商品、用户等，是许多应用程序中常见的功能。使用Redis的有序集合，你可以高效地处理排行榜数据，并根据分数来实时排序和更新排名。</p>
+<h2 id="什么场景下使用redis">什么场景下使用<code>Redis</code></h2>
+<p>高速读写，高可用。</p>
+<p>Redis是一款高性能的开源内存数据库，它被广泛用于各种应用场景，包括但不限于以下情况：</p>
+<ol>
+<li>
+<p><strong>缓存</strong>：</p>
+<ul>
+<li>Redis最常见的用途是作为缓存层，用于存储频繁访问的数据，以减轻数据库负载。</li>
+<li>它支持设置过期时间，自动淘汰过期数据，并提供了快速的读写操作，使其成为理想的缓存解决方案。</li>
+</ul>
+</li>
+<li>
+<p><strong>会话管理</strong>：</p>
+<ul>
+<li>Redis可以用于存储用户会话数据，以实现分布式会话管理。这对于构建具有横向扩展能力的Web应用程序非常有用。</li>
+</ul>
+</li>
+<li>
+<p><strong>队列和消息中间件</strong>：</p>
+<ul>
+<li>Redis的列表数据结构非常适合用作队列，可以实现任务队列、消息队列等。</li>
+<li>发布/订阅模式可以用于构建消息中间件，支持实时事件处理。</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器和排行榜</strong>：</p>
+<ul>
+<li>Redis支持原子操作，因此可以用于实现计数器，例如统计网站的访问次数。</li>
+<li>它还可以用于构建排行榜，跟踪热门文章、商品等。</li>
+</ul>
+</li>
+<li>
+<p><strong>分布式锁</strong>：</p>
+<ul>
+<li>Redis可以用于实现分布式锁，确保多个进程或线程在分布式环境下互斥地访问共享资源。</li>
+</ul>
+</li>
+<li>
+<p><strong>实时分析</strong>：</p>
+<ul>
+<li>Redis的有序集合和位图等数据结构可以用于实时数据分析和统计。</li>
+</ul>
+</li>
+<li>
+<p><strong>地理空间应用</strong>：</p>
+<ul>
+<li>Redis支持地理空间数据，可以用于构建地理位置相关的应用，如附近的商家查找、地图应用等。</li>
+</ul>
+</li>
+<li>
+<p><strong>缓存击穿和雪崩的防止</strong>：</p>
+<ul>
+<li>通过设置合适的过期时间和使用互斥锁，Redis可以用于防止缓存击穿和雪崩问题。</li>
+</ul>
+</li>
+<li>
+<p><strong>实时计时器</strong>：</p>
+<ul>
+<li>Redis可以用于构建实时计时器，如游戏中的倒计时、秒杀活动等。</li>
+</ul>
+</li>
+<li>
+<p><strong>持久化</strong>：</p>
+<ul>
+<li>Redis支持多种持久化方式，可以将数据持久化到磁盘，以防止数据丢失。</li>
+</ul>
+</li>
+<li>
+<p><strong>分布式系统协调</strong>：</p>
+<ul>
+<li>Redis的分布式锁和发布/订阅功能可以用于分布式系统中的协调和通信。</li>
+</ul>
+</li>
+<li>
+<p><strong>实时缓存数据同步</strong>：</p>
+<ul>
+<li>Redis可以用于实时将数据从主数据库同步到多个从数据库，以保持多个数据副本的一致性。</li>
+</ul>
+</li>
+</ol>
+<p>需要注意的是，虽然Redis在这些场景下非常有用，但它并不是通用数据库，不适合所有类型的数据存储需求。在选择Redis时，需要根据具体的应用需求和性能要求来决定是否合适。此外，Redis是一个内存数据库，数据大小受限于可用内存，因此需要合理规划内存资源。</p>
+<h2 id="aof和rdb之间有何区别">AOF和RDB之间有何区别</h2>
+<p>AOF（Append-Only File）和RDB（Redis Database Backup）是Redis持久性选项，用于将数据写入磁盘以便持久化。它们有不同的工作原理和用途，以下是它们之间的主要区别：</p>
+<ol>
+<li>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li><strong>AOF</strong>：AOF持久性通过将每个写操作追加到一个日志文件中来工作。这个日志文件包含了一系列的写操作，以文本格式记录。Redis重启时，会重新执行AOF文件中的写操作以还原数据状态。</li>
+<li><strong>RDB</strong>：RDB持久性通过周期性地将整个数据集保存到磁盘上的二进制文件中来工作。这个文件包含了数据的快照，以二进制格式存储。Redis可以使用这个文件在需要时完全还原数据状态。</li>
+</ul>
+</li>
+<li>
+<p><strong>文件格式</strong>：</p>
+<ul>
+<li><strong>AOF</strong>：AOF文件以文本格式记录写操作，这使得它对人类可读，并且可以用于恢复数据。但它通常比RDB文件更大。</li>
+<li><strong>RDB</strong>：RDB文件以二进制格式存储数据，它更加紧凑且占用更少的磁盘空间。</li>
+</ul>
+</li>
+<li>
+<p><strong>性能和恢复速度</strong>：</p>
+<ul>
+<li><strong>AOF</strong>：AOF持久性通常对于读写混合工作负载的性能影响较小。但在恢复大型AOF文件时，恢复速度可能会比较慢。</li>
+<li><strong>RDB</strong>：RDB持久性通常对于写工作负载的性能影响较小。而在恢复时，RDB文件通常比AOF文件恢复得更快，因为它是一个快照。</li>
+</ul>
+</li>
+<li>
+<p><strong>粒度</strong>：</p>
+<ul>
+<li><strong>AOF</strong>：AOF记录每个写操作，因此可以更细粒度地还原数据更改，但文件可能较大。</li>
+<li><strong>RDB</strong>：RDB文件是在固定时间间隔内保存的整个数据集的快照，因此恢复时只能恢复到最后一个快照的状态。</li>
+</ul>
+</li>
+<li>
+<p><strong>配置选项</strong>：</p>
+<ul>
+<li><strong>AOF</strong>：Redis允许配置不同的AOF持久性选项，包括将写操作同步到磁盘的频率（always、everysec等）。</li>
+<li><strong>RDB</strong>：RDB持久性通常是通过定期执行快照来配置的。</li>
+</ul>
+</li>
+<li>
+<p><strong>恢复点</strong>：</p>
+<ul>
+<li><strong>AOF</strong>：AOF文件通常具有更多的恢复点，因为它记录了每个写操作。</li>
+<li><strong>RDB</strong>：RDB文件通常只有最后一个快照的恢复点。</li>
+</ul>
+</li>
+</ol>
+<p>在实际应用中，通常会根据性能需求、恢复速度需求、磁盘空间等因素来选择AOF还是RDB，或者同时使用它们两者以充分发挥各自的优势。例如，可以使用AOF来实现持久性，同时定期创建RDB快照以提供更快的恢复速度。</p>
+<h2 id="rdb快照时间">RDB快照时间</h2>
+<p>Redis默认的RDB快照保存频率在配置文件（通常是redis.conf）中如下所示：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>save 900 1</span></span>
+<span class="line"><span>save 300 10</span></span>
+<span class="line"><span>save 60 10000</span></span></code></pre>
+<p>这些配置表示：</p>
+<ul>
+<li><code>save 900 1</code>：如果在900秒（15分钟）内至少有1个键被修改，则执行RDB快照。</li>
+<li><code>save 300 10</code>：如果在300秒（5分钟）内至少有10个键被修改，则执行RDB快照。</li>
+<li><code>save 60 10000</code>：如果在60秒内至少有10000个键被修改，则执行RDB快照。</li>
+</ul>
+<p>这是Redis的默认设置，它们的目的是在不同时间尺度上创建RDB快照，以便在不同的情况下进行数据恢复。根据你的应用需求和系统负载，你可以根据上述方法动态更改这些默认设置。</p>
+<h2 id="为什么redis替代不了mysql">为什么<code>Redis</code>替代不了MySQL</h2>
+<p>关系型数据库和非关系型</p>
+<p>事务，联表，索引。</p>
+<p>Redis和MySQL各自有其特点和优势，但也存在一些限制和不足之处，这些限制通常会导致Redis不能完全替代MySQL的情况。以下是一些导致Redis不能替代MySQL的主要原因：</p>
+<ol>
+<li>
+<p><strong>数据结构和复杂性</strong>：</p>
+<ul>
+<li>Redis主要是一个键值存储系统，支持简单的数据结构，如字符串、哈希、列表等。但它不支持复杂的关系型数据结构，如表、外键、索引等，这在某些应用场景中是必需的。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据持久性</strong>：</p>
+<ul>
+<li>Redis通常将数据存储在内存中，虽然可以配置为支持持久性，但它的持久性不如MySQL稳定。MySQL是一个成熟的关系型数据库，提供可靠的数据持久性支持。</li>
+</ul>
+</li>
+<li>
+<p><strong>复杂查询</strong>：</p>
+<ul>
+<li>Redis的查询能力相对有限，它不支持SQL查询，无法执行复杂的查询操作。MySQL提供强大的SQL查询功能，适用于复杂的数据分析和报告。</li>
+</ul>
+</li>
+<li>
+<p><strong>事务支持</strong>：</p>
+<ul>
+<li>Redis支持事务，但是使用的是乐观锁机制，不支持复杂的事务处理和回滚。MySQL提供强大的ACID事务支持。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据容量</strong>：</p>
+<ul>
+<li>Redis的数据容量通常受限于可用的内存大小，而MySQL可以处理更大容量的数据，适用于大规模数据存储。</li>
+</ul>
+</li>
+<li>
+<p><strong>复制和高可用性</strong>：</p>
+<ul>
+<li>MySQL具有成熟的复制和高可用性机制，可以实现主从复制、集群等复杂的架构。Redis在这方面的支持相对较弱，需要额外的工作来实现高可用性。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据一致性</strong>：</p>
+<ul>
+<li>Redis通常使用异步复制，可能会在网络分区或故障发生时出现数据不一致的情况。MySQL提供更强的数据一致性保证。</li>
+</ul>
+</li>
+<li>
+<p><strong>复杂性和成本</strong>：</p>
+<ul>
+<li>Redis通常用于特定的用例，如缓存、计数器、实时消息等，而MySQL是一个通用的关系型数据库，适用于多种应用场景。在一些场景下，引入Redis会增加系统复杂性和成本。</li>
+</ul>
+</li>
+</ol>
+<p>虽然Redis在一些特定用例下非常有价值，但它并不是通用数据库，不能完全替代MySQL。在设计应用架构时，通常会根据具体需求和场景，合理选择和配置Redis和MySQL，以充分利用它们各自的优势。在很多应用中，Redis和MySQL是共存的，各司其职，共同构建高效和可靠的系统。</p>
+<h1 id="笔试">笔试</h1>
+<p><a href="https://leetcode.cn/problems/lowest-common-ancestor-of-deepest-leaves/solutions/2421007/zui-shen-xie-jie-dian-de-zui-jin-gong-go-cjzv/?envType=daily-question&#x26;envId=2023-09-07"><code>leetcode</code>公共祖先</a> 稍加修改，最深节点变成为指定两个节点</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">class</span><span style="color:#6F42C1;--shiki-dark:#C0CAF5"> Solution</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    public</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> TreeNode</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> lcaDeepestLeaves</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#BB9AF7">TreeNode</span><span style="color:#E36209;--shiki-dark:#E0AF68"> root</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        return</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> f</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#7AA2F7">root</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getKey</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-light-font-style:inherit;--shiki-dark:#9D7CD8;--shiki-dark-font-style:italic">    private</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">TreeNode</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> Integer</span><span style="color:#24292E;--shiki-dark:#89DDFF">></span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> f</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#BB9AF7">TreeNode</span><span style="color:#E36209;--shiki-dark:#E0AF68"> root</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#A9B1D6">root </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">==</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> null</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            return</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;>(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">root</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 0</span><span style="color:#24292E;--shiki-dark:#89DDFF">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">TreeNode</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> Integer</span><span style="color:#24292E;--shiki-dark:#89DDFF">></span><span style="color:#24292E;--shiki-dark:#C0CAF5"> left</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> f</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">root</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#7DCFFF">left</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#BB9AF7">        Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#BB9AF7">TreeNode</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> Integer</span><span style="color:#24292E;--shiki-dark:#89DDFF">></span><span style="color:#24292E;--shiki-dark:#C0CAF5"> right</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> =</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7"> f</span><span style="color:#24292E;--shiki-dark:#9ABDF5">(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">root</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#24292E;--shiki-dark:#7DCFFF">right</span><span style="color:#24292E;--shiki-dark:#9ABDF5">)</span><span style="color:#24292E;--shiki-dark:#89DDFF">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">left</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> ></span><span style="color:#24292E;--shiki-dark:#C0CAF5"> right</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            return</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;>(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">left</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getKey</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> left</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> +</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        if</span><span style="color:#24292E;--shiki-dark:#89DDFF"> (</span><span style="color:#24292E;--shiki-dark:#C0CAF5">left</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> &#x3C;</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> right</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">)</span><span style="color:#24292E;--shiki-dark:#9ABDF5"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">            return</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;>(</span><span style="color:#24292E;--shiki-dark:#C0CAF5">right</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getKey</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> right</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> +</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">        }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#BB9AF7">        return</span><span style="color:#D73A49;--shiki-dark:#BB9AF7"> new</span><span style="color:#24292E;--shiki-dark:#BB9AF7"> Pair</span><span style="color:#24292E;--shiki-dark:#89DDFF">&#x3C;>(</span><span style="color:#24292E;--shiki-dark:#A9B1D6">root</span><span style="color:#24292E;--shiki-dark:#89DDFF">,</span><span style="color:#24292E;--shiki-dark:#C0CAF5"> left</span><span style="color:#24292E;--shiki-dark:#89DDFF">.</span><span style="color:#6F42C1;--shiki-dark:#7AA2F7">getValue</span><span style="color:#24292E;--shiki-dark:#9ABDF5">()</span><span style="color:#D73A49;--shiki-dark:#89DDFF"> +</span><span style="color:#005CC5;--shiki-dark:#FF9E64"> 1</span><span style="color:#24292E;--shiki-dark:#89DDFF">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#9ABDF5">}</span></span></code></pre> </div> <!-- Copyright Colophon (奥付) --> <aside class="post-colophon" data-astro-cid-gysqo7gh> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>物語筆者</span> <span data-astro-cid-gysqo7gh>Hitagi</span> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>原稿鏈接</span> <a href="https://www.hitagi.icu/posts/6bebd3d7/" data-astro-cid-gysqo7gh>https://www.hitagi.icu/posts/6bebd3d7/</a> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>版權聲明</span> <span data-astro-cid-gysqo7gh>
+本篇採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>CC BY-NC-SA 4.0</a> 許可協議，轉載請註明出處。
+</span> </div> </aside> <!-- Prev / Next Page Turners --> <nav class="post-pager" aria-label="上下篇導航" data-astro-cid-gysqo7gh> <a href="/posts/4790b552/" class="pager-card prev" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>← 較新一篇 · 第三四話</span> <span class="pager-title" data-astro-cid-gysqo7gh>消息队列MQ总结 其一</span> </a> <a href="/posts/ff706a7f/" class="pager-card next" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>第三二話 · 較舊一篇 →</span> <span class="pager-title" data-astro-cid-gysqo7gh>nacos面试总结(其一)</span> </a> </nav> <!-- Related Articles --> <section class="related-section" aria-label="相關篇目" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>相關物語・延伸閱讀</h2> <div class="related-grid" data-astro-cid-gysqo7gh> <a href="/posts/fdc1c2ab/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover3.png" alt="博客摆烂中" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第六八話 · 2026-04-06</span> <span class="related-title" data-astro-cid-gysqo7gh>博客摆烂中</span> </div> </a><a href="/posts/a7658628/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover5.png" alt="关于流量控制的学习（其一）" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第六六話 · 2025-07-21</span> <span class="related-title" data-astro-cid-gysqo7gh>关于流量控制的学习（其一）</span> </div> </a><a href="/posts/397032af/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover4.png" alt="浅谈Redis的HyperLogLog" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五七話 · 2024-10-20</span> <span class="related-title" data-astro-cid-gysqo7gh>浅谈Redis的HyperLogLog</span> </div> </a><a href="/posts/5db6f10/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover10.png" alt="师大残酷青春物语" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五一話 · 2024-06-30</span> <span class="related-title" data-astro-cid-gysqo7gh>师大残酷青春物语</span> </div> </a> </div> </section> <!-- Comments Section (Gitalk / GitHub Discussions fallback) --> <section class="comments-section" aria-label="評論區" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>讀者批註・評論</h2> <div id="gitalk-container" data-client-id="c2e02f1625dd3048e2af" data-client-secret data-repo="echo-xzp.github.io" data-owner="echo-xzp" data-proxy="https://cors-server.hitagi.icu/github_access_token" data-gitalk-id="f0ef8b6d918a86783757aca9651da879" data-title="阿里面试记录" data-astro-cid-gysqo7gh> <p class="comment-fallback" data-astro-cid-gysqo7gh>
+歡迎前往
+<a href="https://github.com/echo-xzp/echo-xzp.github.io/issues" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>
+GitHub Issues
+</a>
+留言交流。
+</p> </div> </section> </article> <!-- Sticky Sidebar: TOC + Author Slip --> <aside class="reader-aside" data-astro-cid-gysqo7gh> <div class="aside-card author-mini" data-astro-cid-gysqo7gh> <img src="/img/avatar.jpg" alt="Hitagi" class="author-mini-avatar" data-astro-cid-gysqo7gh> <div data-astro-cid-gysqo7gh> <div class="author-mini-name" data-astro-cid-gysqo7gh>Hitagi</div> <div class="author-mini-desc" data-astro-cid-gysqo7gh>遇到了我的話，請和我說話啊。</div> </div> </div> <nav class="aside-card toc-card" aria-label="文章目錄" data-astro-cid-gysqo7gh> <div class="toc-head" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh>目次・CONTENTS</span> <span id="toc-percent" class="toc-percent" data-astro-cid-gysqo7gh>0%</span> </div> <ul class="toc-list" id="toc-list" data-astro-cid-gysqo7gh> <li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#自我介绍" class="toc-link" data-target="自我介绍" data-astro-cid-gysqo7gh> 自我介绍 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#项目" class="toc-link" data-target="项目" data-astro-cid-gysqo7gh> 项目 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#项目背景" class="toc-link" data-target="项目背景" data-astro-cid-gysqo7gh> 项目背景 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#承担任务" class="toc-link" data-target="承担任务" data-astro-cid-gysqo7gh> 承担任务 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#实现成果" class="toc-link" data-target="实现成果" data-astro-cid-gysqo7gh> 实现成果 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#服务发现" class="toc-link" data-target="服务发现" data-astro-cid-gysqo7gh> 服务发现 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#熔断降级" class="toc-link" data-target="熔断降级" data-astro-cid-gysqo7gh> 熔断降级 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#流量控制" class="toc-link" data-target="流量控制" data-astro-cid-gysqo7gh> 流量控制 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#大众点评项目" class="toc-link" data-target="大众点评项目" data-astro-cid-gysqo7gh> 大众点评项目 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#java基础" class="toc-link" data-target="java基础" data-astro-cid-gysqo7gh> Java基础 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#事务四大特性" class="toc-link" data-target="事务四大特性" data-astro-cid-gysqo7gh> 事务四大特性 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#解释原子性" class="toc-link" data-target="解释原子性" data-astro-cid-gysqo7gh> 解释原子性 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#慢查询解决思路" class="toc-link" data-target="慢查询解决思路" data-astro-cid-gysqo7gh> 慢查询解决思路 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#jvm内存结构" class="toc-link" data-target="jvm内存结构" data-astro-cid-gysqo7gh> JVM内存结构 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#栈和堆" class="toc-link" data-target="栈和堆" data-astro-cid-gysqo7gh> 栈和堆 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#如何创造oom" class="toc-link" data-target="如何创造oom" data-astro-cid-gysqo7gh> 如何创造OOM </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#垃圾回收器" class="toc-link" data-target="垃圾回收器" data-astro-cid-gysqo7gh> 垃圾回收器 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#什么对象应该被回收" class="toc-link" data-target="什么对象应该被回收" data-astro-cid-gysqo7gh> 什么对象应该被回收 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#内存担保机制" class="toc-link" data-target="内存担保机制" data-astro-cid-gysqo7gh> 内存担保机制 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#多线程" class="toc-link" data-target="多线程" data-astro-cid-gysqo7gh> 多线程 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#redis" class="toc-link" data-target="redis" data-astro-cid-gysqo7gh> Redis </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#redis数据结构" class="toc-link" data-target="redis数据结构" data-astro-cid-gysqo7gh> Redis数据结构 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#zset底层实现" class="toc-link" data-target="zset底层实现" data-astro-cid-gysqo7gh> ZSet底层实现 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#redis大key问题" class="toc-link" data-target="redis大key问题" data-astro-cid-gysqo7gh> Redis大key问题 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#为什么redis根据key能快速定位value" class="toc-link" data-target="为什么redis根据key能快速定位value" data-astro-cid-gysqo7gh> 为什么redis根据key能快速定位value </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#如何用redis实现热门数据排行榜" class="toc-link" data-target="如何用redis实现热门数据排行榜" data-astro-cid-gysqo7gh> 如何用Redis实现热门数据排行榜 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#什么场景下使用redis" class="toc-link" data-target="什么场景下使用redis" data-astro-cid-gysqo7gh> 什么场景下使用Redis </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#aof和rdb之间有何区别" class="toc-link" data-target="aof和rdb之间有何区别" data-astro-cid-gysqo7gh> AOF和RDB之间有何区别 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#rdb快照时间" class="toc-link" data-target="rdb快照时间" data-astro-cid-gysqo7gh> RDB快照时间 </a> </li><li class="toc-item level-1" data-astro-cid-gysqo7gh> <a href="#为什么redis替代不了mysql" class="toc-link" data-target="为什么redis替代不了mysql" data-astro-cid-gysqo7gh> 为什么Redis替代不了MySQL </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#笔试" class="toc-link" data-target="笔试" data-astro-cid-gysqo7gh> 笔试 </a> </li> </ul> </nav> <div class="aside-card quick-return" data-astro-cid-gysqo7gh> <a href="/" class="quick-return-link" data-astro-cid-gysqo7gh>← 返回斷片原稿首頁</a> <a href="/archives/" class="quick-return-link" data-astro-cid-gysqo7gh>☰ 查閱全部年譜</a> </div> </aside> </div> <script type="module">function f(){const c=window.__hitagiReaderCleanup;typeof c=="function"&&(c(),window.__hitagiReaderCleanup=null)}function E(){f();const c=document.getElementById("read-progress-fill"),u=document.getElementById("toc-percent"),o=document.getElementById("toc-list"),r=document.getElementById("article-prose"),m=Array.from(document.querySelectorAll("#toc-list .toc-link"));if(r&&c){let a="";const i=()=>{const s=r.getBoundingClientRect(),g=Math.max(1,r.offsetHeight-window.innerHeight*.6),w=Math.min(g,Math.max(0,-s.top+window.innerHeight*.2)),h=Math.round(w/g*100);c.style.width=`${h}%`,u&&(u.textContent=`${h}%`);let d="";for(const l of m){const e=l.dataset.target;if(!e)continue;const n=document.getElementById(e);n&&n.getBoundingClientRect().top<=130&&(d=e)}if(d!==a){a=d;let l=null;if(m.forEach(e=>{const n=e.dataset.target===d;e.classList.toggle("active",n),n&&(l=e)}),l&&o&&o.scrollHeight>o.clientHeight){const e=l,n=o.getBoundingClientRect(),p=e.getBoundingClientRect();if(p.top<n.top+16||p.bottom>n.bottom-16){const k=o.scrollTop+(p.top-n.top)-o.clientHeight*.38;o.scrollTo({top:Math.max(0,k),behavior:"smooth"})}}}};window.addEventListener("scroll",i,{passive:!0}),window.__hitagiReaderCleanup=()=>{window.removeEventListener("scroll",i)},i()}const t=document.getElementById("gitalk-container");if(t&&t.dataset.clientSecret&&!t.dataset.loaded){t.dataset.loaded="1";const a=document.createElement("link");a.rel="stylesheet",a.href="https://unpkg.com/gitalk@1.8.0/dist/gitalk.css",document.head.appendChild(a);const i=document.createElement("script");i.src="https://unpkg.com/gitalk@1.8.0/dist/gitalk.min.js",i.onload=()=>{const s=window.Gitalk;if(!s)return;t.innerHTML="",new s({clientID:t.dataset.clientId,clientSecret:t.dataset.clientSecret,repo:t.dataset.repo,owner:t.dataset.owner,admin:[t.dataset.owner],id:t.dataset.gitalkId,title:t.dataset.title,proxy:t.dataset.proxy,distractionFreeMode:!1}).render("gitalk-container")},document.head.appendChild(i)}}document.addEventListener("astro:before-swap",f);document.addEventListener("astro:page-load",E);</script>  </main> <!-- Literary Colophon Footer (奥付) --> <footer class="site-footer"> <div class="footer-inner"> <div class="footer-colophon"> <span class="hanko-seal" aria-hidden="true">蕩</span> <div> <div style="font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);"> 你所不知道的物語; — 萌之上，即爲蕩漾 </div> <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">
+© 2020–2026 Hitagi · 建站已運行 <span id="site-runtime">--</span> 天
+</div> </div> </div> <div class="footer-links"> <a href="/archives/">ARCHIVES</a> <a href="/categories/">VOLUMES</a> <a href="/bangumis/">BANGUMI</a> <a href="/atom.xml">ATOM RSS</a> <a href="https://github.com/Echo-xzp" target="_blank" rel="noopener noreferrer">GITHUB</a> </div> </div> </footer> <!-- Local Search Modal --> <div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站內文章檢索"> <div class="search-dialog"> <div class="search-head"> <span class="hanko-seal" style="font-size:0.78rem;">索</span> <input type="search" id="search-input" class="search-input" placeholder="檢索物語……" autocomplete="off"> <button type="button" class="tool-btn" id="btn-search-close">ESC</button> </div> <div class="search-results" id="search-results"> <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。</div> </div> </div> </div> <!-- Image Lightbox Modal --> <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true"> <img id="lightbox-img" alt="預覽大圖"> </div> <!-- Client Controller: Theme, Shaft Transitions, Search, Lightbox, Traditional/Simplified --> <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bs92Kpg6.js"></script> </body> </html> 

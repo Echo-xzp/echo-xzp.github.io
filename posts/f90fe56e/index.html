@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="zh-Hant" data-theme="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>关于Mybatis四大核心组件的思考 | 你所不知道的物語;</title><meta name="description" content="问题产生 上两个月面试的时候被问到Mybatis的四大核心组件的是什么，当时就没了解过直接被拷打了，后面回来的时候大致了解了一下，但是缺乏有效的总结，最近在做Mybatis批量插入数据的时候又想到了这个问题，正好作次有效的总结。 四大组件 1. Confi…"><meta name="author" content="Hitagi"><meta name="google-site-verification" content="6WfdBOZ8Sr9V_IZT_sfj_zJMJeYq3Ws4sKkOJijP3d0"><meta name="bing-site-verification" content="B3C314E03131C0B2AC64292C8DB4FF87"><link rel="icon" href="/favicon.ico"><link rel="alternate" type="application/atom+xml" title="你所不知道的物語;" href="/atom.xml"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!-- Prevent theme flash & arm direct-visit/refresh loading curtain before paint --><script>
+      (function () {
+        const applyPrefs = () => {
+          const saved = localStorage.getItem('hitagi-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+
+          const savedMotion = localStorage.getItem('hitagi-motion');
+          const motionAllowed =
+            savedMotion === 'on'
+              ? true
+              : savedMotion === 'off'
+                ? false
+                : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.setAttribute('data-motion', motionAllowed ? 'on' : 'off');
+          return motionAllowed;
+        };
+
+        if (applyPrefs()) {
+          document.documentElement.setAttribute('data-intro-loading', '1');
+          window.setTimeout(() => {
+            document.documentElement.removeAttribute('data-intro-loading');
+          }, 1400);
+        }
+
+        document.addEventListener('astro:after-swap', applyPrefs);
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.C5egrBYs.css">
+<link rel="stylesheet" href="/_astro/_slug_.C4lAtufJ.css"></head> <body data-scene-kanji="斷章" data-scene-tone="kuro"> <!-- SHAFT / Monogatari Intertitle Flash Overlay (Persists Across Transitions) --> <div id="shaft-curtain" aria-hidden="true" data-scene="kuro" data-astro-transition-persist="astro-lghwugw3-1"> <span class="curtain-corner tl">MONOGATARI // ARCHIVE</span> <div class="curtain-frame"> <div class="curtain-kanji" id="curtain-kanji">斷章</div> <div class="curtain-meta" id="curtain-meta">你所不知道的物語;</div> </div> <span class="curtain-corner br">HITAGI.ICU</span> </div> <!-- Top Navigation Bar --> <header class="site-header"> <div class="header-inner"> <a href="/" class="brand" aria-label="你所不知道的物語;"> <span class="brand-mark" aria-hidden="true">物</span> <span>你所不知道的物語<span class="brand-semi">;</span></span> </a> <nav aria-label="主導航"> <ul class="nav-links"> <li class="nav-item"> <a href="/" class="nav-link">首頁</a> </li> <li class="nav-item"> <a href="/archives/" class="nav-link active" aria-haspopup="true">
+歸檔 <span style="font-size:0.7em;opacity:0.65;">▾</span> </a> <div class="nav-dropdown-menu" role="menu"> <a href="/archives/" role="menuitem"><span>時間軸</span><span>年譜</span></a> <a href="/categories/" role="menuitem"><span>分類</span><span>卷目</span></a> <a href="/tags/" role="menuitem"><span>標籤</span><span>索引</span></a> </div> </li> <li class="nav-item"> <a href="/link/" class="nav-link">友鏈</a> </li> <li class="nav-item"> <a href="/bangumis/" class="nav-link">追番</a> </li> <li class="nav-item"> <a href="/about/" class="nav-link">關於</a> </li> </ul> </nav> <div class="nav-tools"> <button type="button" class="tool-btn" id="btn-search" title="檢索文章 (Ctrl+K 或 /)" aria-label="檢索文章"> <span>檢索</span> <kbd class="tool-kbd">/</kbd> </button> <button type="button" class="tool-btn ignore-opencc" id="btn-script" title="簡繁轉換" aria-label="簡繁轉換"> <span id="script-label">簡</span> </button> <button type="button" class="tool-btn tool-hide-xs" id="btn-motion" title="切換物語過場演出" aria-label="切換物語過場演出"> <span class="tool-label-hide-sm">演出</span> <span id="motion-dot" style="color:var(--shaft-crimson);">●</span> </button> <button type="button" class="tool-btn" id="btn-theme" title="切換明暗模式 (原稿 / 黒幕)" aria-label="切換明暗模式"> <span id="theme-label">黒幕</span> </button> <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="打開導航菜單" aria-expanded="false">
+☰
+</button> </div> </div> </header> <!-- Mobile Navigation Drawer --> <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"> <ul class="mobile-drawer-list"> <li><a href="/"><span>首頁</span><span style="opacity:0.45;font-size:0.85rem;">物語原稿</span></a></li> <li><a href="/archives/"><span>時間軸</span><span style="opacity:0.45;font-size:0.85rem;">歸檔年譜</span></a></li> <li><a href="/categories/"><span>分類</span><span style="opacity:0.45;font-size:0.85rem;">物語卷目</span></a></li> <li><a href="/tags/"><span>標籤</span><span style="opacity:0.45;font-size:0.85rem;">關鍵索引</span></a></li> <li><a href="/link/"><span>友鏈</span><span style="opacity:0.45;font-size:0.85rem;">交遊名錄</span></a></li> <li><a href="/bangumis/"><span>追番</span><span style="opacity:0.45;font-size:0.85rem;">番劇畫廊</span></a></li> <li><a href="/about/"><span>關於</span><span style="opacity:0.45;font-size:0.85rem;">筆者檔案</span></a></li> </ul> <div class="mobile-drawer-controls"> <button type="button" class="tool-btn" id="btn-motion-mobile" style="width:100%;justify-content:space-between;height:40px;padding:0 0.85rem;"> <span>物語過場演出</span> <span id="motion-mobile-state">開啟 ●</span> </button> </div> </div> <!-- Main Page Content --> <main class="site-main">   <div class="read-progress-track" aria-hidden="true" data-astro-cid-gysqo7gh> <div class="read-progress-fill" id="read-progress-fill" data-astro-cid-gysqo7gh></div> </div>  <header class="post-hero manuscript-bg" data-astro-cid-gysqo7gh> <div class="post-hero-cover" aria-hidden="true" data-astro-cid-gysqo7gh> <img src="/img/cover4.png" alt="" data-astro-cid-gysqo7gh> </div> <div class="container post-hero-inner" data-astro-cid-gysqo7gh> <div class="post-hero-stamps" data-astro-cid-gysqo7gh> <span class="hanko-seal" data-astro-cid-gysqo7gh>爪</span> <span class="post-ep-chip" data-astro-cid-gysqo7gh>第二七話</span> <a href="/categories/Java/" class="post-cat-chip" data-astro-cid-gysqo7gh> Java </a> </div> <h1 class="post-main-title" data-astro-cid-gysqo7gh>关于Mybatis四大核心组件的思考</h1> <p class="post-lead-fragment" data-astro-cid-gysqo7gh>「執行器、參數、語句與結果集，四重奏出持久層的秩序。」</p> <div class="post-meta-row" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh><time datetime="2023-08-01T06:42:32.000Z" data-astro-cid-gysqo7gh>刊載 2023-08-01</time></span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>約 3215 字</span> <span data-astro-cid-gysqo7gh>·</span> <span data-astro-cid-gysqo7gh>閱讀需 9 分鐘</span> </div> <div class="post-tags-row" data-astro-cid-gysqo7gh> <a href="/tags/Mybatis/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Mybatis </a><a href="/tags/Spring/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Spring </a><a href="/tags/Java/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#Java </a><a href="/tags/SqlSession/" class="post-tag-pill" data-astro-cid-gysqo7gh>
+#SqlSession </a> </div> </div> </header>  <div class="container reader-grid" data-astro-cid-gysqo7gh> <article class="reader-article" data-astro-cid-gysqo7gh> <div class="prose" id="article-prose" data-astro-cid-gysqo7gh> <h1 id="问题产生">问题产生</h1>
+<p>上两个月面试的时候被问到<code>Mybatis</code>的四大核心组件的是什么，当时就没了解过直接被拷打了，后面回来的时候大致了解了一下，但是缺乏有效的总结，最近在做<code>Mybatis</code>批量插入数据的时候又想到了这个问题，正好作次有效的总结。</p>
+<h1 id="四大组件">四大组件</h1>
+<ol>
+<li><strong>Configuration（配置信息）</strong>：
+<ul>
+<li><code>Configuration</code> 是 MyBatis 框架的核心配置信息对象。</li>
+<li>它负责管理 MyBatis 的全局配置信息，包括数据库连接池、映射器注册、插件、类型处理器等。</li>
+<li><code>Configuration</code> 对象通常由 <code>SqlSessionFactoryBuilder</code> 使用 XML 配置文件来创建，并传递给 <code>SqlSessionFactory</code>。</li>
+<li>通过 <code>Configuration</code>，MyBatis 可以实现高度的灵活性和可配置性，满足不同项目的需求。</li>
+</ul>
+</li>
+<li><strong>SqlSessionFactory（Sql会话工厂）</strong>：
+<ul>
+<li><code>SqlSessionFactory</code> 是 MyBatis 的核心接口之一，用于创建 <code>SqlSession</code> 对象。</li>
+<li>它是应用程序与 MyBatis 框架之间的桥梁，负责加载 MyBatis 的配置信息，并创建 <code>SqlSession</code> 对象。</li>
+<li><code>SqlSessionFactory</code> 通常是在应用程序启动时创建的，因为它的创建成本较高，但是一旦创建后，可以重复使用，并且线程安全，因此通常是单例的。</li>
+</ul>
+</li>
+<li><strong>SqlSession（Sql会话）</strong>：
+<ul>
+<li><code>SqlSession</code> 是 MyBatis 与数据库之间交互的核心接口。</li>
+<li>它代表了一个与数据库的连接会话，用于执行 SQL 语句、获取映射器（Mapper）等数据库操作。</li>
+<li><code>SqlSession</code> 提供了多种数据库操作方法，包括查询、插入、更新、删除等。</li>
+<li>注意，<code>SqlSession</code> 是非线程安全的，因此每个线程通常都应该拥有自己的 <code>SqlSession</code> 实例。</li>
+</ul>
+</li>
+<li><strong>Mapper（映射器）</strong>：
+<ul>
+<li>Mapper 是 MyBatis 中定义数据操作接口的组件，用于执行数据库操作。</li>
+<li>在 MyBatis 中，Mapper 接口是通过 XML 映射文件或注解来定义的，用于描述数据库操作的 SQL 语句和参数映射。</li>
+<li>Mapper 接口与具体的数据库实现无关，它只是描述数据操作的规范，而实际的 SQL 语句和参数映射是在映射文件或注解中定义的。</li>
+<li>MyBatis 提供了许多辅助类和注解，用于将 Mapper 接口与映射文件或注解关联起来，使其能够与数据库交互。</li>
+</ul>
+</li>
+</ol>
+<p>实际Spring开发中也就是上面四点的递进关系，逐步创建对象，示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SqlSessionFactoryBuilder sqlSessionFactoryBuilder = new SqlSessionFactoryBuilder();</span></span>
+<span class="line"><span>SqlSessionFactory sqlSessionFactory = sqlSessionFactoryBuilder.build((Reader) null);	// build构建必须传入配置，可以是xml文件路径，或者直接是Configuration配置对象</span></span>
+<span class="line"><span>SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);</span></span>
+<span class="line"><span>RpDriverLineIncomeMapper mapper = sqlSession.getMapper(RpDriverLineIncomeMapper.class);</span></span></code></pre>
+<p>现在获取的<code>Mapper</code>其实是个代理对象了：</p>
+<ul>
+<li>动态代理：当你使用 <code>SqlSession.getMapper()</code> 方法获取 Mapper 接口的实例时，MyBatis 实际上并没有提供 Mapper 接口的具体实现类。而是在运行时使用 Java 的动态代理机制，动态地生成一个 Mapper 接口的实现类，并返回这个实现类的实例给你。</li>
+<li>方法调用：当你通过 Mapper 接口的实例调用其中的方法时，实际上是调用了动态生成的实现类的对应方法。在这个实现类中，MyBatis 将会根据映射关系，解析相应的 SQL 语句，然后执行数据库操作。</li>
+</ul>
+<p>另外值得一提的是用了<code>Spring Boot</code>,那么不就是没有了关于Mybatsi的xml配置文件了吗？那么又该如何构建<code>SqlSessionFactory</code>对象呢？其实<code>SqlSessionFactory</code>现在以及被自动注册成<code>bean</code>了，直接注入就可以了：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>    @Autowired</span></span>
+<span class="line"><span>    private  SqlSessionFactory sqlSessionFactory;</span></span></code></pre>
+<h1 id="批量插入问题">批量插入问题</h1>
+<p>MyBatis 提供了三种批量插入数据的方式：</p>
+<ol>
+<li>
+<p>遍历数据，每次都调用一次插入一条数据的方法：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>list.forEach(YourMapper::insert)</span></span></code></pre>
+<p>这种方法最不推荐，插入数据会开启多次连接，极为浪费资源。</p>
+</li>
+<li>
+<p>使用 <code>&#x3C;foreach></code> 标签： 这是最常见的批量插入数据的方式。你可以使用 MyBatis 的 <code>&#x3C;foreach></code> 标签来动态生成插入语句，将多个数据对象一次性插入到数据库。在 XML 映射文件中，你可以在插入语句中使用 <code>&#x3C;foreach></code> 标签，将一个 Java 集合中的数据作为参数传递给插入语句。</p>
+<p>示例代码：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>xmlCopy code&#x3C;!-- YourMapper.xml --></span></span>
+<span class="line"><span>&#x3C;mapper namespace="com.example.YourMapper"></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>  &#x3C;insert id="batchInsert" parameterType="java.util.List"></span></span>
+<span class="line"><span>    INSERT INTO your_table (column1, column2)</span></span>
+<span class="line"><span>    VALUES</span></span>
+<span class="line"><span>    &#x3C;foreach collection="list" item="item" separator=","></span></span>
+<span class="line"><span>      (#{item.column1}, #{item.column2})</span></span>
+<span class="line"><span>    &#x3C;/foreach></span></span>
+<span class="line"><span>  &#x3C;/insert></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>&#x3C;/mapper></span></span></code></pre>
+<p>Java 代码：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>javaCopy code// YourMapper.java</span></span>
+<span class="line"><span>public interface YourMapper {</span></span>
+<span class="line"><span>  void batchInsert(List&#x3C;YourObject> dataList);</span></span>
+<span class="line"><span>}</span></span></code></pre>
+</li>
+<li>
+<p>使用 BatchExecutor 类型的 SqlSession： 通过将 <code>SqlSession</code> 的执行类型设置为 <code>ExecutorType.BATCH</code>，你可以在 Java 代码中手动执行批量插入操作。这种方式不需要使用 <code>&#x3C;foreach></code> 标签，而是通过循环遍历数据列表，使用单条插入语句，然后在合适的时机一次性提交所有插入操作。</p>
+<p>示例代码：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>javaCopy codeimport org.apache.ibatis.session.SqlSession;</span></span>
+<span class="line"><span>import org.apache.ibatis.session.SqlSessionFactory;</span></span>
+<span class="line"><span>import org.apache.ibatis.session.ExecutorType;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>// Assuming you already have a SqlSessionFactory instance</span></span>
+<span class="line"><span>SqlSessionFactory sqlSessionFactory = getSqlSessionFactory();</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>// Use BatchExecutor type of SqlSession</span></span>
+<span class="line"><span>SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>try {</span></span>
+<span class="line"><span>    YourMapper yourMapper = sqlSession.getMapper(YourMapper.class);</span></span>
+<span class="line"><span>    List&#x3C;YourObject> dataList = new ArrayList&#x3C;>();</span></span>
+<span class="line"><span>    // Add multiple YourObject instances to dataList</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    // Perform batch insertion</span></span>
+<span class="line"><span>    for (YourObject obj : dataList) {</span></span>
+<span class="line"><span>        yourMapper.insert(obj);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    // Commit the batch</span></span>
+<span class="line"><span>    sqlSession.commit();</span></span>
+<span class="line"><span>} catch (Exception e) {</span></span>
+<span class="line"><span>    sqlSession.rollback();</span></span>
+<span class="line"><span>} finally {</span></span>
+<span class="line"><span>    sqlSession.close();</span></span>
+<span class="line"><span>}</span></span></code></pre>
+</li>
+</ol>
+<p>值得说的是第二种和第三种插入，这两种方法在实际项目中才有使用价值，那么他们两种方法如何取舍呢？</p>
+<p>使用 <code>&#x3C;foreach></code> 标签和 <code>BatchExecutor</code> 类型的 <code>SqlSession</code> 实现批量插入，取决于数据集的大小、数据库配置、性能需求和数据完整性等因素。每种方法都有其优势和权衡。</p>
+<p>使用 <code>&#x3C;foreach></code> 标签：</p>
+<ul>
+<li>优势：
+<ul>
+<li>简化代码：<code>&#x3C;foreach></code> 标签允许你编写一个包含多个插入行的 SQL 语句，简化了代码并减少了应用程序与数据库之间的交互次数。</li>
+<li>可能更快：对于适度大小的数据集，使用 <code>&#x3C;foreach></code> 标签可能更快，因为它减少了数据库交互的次数，而数据库可以针对单个查询优化执行计划。</li>
+</ul>
+</li>
+<li>权衡：
+<ul>
+<li>SQL 长度限制：使用 <code>&#x3C;foreach></code> 标签的一个限制是如果数据集特别大，SQL语句就会异常的长，可能会达到数据库支持的 SQL 长度限制，从而导致潜在的数据库错误。</li>
+</ul>
+</li>
+</ul>
+<p>使用 <code>BatchExecutor</code> 类型的 <code>SqlSession</code>：</p>
+<ul>
+<li>优势：
+<ul>
+<li>适用大数据集：<code>BatchExecutor</code> 可以处理大数据集，通过将单个插入语句作为批处理执行。它不会受到 <code>&#x3C;foreach></code> 标签的 SQL 长度限制的影响。</li>
+<li>更多的事务控制：使用 <code>BatchExecutor</code>，你可以更多地控制事务。你可以显式地提交或回滚批处理，这在某些情况下可能有助于数据完整性。</li>
+</ul>
+</li>
+<li>权衡：
+<ul>
+<li>更复杂的代码：使用 <code>BatchExecutor</code> 实现批量插入涉及编写额外的代码来循环遍历数据并执行单个插入语句。与 <code>&#x3C;foreach></code> 标签相比，可能增加了一些代码复杂性。</li>
+</ul>
+</li>
+</ul>
+<p>选择合适的方法取决于你的具体用例和数据库配置。如果你有一个大数据集，可能会超过 SQL 长度限制，或者需要更多的事务控制，那么使用 <code>BatchExecutor</code> 可能是一个更好的选择。另一方面，如果你的数据集大小适中，且希望代码简单，<code>&#x3C;foreach></code> 标签可能已经足够。</p>
+<p>在实践中，通常根据情况使用这两种方法。对于较小的数据集或 SQL 长度不是问题的情况下，可以使用 <code>&#x3C;foreach></code> 标签。对于较大的数据集或需要事务控制的情况，可能更倾向于使用 <code>BatchExecutor</code> 方法。</p>
+<h1 id="sqlsession类型">SqlSession类型</h1>
+<p><code>SqlSession</code>由<code>SqlSessionFactory</code>创立，在创立的时候可以选择开启的Session类型：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);</span></span></code></pre>
+<p><code>ExecutorType</code>枚举源码：</p>
+<p><img src="https://gitlab.com/Echo-xzp/Resource/-/raw/main/img/2023/08/1_15_21_26_image-20230801152116298.png" alt="image-20230801152116298"></p>
+<p>可见总共三种类型，那么他们之间有何区别呢？</p>
+<ol>
+<li><strong>SIMPLE</strong>： <code>ExecutorType.SIMPLE</code> 是最简单的执行方式，它每次执行 SQL 语句时，都会创建一个新的 Statement 对象，并立即执行 SQL 语句，然后关闭 Statement。这种方式适合简单的 SQL 操作。</li>
+<li><strong>REUSE</strong>： <code>ExecutorType.REUSE</code> 是复用方式，它在执行 SQL 语句时，会重用先前创建的 Statement 对象。如果 Statement 对象已经存在，就会使用它执行新的 SQL 语句，否则会创建一个新的 Statement。执行完成后，Statement 不会关闭，而是保存在缓存中，供下次复用。这种方式适合频繁执行相同 SQL 语句的情况，可以减少 Statement 的创建和销毁开销。</li>
+<li><strong>BATCH</strong>： <code>ExecutorType.BATCH</code> 是批处理方式，它用于执行批量操作，例如批量插入、更新或删除。在 <code>BATCH</code> 模式下，会积累多个 SQL 语句，并一次性提交到数据库执行，从而减少数据库交互次数，提高性能。</li>
+</ol>
+<p>像之前的批量插入示例就是采用了<code>Batch</code>类型的SqlSeion,多次插入，一次提交，来达到批量插入的目的。</p>
+<p>那又有个问题，为什么打开的是<code>SqlSession</code>，他不去叫<del>SqlSession</del>,而是叫<strong>ExecutorType</strong>呢？他们之间有何联系？当使用MyBatis时，<code>SqlSession</code> 和 <code>Executor</code> 是密切相关的组件，理解它们的关系对于理解MyBatis的内部工作机制非常重要。</p>
+<ol>
+<li>
+<p><code>SqlSession</code>：</p>
+<ul>
+<li><code>SqlSession</code> 是MyBatis提供的高级接口，表示用于执行SQL语句和管理与数据库的事务会话。</li>
+<li>它提供了各种方法来执行数据库操作，比如查询、插入、更新和删除数据。</li>
+<li><code>SqlSession</code> 是对单个数据库连接的包装，用于在该连接上执行SQL语句。</li>
+</ul>
+</li>
+<li>
+<p><code>Executor</code>：</p>
+<ul>
+<li>
+<p><code>Executor</code> 是MyBatis的低级组件，负责执行SQL语句。</p>
+</li>
+<li>
+<p>它负责准备和执行针对数据库的SQL语句。</p>
+</li>
+<li>
+<p><code>Executor</code> 接口有两个主要的实现类：</p>
+<ul>
+<li><code>SimpleExecutor</code>：它是MyBatis用于非批量SQL操作的默认执行器。它直接执行SQL语句。</li>
+<li><code>BatchExecutor</code>：它用于批量操作，比如批量插入、更新和删除。它将多个SQL语句组合在一起，并作为批量执行。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<p><code>SqlSession</code> 和 <code>Executor</code> 之间的关系如下：</p>
+<ol>
+<li>当使用 <code>SqlSession</code> 提供的方法执行数据库操作（比如 <code>selectOne</code>、<code>insert</code>、<code>update</code>等），<code>SqlSession</code> 会将执行委托给合适的 <code>Executor</code>。</li>
+<li>对于非批量操作，<code>SqlSession</code> 使用 <code>SimpleExecutor</code> 来执行SQL语句。</li>
+<li>对于批量操作，<code>SqlSession</code> 使用 <code>BatchExecutor</code>，将多个SQL语句组合在一起，并作为批量执行，以提高性能。</li>
+<li><code>SqlSession</code> 充当高级接口，提供了更用户友好的方式来与数据库交互，而 <code>Executor</code> 是低级组件，负责实际执行SQL语句。</li>
+</ol>
+<p>值得注意的是，<code>SqlSession</code> 也管理事务范围，根据你的配置和使用方式，控制事务的开始、提交和回滚。而 <code>Executor</code> 则专注于执行SQL语句，不直接涉及事务管理。</p>
+<h1 id="批量插入的拓展">批量插入的拓展</h1>
+<p>之前所说的批量插入，由于原子性的存在，只要插入数据中有一条数据异常，就会造成整个批量插入的失败。但是在某些场景下，我是允许批量插入中的失败的，那么又该怎么写这种允许失败的批量插入方法呢？</p>
+<p>先从<code>MySql</code>的层次来讲，<code>MySQL</code>是存在允许批量插入部分失败的：</p>
+<ol>
+<li>使用INSERT IGNORE语句：这个方法可以在插入数据时忽略已存在的唯一索引冲突或主键重复的记录，而不会抛出错误，允许插入操作继续进行。但是，注意这种方式只适用于唯一索引或主键的冲突。</li>
+</ol>
+<p>示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">INSERT IGNORE INTO</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> your_table (column1, column2, ...) </span><span style="color:#D73A49;--shiki-dark:#7DCFFF">VALUES</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">(value1, value2, ...),</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">(value3, value4, ...),</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">...</span></span></code></pre>
+<ol start="2">
+<li>使用INSERT INTO… ON DUPLICATE KEY UPDATE语句：这种方法在插入数据时，如果发生唯一索引冲突或主键重复，可以选择更新已存在的记录而不会抛出错误，允许插入操作继续进行。</li>
+</ol>
+<p>示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">INSERT INTO</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> your_table (column1, column2, ...)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">VALUES</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> (value1, value2, ...)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#89DDFF">ON</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> DUPLICATE </span><span style="color:#D73A49;--shiki-dark:#89DDFF">KEY</span><span style="color:#D73A49;--shiki-dark:#7DCFFF"> UPDATE</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> column1 </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">=</span><span style="color:#D73A49;--shiki-dark:#7DCFFF"> VALUES</span><span style="color:#24292E;--shiki-dark:#A9B1D6">(column1), column2 </span><span style="color:#D73A49;--shiki-dark:#BB9AF7">=</span><span style="color:#D73A49;--shiki-dark:#7DCFFF"> VALUES</span><span style="color:#24292E;--shiki-dark:#A9B1D6">(column2), ...;</span></span></code></pre>
+<ol start="3">
+<li>使用事务（TRANSACTION）：使用事务可以将多个INSERT语句包含在一个事务中，如果发生错误，可以回滚（ROLLBACK）整个事务，从而允许部分失败。</li>
+</ol>
+<p>示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#89DDFF">START TRANSACTION</span><span style="color:#24292E;--shiki-dark:#A9B1D6">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">INSERT INTO</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> your_table (column1, column2, ...) </span><span style="color:#D73A49;--shiki-dark:#7DCFFF">VALUES</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> (value1, value2, ...);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#7DCFFF">INSERT INTO</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> your_table (column1, column2, ...) </span><span style="color:#D73A49;--shiki-dark:#7DCFFF">VALUES</span><span style="color:#24292E;--shiki-dark:#A9B1D6"> (value3, value4, ...);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#A9B1D6">...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#89DDFF">COMMIT</span><span style="color:#24292E;--shiki-dark:#A9B1D6">;</span></span></code></pre>
+<p>在此基础上，便可以完成<code>Mybatis</code>中实现允许部分失败的批量插入方法：</p>
+<ol>
+<li>
+<p>使用 INSERT IGNORE 语句： 对于 <code>INSERT IGNORE</code>，MyBatis 提供了 <code>insert</code> 标签，并且可以在 SQL 映射文件中编写相应的 SQL 查询。</p>
+<p>SQL 映射文件示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>xmlCopy code&#x3C;insert id="batchInsert" parameterType="java.util.List"></span></span>
+<span class="line"><span>  INSERT IGNORE INTO your_table (column1, column2, ...) VALUES</span></span>
+<span class="line"><span>  &#x3C;foreach collection="list" item="item" separator=","></span></span>
+<span class="line"><span>    (#{item.value1}, #{item.value2}, ...)</span></span>
+<span class="line"><span>  &#x3C;/foreach></span></span>
+<span class="line"><span>&#x3C;/insert></span></span></code></pre>
+</li>
+<li>
+<p>使用 INSERT INTO… ON DUPLICATE KEY UPDATE 语句： 对于 <code>INSERT INTO... ON DUPLICATE KEY UPDATE</code>，同样可以使用 <code>insert</code> 标签，并在 SQL 映射文件中编写相应的 SQL 查询。</p>
+<p>SQL 映射文件示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>xmlCopy code&#x3C;insert id="batchInsert" parameterType="java.util.List"></span></span>
+<span class="line"><span>  INSERT INTO your_table (column1, column2, ...)</span></span>
+<span class="line"><span>  VALUES</span></span>
+<span class="line"><span>  &#x3C;foreach collection="list" item="item" separator=","></span></span>
+<span class="line"><span>    (#{item.value1}, #{item.value2}, ...)</span></span>
+<span class="line"><span>  &#x3C;/foreach></span></span>
+<span class="line"><span>  ON DUPLICATE KEY UPDATE</span></span>
+<span class="line"><span>  column1 = VALUES(column1), column2 = VALUES(column2), ...;</span></span>
+<span class="line"><span>&#x3C;/insert></span></span></code></pre>
+</li>
+<li>
+<p>使用事务（TRANSACTION）： MyBatis 支持事务管理，你可以在 Service 层或者在 XML 映射文件中配置事务。这样，如果插入数据过程中发生错误，可以回滚整个事务，从而实现部分失败。</p>
+<p>Service 层示例（基于 Spring 的声明式事务管理）：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>javaCopy code@Service</span></span>
+<span class="line"><span>@Transactional</span></span>
+<span class="line"><span>public class YourService {</span></span>
+<span class="line"><span>    @Autowired</span></span>
+<span class="line"><span>    private YourMapper yourMapper;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    public void batchInsert(List&#x3C;YourObject> dataList) {</span></span>
+<span class="line"><span>        yourMapper.batchInsert(dataList);</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>SQL 映射文件示例：</p>
+<pre class="astro-code astro-code-themes github-light tokyo-night" style="background-color:#fff;--shiki-dark-bg:#1a1b26;color:#24292e;--shiki-dark:#a9b1d6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>xmlCopy code&#x3C;insert id="batchInsert" parameterType="java.util.List"></span></span>
+<span class="line"><span>  &#x3C;foreach collection="list" item="item" separator=";"></span></span>
+<span class="line"><span>    INSERT INTO your_table (column1, column2, ...) VALUES (#{item.value1}, #{item.value2}, ...)</span></span>
+<span class="line"><span>  &#x3C;/foreach></span></span>
+<span class="line"><span>&#x3C;/insert></span></span></code></pre>
+</li>
+</ol>
+<p>现在又有个问题，前面说的两种方法都是在存在唯一索引冲突或主键重复才能使用，假如我就是一个普通的字段，那就只能用第三中方法，但是第三种方法从本质上又回到了之前说的了，插入多少数据就要给数据库发多少次请求，从本质上就不能算批量插入了。那么是否有什么合适的解决方法呢？博主苦思冥想半天，也没找到好方法，或许从数据库设计本身来说，插入数据就应该保持原子性，允许部分失败就是在破坏它的原子性，因而没有什么好方法解决这个问题吧。</p> </div> <!-- Copyright Colophon (奥付) --> <aside class="post-colophon" data-astro-cid-gysqo7gh> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>物語筆者</span> <span data-astro-cid-gysqo7gh>Hitagi</span> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>原稿鏈接</span> <a href="https://www.hitagi.icu/posts/f90fe56e/" data-astro-cid-gysqo7gh>https://www.hitagi.icu/posts/f90fe56e/</a> </div> <div class="colophon-row" data-astro-cid-gysqo7gh> <span class="colophon-key" data-astro-cid-gysqo7gh>版權聲明</span> <span data-astro-cid-gysqo7gh>
+本篇採用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>CC BY-NC-SA 4.0</a> 許可協議，轉載請註明出處。
+</span> </div> </aside> <!-- Prev / Next Page Turners --> <nav class="post-pager" aria-label="上下篇導航" data-astro-cid-gysqo7gh> <a href="/posts/638285de/" class="pager-card prev" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>← 較新一篇 · 第二八話</span> <span class="pager-title" data-astro-cid-gysqo7gh>Spring多环境开发</span> </a> <a href="/posts/33736219/" class="pager-card next" data-astro-cid-gysqo7gh> <span class="pager-dir" data-astro-cid-gysqo7gh>第二六話 · 較舊一篇 →</span> <span class="pager-title" data-astro-cid-gysqo7gh>Linux多私钥管理</span> </a> </nav> <!-- Related Articles --> <section class="related-section" aria-label="相關篇目" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>相關物語・延伸閱讀</h2> <div class="related-grid" data-astro-cid-gysqo7gh> <a href="/posts/507a0589/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover1.png" alt="EasyExcel项目部署Linux服务器上报错空指针异常" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第五〇話 · 2024-04-19</span> <span class="related-title" data-astro-cid-gysqo7gh>EasyExcel项目部署Linux服务器上报错空指针异常</span> </div> </a><a href="/posts/bef4573/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover9.png" alt="JS中null和undefined在Spring MVC映射的区别" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第四二話 · 2023-10-17</span> <span class="related-title" data-astro-cid-gysqo7gh>JS中null和undefined在Spring MVC映射的区别</span> </div> </a><a href="/posts/7e9e3df7/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover1.png" alt="Spring异步支持" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第三〇話 · 2023-08-17</span> <span class="related-title" data-astro-cid-gysqo7gh>Spring异步支持</span> </div> </a><a href="/posts/cc267d2/" class="related-card" data-astro-cid-gysqo7gh> <img src="/img/cover2.png" alt="Spring非组件类读取配置文件" loading="lazy" class="related-cover" data-astro-cid-gysqo7gh> <div class="related-info" data-astro-cid-gysqo7gh> <span class="related-meta" data-astro-cid-gysqo7gh>第二九話 · 2023-08-16</span> <span class="related-title" data-astro-cid-gysqo7gh>Spring非组件类读取配置文件</span> </div> </a> </div> </section> <!-- Comments Section (Gitalk / GitHub Discussions fallback) --> <section class="comments-section" aria-label="評論區" data-astro-cid-gysqo7gh> <h2 class="related-heading" data-astro-cid-gysqo7gh>讀者批註・評論</h2> <div id="gitalk-container" data-client-id="c2e02f1625dd3048e2af" data-client-secret data-repo="echo-xzp.github.io" data-owner="echo-xzp" data-proxy="https://cors-server.hitagi.icu/github_access_token" data-gitalk-id="033cc8c78cac99963e72ccb811a4f567" data-title="关于Mybatis四大核心组件的思考" data-astro-cid-gysqo7gh> <p class="comment-fallback" data-astro-cid-gysqo7gh>
+歡迎前往
+<a href="https://github.com/echo-xzp/echo-xzp.github.io/issues" target="_blank" rel="noopener noreferrer" data-astro-cid-gysqo7gh>
+GitHub Issues
+</a>
+留言交流。
+</p> </div> </section> </article> <!-- Sticky Sidebar: TOC + Author Slip --> <aside class="reader-aside" data-astro-cid-gysqo7gh> <div class="aside-card author-mini" data-astro-cid-gysqo7gh> <img src="/img/avatar.jpg" alt="Hitagi" class="author-mini-avatar" data-astro-cid-gysqo7gh> <div data-astro-cid-gysqo7gh> <div class="author-mini-name" data-astro-cid-gysqo7gh>Hitagi</div> <div class="author-mini-desc" data-astro-cid-gysqo7gh>遇到了我的話，請和我說話啊。</div> </div> </div> <nav class="aside-card toc-card" aria-label="文章目錄" data-astro-cid-gysqo7gh> <div class="toc-head" data-astro-cid-gysqo7gh> <span data-astro-cid-gysqo7gh>目次・CONTENTS</span> <span id="toc-percent" class="toc-percent" data-astro-cid-gysqo7gh>0%</span> </div> <ul class="toc-list" id="toc-list" data-astro-cid-gysqo7gh> <li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#问题产生" class="toc-link" data-target="问题产生" data-astro-cid-gysqo7gh> 问题产生 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#四大组件" class="toc-link" data-target="四大组件" data-astro-cid-gysqo7gh> 四大组件 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#批量插入问题" class="toc-link" data-target="批量插入问题" data-astro-cid-gysqo7gh> 批量插入问题 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#sqlsession类型" class="toc-link" data-target="sqlsession类型" data-astro-cid-gysqo7gh> SqlSession类型 </a> </li><li class="toc-item level-0" data-astro-cid-gysqo7gh> <a href="#批量插入的拓展" class="toc-link" data-target="批量插入的拓展" data-astro-cid-gysqo7gh> 批量插入的拓展 </a> </li> </ul> </nav> <div class="aside-card quick-return" data-astro-cid-gysqo7gh> <a href="/" class="quick-return-link" data-astro-cid-gysqo7gh>← 返回斷片原稿首頁</a> <a href="/archives/" class="quick-return-link" data-astro-cid-gysqo7gh>☰ 查閱全部年譜</a> </div> </aside> </div> <script type="module">function f(){const c=window.__hitagiReaderCleanup;typeof c=="function"&&(c(),window.__hitagiReaderCleanup=null)}function E(){f();const c=document.getElementById("read-progress-fill"),u=document.getElementById("toc-percent"),o=document.getElementById("toc-list"),r=document.getElementById("article-prose"),m=Array.from(document.querySelectorAll("#toc-list .toc-link"));if(r&&c){let a="";const i=()=>{const s=r.getBoundingClientRect(),g=Math.max(1,r.offsetHeight-window.innerHeight*.6),w=Math.min(g,Math.max(0,-s.top+window.innerHeight*.2)),h=Math.round(w/g*100);c.style.width=`${h}%`,u&&(u.textContent=`${h}%`);let d="";for(const l of m){const e=l.dataset.target;if(!e)continue;const n=document.getElementById(e);n&&n.getBoundingClientRect().top<=130&&(d=e)}if(d!==a){a=d;let l=null;if(m.forEach(e=>{const n=e.dataset.target===d;e.classList.toggle("active",n),n&&(l=e)}),l&&o&&o.scrollHeight>o.clientHeight){const e=l,n=o.getBoundingClientRect(),p=e.getBoundingClientRect();if(p.top<n.top+16||p.bottom>n.bottom-16){const k=o.scrollTop+(p.top-n.top)-o.clientHeight*.38;o.scrollTo({top:Math.max(0,k),behavior:"smooth"})}}}};window.addEventListener("scroll",i,{passive:!0}),window.__hitagiReaderCleanup=()=>{window.removeEventListener("scroll",i)},i()}const t=document.getElementById("gitalk-container");if(t&&t.dataset.clientSecret&&!t.dataset.loaded){t.dataset.loaded="1";const a=document.createElement("link");a.rel="stylesheet",a.href="https://unpkg.com/gitalk@1.8.0/dist/gitalk.css",document.head.appendChild(a);const i=document.createElement("script");i.src="https://unpkg.com/gitalk@1.8.0/dist/gitalk.min.js",i.onload=()=>{const s=window.Gitalk;if(!s)return;t.innerHTML="",new s({clientID:t.dataset.clientId,clientSecret:t.dataset.clientSecret,repo:t.dataset.repo,owner:t.dataset.owner,admin:[t.dataset.owner],id:t.dataset.gitalkId,title:t.dataset.title,proxy:t.dataset.proxy,distractionFreeMode:!1}).render("gitalk-container")},document.head.appendChild(i)}}document.addEventListener("astro:before-swap",f);document.addEventListener("astro:page-load",E);</script>  </main> <!-- Literary Colophon Footer (奥付) --> <footer class="site-footer"> <div class="footer-inner"> <div class="footer-colophon"> <span class="hanko-seal" aria-hidden="true">蕩</span> <div> <div style="font-weight:700;letter-spacing:0.08em;color:var(--ink-primary);"> 你所不知道的物語; — 萌之上，即爲蕩漾 </div> <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.2rem;">
+© 2020–2026 Hitagi · 建站已運行 <span id="site-runtime">--</span> 天
+</div> </div> </div> <div class="footer-links"> <a href="/archives/">ARCHIVES</a> <a href="/categories/">VOLUMES</a> <a href="/bangumis/">BANGUMI</a> <a href="/atom.xml">ATOM RSS</a> <a href="https://github.com/Echo-xzp" target="_blank" rel="noopener noreferrer">GITHUB</a> </div> </div> </footer> <!-- Local Search Modal --> <div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站內文章檢索"> <div class="search-dialog"> <div class="search-head"> <span class="hanko-seal" style="font-size:0.78rem;">索</span> <input type="search" id="search-input" class="search-input" placeholder="檢索物語……" autocomplete="off"> <button type="button" class="tool-btn" id="btn-search-close">ESC</button> </div> <div class="search-results" id="search-results"> <div class="search-empty">輸入關鍵詞，在七十篇物語與技術原稿中檢索（支持繁簡互通，↑↓ 選擇，Enter 直達）。</div> </div> </div> </div> <!-- Image Lightbox Modal --> <div class="lightbox-backdrop" id="lightbox-modal" aria-hidden="true"> <img id="lightbox-img" alt="預覽大圖"> </div> <!-- Client Controller: Theme, Shaft Transitions, Search, Lightbox, Traditional/Simplified --> <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Bs92Kpg6.js"></script> </body> </html> 
