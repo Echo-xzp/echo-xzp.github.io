@@ -28,25 +28,25 @@ const VOLUME_DESCS: Record<string, { catchphrase: string; desc: string; color: s
     catchphrase: '向內核深處探尋真相的系統物語',
     desc: '從內核看門狗、Netfilter 鉤子到 DPDK 光模塊與容器沙箱，深入操作系統底層脈絡的排錯與思考。',
     color: '#e6223a',
-    art: '/img/cover2.png',
+    art: '/img/works/saikyo.png',
   },
   计算机网络: {
     catchphrase: '穿越路由與封包迷宮的經緯物語',
     desc: '涵蓋 DNS 解析、ARP 代理、NAT 轉譯與 NPTv6 實現，梳理數據包在網絡世界裡流轉的底層規則。',
     color: '#00a8c6',
-    art: '/img/cover4.png',
+    art: '/img/works/boukyaku.png',
   },
   前端: {
     catchphrase: '在瀏覽器鏡面間編織交互的鏡像物語',
     desc: '圍繞 JavaScript 異步模型、Nuxt 狀態管理、文件流下載與博客主題搭建的前端實驗與踩坑記錄。',
     color: '#ff0078',
-    art: '/img/cover3.png',
+    art: '/img/works/katana.png',
   },
   杂项: {
     catchphrase: '技術之外亦不可或缺的斷片物語',
     desc: '校園青春隨筆、實習秋招回顧、課程複習筆記與偶爾停筆擺爛時的真實心境。',
     color: '#f7931e',
-    art: '/img/cover5.png',
+    art: '/img/works/zaregoto.png',
   },
 };
 
@@ -68,7 +68,8 @@ const PREVIEW_LIMIT = 5;
               art: meta.cover,
             };
             const previewItems = list.slice(0, PREVIEW_LIMIT);
-            const isCutout = info.art.includes('index-background-monogatari');
+            const isCutout =
+              info.art.includes('index-background-monogatari') || info.art.includes('/img/works/');
 
             return (
               <div
@@ -364,7 +365,7 @@ const PREVIEW_LIMIT = 5;
   }
 
   .works-series.is-open .works-series-summary {
-    width: 550px;
+    width: 585px;
     opacity: 1;
     padding: 0 2.65rem 0 0;
   }
@@ -411,11 +412,12 @@ const PREVIEW_LIMIT = 5;
 
   .summary-visual {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: flex-end;
     justify-content: center;
     overflow: hidden;
-    padding: 1.2rem 0.2rem 0;
+    padding: 0.8rem 0.35rem 0;
   }
 
   .summary-visual img {
@@ -426,8 +428,12 @@ const PREVIEW_LIMIT = 5;
   }
 
   .summary-visual.is-cutout img {
-    height: 92%;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 94%;
     object-fit: contain;
+    object-position: center bottom;
     border: none;
   }
 
