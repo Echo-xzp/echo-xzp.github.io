@@ -1,8 +1,14 @@
 .DS_Store
 Thumbs.db
+db.json
+*.log
 node_modules/
+public/
 dist/
 .astro/
+.deploy*/
+themes/monogatari-astro/.astro/
+themes/monogatari-astro/.synced-public/
+themes/monogatari-astro/dist/
 .env
 .env.*
-*.log
