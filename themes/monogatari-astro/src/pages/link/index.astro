@@ -1,7 +1,7 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import { load as loadYaml } from 'js-yaml';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 interface LinkItem {
@@ -18,7 +18,7 @@ interface LinkGroup {
 }
 
 const rawYaml = fs.readFileSync(path.resolve('../../source/_data/link.yaml'), 'utf8');
-const groups = (yaml.load(rawYaml) as LinkGroup[]) || [];
+const groups = (loadYaml(rawYaml) as LinkGroup[]) || [];
 ---
 
 <BaseLayout title="友鏈・交遊名錄" sceneKanji="友鏈" sceneTone="paper" activeNav="/link">
