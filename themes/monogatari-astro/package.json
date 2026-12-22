@@ -13,7 +13,7 @@
     "@astrojs/rss": "^4.0.12",
     "@astrojs/sitemap": "^3.4.0",
     "astro": "^7.5.2",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^5.6.1",
     "opencc-js": "^1.0.5"
   },
   "devDependencies": {
